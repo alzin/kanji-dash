@@ -1,18 +1,11 @@
 import type { GameLayout, RunnerGate } from "./runner-math";
 
-/**
- * No DOM, window, timers or Math.random: the fake-clock e2e suite stubs Math.random, so
- * cosmetic randomness comes from a seeded LCG. Anything that must freeze with the sim is
- * derived from gate.sinceResolved by the runner, not timed here. Wall-clock effects keep
- * advancing while paused so they self-terminate under the lesson blur.
- */
-
 export const MAX_PARTICLES = 64;
-export const PARTICLE_STRIDE = 7; // x, y, vx, vy, life, maxLife, kind
+export const PARTICLE_STRIDE = 7;
 export const MAX_STAMPS = 4;
 export const MAX_DUST = 3;
 export const MAX_SPEED_LINES = 8;
-const SPEED_LINE_STRIDE = 4; // travel, unused, length, active
+const SPEED_LINE_STRIDE = 4;
 const MAX_WRONG_MARKS = 4;
 export const MILESTONES: readonly number[] = [3, 5, 8, 10, 15, 20, 30];
 const MILESTONE_KANJI: Readonly<Record<number, string>> = {
@@ -348,7 +341,6 @@ export function advanceEffects(fx: EffectsState, dtSeconds: number, paused: bool
     while (i < fx.particleCount) {
       const o = i * PARTICLE_STRIDE;
       const life = (p[o + 4] ?? 0) - dt;
-      // Float32 residue after 48 × (1/60) would keep a dead particle for one more frame.
       if (life <= END_EPSILON) {
         fx.particleCount -= 1;
         const last = fx.particleCount * PARTICLE_STRIDE;
@@ -490,10 +482,6 @@ export function spawnLaneChange(fx: EffectsState, a: { dir: -1 | 1; lane: number
   fx.laneFlash = { lane: a.lane, t: 0 };
 }
 
-/**
- * The burst needs the runner's position, which arrives with spawnCorrect: call
- * spawnMilestone right before or after spawnCorrect in the same handler.
- */
 export function spawnMilestone(fx: EffectsState, combo: number): void {
   fx.milestone = { combo, t: 0 };
   fx.bloom.t = 0;
@@ -584,7 +572,6 @@ export function getShake(fx: EffectsState): { x: number; y: number } {
 
 export function getRunnerPose(fx: EffectsState, run: number, laneDelta: number): { sx: number; sy: number; dy: number; rot: number } {
   const a = Math.abs(run);
-  // run = 0 with no lane delta is the standing pose: an exact identity (never -0, which toEqual distinguishes).
   if (fx.reducedMotion) return { sx: 1, sy: 1, dy: a > 0 ? -a * 2 : 0, rot: 0 };
 
   const engaged = Math.min(1, a / 0.03);

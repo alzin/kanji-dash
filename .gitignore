@@ -34,5 +34,4 @@ unit-test-results/
 *.sln
 *.sw?
 
-# Recipient logs and previews written by backend/scripts/send-email.ts
 backend/email-logs/

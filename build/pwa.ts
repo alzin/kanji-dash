@@ -15,7 +15,6 @@ async function listAssets(directory: string, prefix = ""): Promise<string[]> {
   return assets.flat().sort();
 }
 
-/** Finish after TanStack's shell prerender, which runs after Nitro's first build. */
 export function offlinePwa({ staticExport = false }: { staticExport?: boolean } = {}): Plugin {
   return {
     name: "kanji-dash:offline-pwa",
@@ -58,9 +57,6 @@ export function offlinePwa({ staticExport = false }: { staticExport?: boolean } 
           .replace("__PRECACHE_URLS__", JSON.stringify(assets.map((asset) => `${base}${asset}`)));
         await writeFile(resolve(publicDirectory, "sw.js"), worker);
 
-        // Nitro snapshots static-file metadata into the server bundle. Rebuild just
-        // that environment now so /offline.html and /sw.js are served with correct
-        // MIME types, sizes, and ETags by both `vite preview` and production Node.
         await builder.build(server);
         builder.config.logger.info(`PWA: precached ${assets.length} files (build ${version}).`);
       },

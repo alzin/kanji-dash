@@ -40,8 +40,6 @@ function Hub() {
   const search = Route.useSearch();
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
-  // The map is drawn from the saved journey, which only exists in this browser after hydration.
-  // Until then (and for crawlers) a quiet splash names the game and keeps the legal links reachable.
   if (!ready)
     return (
       <main className="forest-game hub-splash">

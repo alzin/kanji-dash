@@ -1,9 +1,3 @@
-"""Build the checked-in N3 cards from local, pinned dictionary snapshots.
-
-Usage: python scripts/import-n3.py kanji.json kanjidic2-en.json jmdict-eng-common.json
-Source URLs, versions and licensing are recorded in src/data/n3/SOURCES.md.
-No dictionary downloads or lookups happen in the application.
-"""
 import hashlib
 import json
 import re

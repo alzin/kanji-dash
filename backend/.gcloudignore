@@ -1,4 +1,3 @@
-# Never send runtime credentials, local tooling, or test data to Cloud Build.
 *
 !Dockerfile
 !.dockerignore

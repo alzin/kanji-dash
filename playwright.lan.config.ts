@@ -1,8 +1,6 @@
 import { networkInterfaces } from "node:os";
 import { defineConfig } from "@playwright/test";
 
-// Plain HTTP on a LAN address omits browser Fetch Metadata headers that are
-// present on localhost. Exercise the dev middleware on that actual request path.
 const address = process.env.LAN_HOST ?? Object.entries(networkInterfaces())
   .filter(([name]) => !/vethernet|virtual|docker|wsl|loopback/i.test(name))
   .flatMap(([, entries]) => entries ?? [])

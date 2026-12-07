@@ -21,7 +21,6 @@ export function RunResults({ gate, questions, results, pendingCheckpoint, restar
         <div className="flex h-full overflow-y-auto bg-paper px-3 py-4 sm:px-4">
           <div className="results-card my-auto w-full max-w-md rounded-2xl border border-border bg-card p-5 text-center shadow-sm sm:mx-auto sm:p-8">
             {gate && pass ? (
-              // stamp-in lands at 200 ms + 55% of 480 ms = STAMP_LAND_SECONDS, when the thump plays
               <div className="stamp-in relative mx-auto flex h-20 w-20 rotate-[-8deg] items-center justify-center rounded-full border-4 border-primary font-serif text-3xl font-bold text-primary sm:h-24 sm:w-24 sm:text-4xl">
                 合格
               </div>

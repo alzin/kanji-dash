@@ -57,7 +57,6 @@ const MAX_WEATHER = 150;
 const WALK_SPEED = 4.5;
 const LONGEST_WALK = 2.4;
 
-/** Robe, scarf and hat swaps that tell fellow travellers apart from Aki's straw hat and from each other. */
 const TRAVELLER_ROBES = [
   ["#5b7bb8", "#86a3d6", "#e2c45d", "#f1d98a", "#2f3d63", "#4f6699", "#7088c0", "#3d4f7a"],
   ["#d98aa6", "#f0b5c8", "#6b8f5e", "#8fb27e", "#7c3f58", "#b8607f", "#d98aa6", "#94506b"],
@@ -66,7 +65,6 @@ const TRAVELLER_ROBES = [
   ["#6f8796", "#9ab0bd", "#d0743f", "#eb9a5f", "#7a3a22", "#b25a33", "#d07a4c", "#8f4628"],
   ["#b5493f", "#d8735f", "#e8d08a", "#f6e3a8", "#2c2a2e", "#4a464d", "#6b6670", "#3a373d"],
 ];
-/** Fellow travellers stand beside the road at their stop: alternate sides, then a step further out. */
 const SLOTS = [[-48, 10], [48, 10], [-80, 4], [80, 4]] as const;
 const TRAVELLER_SPEED = 2.5;
 const RESTING_ALPHA = 0.62;
@@ -240,7 +238,6 @@ export class WorldScene extends Phaser.Scene {
       this.cameras.main.stopFollow();
       this.cameras.main.pan(band.gate.x, band.gate.y - 260, this.bridge.reducedMotion ? 0 : 700, "Sine.easeInOut");
     };
-    // Destroying the game (leaving the map) emits "destroy", not "shutdown": tear down on both.
     const teardown = () => {
       this.scale?.off("resize", this.resize, this);
       delete this.bridge.walkTo;
@@ -514,7 +511,6 @@ export class WorldScene extends Phaser.Scene {
     this.bridge.onArrive(Math.round(this.at));
   }
 
-  /** Places every fellow traveller at their stop; one who moved since the last poll walks there. */
   private syncCrowd() {
     this.crowdVersion = this.bridge.crowdVersion;
     const byStop = new Map<number, Traveller[]>();
@@ -527,7 +523,6 @@ export class WorldScene extends Phaser.Scene {
     this.crowds = [];
     const present = new Set<string>();
     for (const [index, group] of byStop) {
-      // A stable order, so travellers keep their places from one poll to the next.
       group.sort((a, b) => Number(b.online) - Number(a.online) || (a.id < b.id ? -1 : 1));
       group.slice(0, SLOTS.length).forEach((traveller, slot) => {
         present.add(traveller.id);
@@ -598,7 +593,6 @@ export class WorldScene extends Phaser.Scene {
 
   private moveWalkers(delta: number) {
     const ease = this.bridge.reducedMotion ? 1 : 1 - Math.exp(-delta / 90);
-    // Names stay one size on screen, however far the camera has zoomed out.
     const text = this.density / this.cameras.main.zoom;
     for (const walker of this.walkers.values()) {
       let north = true;
@@ -620,7 +614,6 @@ export class WorldScene extends Phaser.Scene {
       } else walker.sprite.setFrame(0);
       walker.sprite.setPosition(walker.x, walker.y).setDepth(walker.y + 3);
       walker.shadow.setPosition(walker.x, walker.y + 1).setDepth(walker.y + 2);
-      // Names sit at the feet, clear of the "you are here" flag; the outer slot's a line lower.
       walker.label.setPosition(walker.x, walker.y + 3 + (walker.slot >= 2 ? 15 * text : 0)).setDepth(walker.y + 4).setScale(text);
     }
     for (const badge of this.crowds) badge.setScale(text);

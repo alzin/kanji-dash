@@ -1,17 +1,12 @@
-// These values are replaced by build/pwa.ts after the offline shell is rendered.
 const VERSION = __CACHE_VERSION__;
 const PRECACHE_URLS = __PRECACHE_URLS__;
 const BASE_PATH = new URL(self.registration.scope).pathname;
-// GitHub Pages projects share an origin and Cache Storage. Only retire caches
-// belonging to this installation's scope when a newer build activates.
 const CACHE_PREFIX = `kanji-dash-precache-${encodeURIComponent(BASE_PATH)}-`;
 const CACHE_NAME = `${CACHE_PREFIX}${VERSION}`;
 const PRECACHE_PATHS = new Set(PRECACHE_URLS);
 const APP_PATHS = new Set(["", "camp", "collection", "map", "practice", "run", "world"]);
 
 self.addEventListener("install", (event) => {
-  // Installation succeeds only when the entire game, including lazy route chunks,
-  // is available offline. Never activate an update during an existing game session.
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(
       PRECACHE_URLS.map((url) => new Request(url, { cache: "reload" })),
@@ -42,17 +37,14 @@ self.addEventListener("fetch", (event) => {
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
-    // Serve a route-independent shell from this build even while online: its
-    // scripts and lazy imports must stay in sync until the next worker activates.
     const cached = await cache.match(isAppNavigation ? `${BASE_PATH}offline.html` : url.pathname);
     return cached || fetch(request);
   })());
 });
 
-// Browsers require every push to show a notification.
 self.addEventListener("push", (event) => {
   let message = {};
-  try { message = event.data ? event.data.json() : {}; } catch { /* Fall back to the default text. */ }
+  try { message = event.data ? event.data.json() : {}; } catch {}
   if (!message || typeof message !== "object") message = {};
   for (const key of ["title", "body", "tag"]) if (typeof message[key] !== "string") delete message[key];
   event.waitUntil(self.registration.showNotification(message.title || "Your kanji are waiting 🏮", {

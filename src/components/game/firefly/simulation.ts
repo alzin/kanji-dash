@@ -329,11 +329,6 @@ function tick(s: FireflyState): void {
   }
 }
 
-/**
- * Frame-rate-independent advancement. Time supplied while a route choice is
- * open, or while a sighted gate waits for its words, is discarded. Call again
- * with zero seconds after assigning a gate to finish the current frame.
- */
 export function advanceFirefly(s: FireflyState, seconds: number): void {
   if (s.phase !== "running" || !Number.isFinite(seconds) || seconds < 0) return;
   if (s.awaitingGate === null) s.accumulator += seconds;

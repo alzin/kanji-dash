@@ -23,8 +23,6 @@ export async function runMigrations(pool: Pool, migrations: Migration[]): Promis
       )`);
     const applied: string[] = [];
     for (const migration of migrations) {
-      // Git may check out the same SQL as CRLF on Windows and LF in deployment.
-      // Canonicalize only line endings; substantive edits must still fail.
       const checksum = createHash("sha256").update(migration.sql.replace(/\r\n?/g, "\n")).digest("hex");
       const existing = await client.query<{ checksum: string }>("SELECT checksum FROM schema_migrations WHERE name = $1", [migration.name]);
       if (existing.rows[0]) {

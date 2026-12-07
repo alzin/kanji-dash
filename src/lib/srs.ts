@@ -203,7 +203,6 @@ export function setProgressPersistence(writer?: (save: SaveData) => void) {
   persistAccount = writer;
 }
 
-/** Loading a cloud snapshot is not a gameplay mutation and must not enqueue a write. */
 export function replaceSave(value: unknown) {
   load();
   invalidateProgressSession();
@@ -268,7 +267,6 @@ export function useSave(): SaveData {
 
 function mutate(fn: (s: SaveData) => void) {
   load();
-  // useSyncExternalStore requires a new snapshot identity for every change.
   const next = { ...state, progress: { ...state.progress }, streak: { ...state.streak }, stack: copyStack(state), runner: copyRunner(state), checkpointSteps: copyCheckpointSteps(state), clearedChapters: [...state.clearedChapters], unlockedChapters: [...state.unlockedChapters] };
   retainChapterAccess(next);
   fn(next);
@@ -369,7 +367,7 @@ function localDay(date: Date): string {
 function calendarDays(now: number) {
   const date = new Date(now);
   const today = localDay(date);
-  date.setDate(date.getDate() - 1); // calendar arithmetic also handles DST changes
+  date.setDate(date.getDate() - 1);
   return { today, yesterday: localDay(date) };
 }
 
@@ -625,10 +623,6 @@ export function markRunnerTutorial() {
   if (!runnerOf(getSnapshot()).tutorialSeen) mutate((s) => { s.runner!.tutorialSeen = true; });
 }
 
-/**
- * The adventure ledger owns idempotency; all terminal rewards share one save write. A region
- * checkpoint's rescue step completes in that same write, and only when the lights reach the shrine.
- */
 export function commitRunnerAdventure(result: { level: JLPTLevel; difficulty: RunnerDifficulty; score: number; rescued: SpiritId[]; delivered: boolean; scheduledCorrect: number; checkpoint?: number }) {
   let earned = 0, previousBest = 0, best = 0, stepCompleted = false;
   const newSpirits: SpiritId[] = [];

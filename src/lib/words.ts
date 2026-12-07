@@ -84,8 +84,6 @@ const ALSO_CORRECT: Record<string, string[]> = {
 };
 
 export function correctReadings(word: string): Set<string> {
-  // With no surrounding kana or context, a bare kanji's other listed readings
-  // must not become a supposedly wrong lane (門: もん / かど, 音: おと / ね).
   const bare = kanjiByChar.get(word);
   const listed = bare ? [...readingList(bare.on), ...readingList(bare.kun)] : [];
   return new Set([...(kanaByWord.get(word) ?? []), ...(ALSO_CORRECT[word] ?? []), ...listed]);

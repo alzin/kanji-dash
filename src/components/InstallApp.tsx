@@ -75,7 +75,6 @@ export function InstallAppProvider({ children }: { children: ReactNode }) {
     prompting.current = true;
     setInstalling(true);
     setMessage("");
-    // A browser install prompt can only be used once.
     const prompt = installPrompt;
     setInstallPrompt(null);
     try {

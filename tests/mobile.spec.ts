@@ -135,7 +135,6 @@ test("fits the tracing pad and its controls on a 320px phone", async ({ page }) 
   await page.goto("practice", { waitUntil: "domcontentloaded" });
   const pad = page.getByLabel("Trace 一", { exact: true });
   await expect(pad).toBeVisible();
-  // Wait for the guide to paint; SSR can expose the pad before touch handlers hydrate.
   await expect.poll(() => page.locator('main canvas[aria-hidden="true"]').evaluate((element) => {
     const canvas = element as HTMLCanvasElement;
     const pixels = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;

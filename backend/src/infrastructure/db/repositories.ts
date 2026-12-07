@@ -10,7 +10,6 @@ export class PgUserRepository implements UserRepository {
   constructor(private readonly pool: Pool) {}
 
   async upsertGoogle(identity: GoogleIdentity): Promise<User> {
-    // Google subject is stable. An email match must never link two identities.
     const result = await this.pool.query<User>(`
       INSERT INTO users (id, google_subject, email, name, picture)
       VALUES ($1, $2, $3, $4, $5)
@@ -64,8 +63,6 @@ export class PgProgressRepository implements ProgressRepository {
   }
 
   async save(userId: string, save: SaveData, expectedVersion: number): Promise<ProgressSnapshot | null> {
-    // Each branch is one atomic statement, including the first-save race. An older client omits
-    // the runner and checkpoint steps it predates; its write keeps what newer clients stored.
     const result = expectedVersion === 0
       ? await this.pool.query<ProgressRow>(`
           INSERT INTO user_progress (user_id, save_data, version)
@@ -177,9 +174,6 @@ export class PgReminderRepository implements ReminderRepository {
   }
 
   async candidates(): Promise<ReminderSubscription[]> {
-    // Every zone's "today" is within a day of UTC's, so this only skips rows that cannot be due.
-    // A device that never reported a play day ages from when it subscribed; changing the
-    // reminder time must not restart that clock, so this is created_at, not updated_at.
     const result = await this.pool.query<ReminderRow>(`
       SELECT endpoint, p256dh, auth, time_zone, reminder_hour, last_played_on::text, streak_count, freeze_count,
              last_sent_on::text, rejected_since::text

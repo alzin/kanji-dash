@@ -31,8 +31,6 @@ async function mockApi(page: Page, initialUser: typeof userA | null = null, init
     if (path === "/api/auth/session") return route.fulfill({ json: { user: api.user, ...(api.user ? { csrfToken: `csrf-${api.user.id}` } : {}) } });
     if (path === "/api/auth/google") {
       api.user = userA;
-      // WebKit cannot fulfill intercepted requests with a redirect status.
-      // Real OAuth redirects are checked by the backend HTTP tests.
       const destination = new URL("./?auth=success", page.url()).href;
       return route.fulfill({ contentType: "text/html", body: `<script>location.replace(${JSON.stringify(destination)})</script>` });
     }
@@ -121,7 +119,6 @@ test("Google sign-in transfers guest progress, saves with CSRF, and sign-out iso
   await expect(page.getByText("aki@gmail.com")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Sign out" })).toHaveCount(0);
   await page.goto("collection");
-  // The reopened page must finish reading user A's progress before the mock switches people.
   await expect.poll(() => api.readHeaders.length).toBe(2);
   api.user = userB;
   api.cloud = { save: save(222, 8), version: 4 };

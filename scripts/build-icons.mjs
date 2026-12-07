@@ -1,4 +1,3 @@
-// Run after changing the logo in docs/brand: node scripts/build-icons.mjs
 import { chromium } from "@playwright/test";
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";

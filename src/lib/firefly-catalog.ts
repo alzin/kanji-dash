@@ -1,4 +1,3 @@
-/** Keep backend validation in sync. */
 export type RunnerDifficulty = "standard" | "relaxed";
 export type LanternId = "amber" | "jade" | "azure" | "rose";
 export const SPIRITS = [

@@ -21,7 +21,6 @@ export function parseTravellerReport(value: unknown): TravellerReport {
   return { stop, seals, ...(anonymous !== undefined ? { anonymous } : {}) };
 }
 
-/** Stable per account, but reveals nothing about the account id behind it. */
 const publicId = (userId: string) => createHash("sha256").update(`traveller:${userId}`).digest("base64url").slice(0, 12);
 
 export class TravellerService {
@@ -39,7 +38,6 @@ export class TravellerService {
     if (report.anonymous !== undefined) this.cached = null;
   }
 
-  /** Every map polls this, so one query per instance serves all of them for a few seconds. */
   private rows(): Promise<TravellerRow[]> {
     const at = this.now().getTime();
     if (!this.cached || at - this.cached.at >= this.cacheMs) {

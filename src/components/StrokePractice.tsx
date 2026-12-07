@@ -17,11 +17,8 @@ export function StrokePractice({ kanji }: { kanji: Kanji }) {
 
   useEffect(() => {
     reset();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kanji.c]);
 
-  // Layout effect: the guide canvas remounts on every Check (keyed by resultCount),
-  // so the glyph must be back before the browser paints that frame.
   useLayoutEffect(() => {
     let cancelled = false;
     const drawGuide = () => {
@@ -36,7 +33,6 @@ export function StrokePractice({ kanji }: { kanji: Kanji }) {
       ctx.fillText(kanji.c, SIZE / 2, SIZE / 2 + SIZE * 0.03);
     };
     drawGuide();
-    // The visible guide and coverage mask must use the same loaded font.
     void document.fonts.ready.then(drawGuide);
     return () => { cancelled = true; };
   }, [kanji.c, resultCount]);
@@ -89,8 +85,6 @@ export function StrokePractice({ kanji }: { kanji: Kanji }) {
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
-    // The brush lifting off the paper. Only after an active stroke (the guard
-    // above), never in onPointerDown; a no-op until audio is unlocked and running.
     play("strokeEnd");
   };
 

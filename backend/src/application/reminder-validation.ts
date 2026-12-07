@@ -1,7 +1,6 @@
 import { AppError } from "../domain/errors.js";
 import type { ReminderRegistration } from "../domain/reminders.js";
 
-/** The dispatcher POSTs to stored endpoints, so only accept the browsers' push services. */
 const PUSH_SERVICE_HOSTS = ["fcm.googleapis.com", "android.googleapis.com", "push.apple.com", "push.services.mozilla.com", "notify.windows.com"];
 const BASE64URL = /^[A-Za-z0-9_-]+={0,2}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

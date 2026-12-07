@@ -16,7 +16,6 @@ type Stop = [id: number, name: string, jp: string, chars: string];
 const group = (legacyChapter: number, level: JLPTLevel, stops: Stop[]): Region[] =>
   stops.map(([id, name, jp, chars]) => ({ id, legacyChapter, level, name, jp, chars }));
 
-// Explicit IDs are save/link identifiers. Array order, not ID arithmetic, defines the road.
 export const REGIONS: readonly Region[] = [
   ...group(1, "N5", [
     [1, "The First Five", "一から五", "一二三四五"],

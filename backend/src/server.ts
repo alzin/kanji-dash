@@ -27,7 +27,6 @@ const app = createApp({
   travellers: new TravellerService(new PgTravellerRepository(pool)),
   emails: new EmailPreferenceService(new PgEmailPreferenceRepository(pool)),
   ready: async () => { await pool.query('SELECT 1 FROM users, sessions, user_progress LIMIT 1'); },
-  // Intentionally avoid URLs, cookies, tokens, request bodies, and raw DB errors.
   reportError: () => console.error('API request failed'),
 });
 pool.on('error', () => console.error('Database connection failed'));
