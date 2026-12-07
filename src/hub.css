@@ -317,6 +317,16 @@
 .hub-title-footer button { min-height: 44px; padding: 0 14px; border: 1px solid #d1c39566; border-radius: 6px; background: #18362d99; color: #ead9ae; font-weight: 700; }
 .hub-title-footer span { display: flex; gap: 18px; }
 .hub-title-footer a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+/* Social: a quiet row of round seals under the footer controls, led by a small gold eyebrow. */
+.hub-title-social { display: flex; flex-basis: 100%; align-items: center; gap: 14px; margin-top: -4px; }
+.hub-title-social small { white-space: nowrap; font-size: 10px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: #c9a96a; }
+.hub-title-social small::after { content: ""; display: inline-block; width: 22px; height: 1px; margin-left: 14px; vertical-align: middle; background: #d1c39555; }
+.hub-title-social ul { display: flex; gap: 2px; margin: 0 0 0 -5px; padding: 0; list-style: none; }
+.hub-title-footer .hub-title-social a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; text-decoration: none; color: #c9c09c; }
+.hub-title-social a::before { content: ""; grid-area: 1 / 1; width: 34px; height: 34px; border: 1px solid #d1c39540; border-radius: 999px; background: #18362d80; transition: border-color 160ms ease, background-color 160ms ease; }
+.hub-title-social svg { grid-area: 1 / 1; position: relative; width: 15px; height: 15px; transition: color 160ms ease; }
+.hub-title-social a:hover { color: #ffe1a1; }
+.hub-title-social a:hover::before { border-color: #e6c891aa; background: #1f4437cc; }
 .hub-title-caption { position: absolute; right: 8%; bottom: 16%; text-align: center; pointer-events: none; text-shadow: 0 2px 14px #15352a; }
 .hub-title-caption span { display: block; font: 26px "Shippori Mincho B1", serif; letter-spacing: 0.3em; color: #e8d7ac; }
 .hub-title-caption small { display: block; margin-top: 12px; font-size: 10px; letter-spacing: 0.08em; color: #c0cdac; }
@@ -368,12 +378,14 @@
   .forest-icon-button.forest-hud-label { padding: 0 10px 0 8px; font-size: 12px; }
 }
 @media (max-width: 420px) {
+  .hub-title-social small::after { display: none; }
   .forest-hud .forest-wordmark > span:last-child { display: none; }
   .camp-modes { grid-template-columns: 1fr; }
 }
 @keyframes sheet-in { from { translate: 0 40px; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .game-drawer, .hub-title, .hub-toast { animation: none; }
+  .hub-title-social a::before, .hub-title-social svg { transition: none; }
 }
 .forest-hud-glyph { font: 600 17px "Shippori Mincho B1", serif; color: #e9c580; }
 .forest-leave { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 12px; border: 1px solid #e9c58066; border-radius: 7px; color: #f4e8cc; font-size: 13px; font-weight: 700; text-decoration: none; }
