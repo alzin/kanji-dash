@@ -30,7 +30,7 @@ const app = createApp({
   reportError: () => console.error('API request failed'),
 });
 pool.on('error', () => console.error('Database connection failed'));
-const server = app.listen(config.PORT, config.HOST, () => console.log(`Kanji Quest API listening on port ${config.PORT}`));
+const server = app.listen(config.PORT, config.HOST, () => console.log(`Kanji Dash API listening on port ${config.PORT}`));
 let stopping = false;
 function shutdown() {
   if (stopping) return;
