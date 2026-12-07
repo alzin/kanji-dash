@@ -85,6 +85,13 @@ function PrivacyPage() {
           affect your account or progress. We keep a note that you unsubscribed, and when, so that
           we never email you news again unless you turn it back on.
         </p>
+        <p>
+          We send these emails through Resend. To see whether an email is useful, Resend records
+          when it is opened, using a small image in the email, and which links in it are clicked,
+          by passing each link through links.updates.nipporia.com. We use these numbers to decide
+          what to write next. If your email app blocks images, opens are not
+          recorded.
+        </p>
       </Section>
 
       <Section heading="Daily reminders">
