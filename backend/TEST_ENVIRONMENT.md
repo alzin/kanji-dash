@@ -2,7 +2,7 @@
 
 Created September 10, 2026. Credentials are stored only in the ignored `backend/.env` file.
 
-- Neon: [Kanji Quest Test](https://console.neon.tech/app/projects/morning-meadow-43688567), PostgreSQL 18 in AWS Singapore, under Nipporia Launch. The fresh project's default `production` branch is used for testing; database `neondb`. Primary compute is limited to 0.25–0.5 CU with suspension after five idle minutes.
+- Neon: branch [`test`](https://console.neon.tech/app/projects/gentle-violet-12126837/branches/br-dawn-meadow-b3ty1e0v) (`br-dawn-meadow-b3ty1e0v`) of the **Kanji Quest Production** project, PostgreSQL 18 in AWS Singapore; database `neondb`, compute `ep-rapid-flower-b3nu1bau`, limited to 0.25–0.5 CU with suspension after five idle minutes. It was created schema-only on December 7, 2026, so it holds no production rows, and it has its own `neondb_owner` and `kq_cloud_run` passwords. It replaced the standalone *Kanji Quest Test* Neon project, whose data was copied into it and which was then deleted. Run migrations here before production with this branch's direct owner URL.
 - Google Cloud: [Kanji Quest Test](https://console.cloud.google.com/auth/overview?project=kanji-quest-test), project ID `kanji-quest-test`, number `950662221239`.
 - Google OAuth: external audience in Testing mode, web client `Kanji Quest Local Test`. The console owner's Gmail account is registered as a test user. Add further testers through Google Auth Platform → Audience.
 - JavaScript origin: `http://localhost:5173`.
