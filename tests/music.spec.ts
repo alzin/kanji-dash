@@ -47,7 +47,6 @@ const pause = (page: Page) => page.getByRole("button", { name: "Pause adventure"
 const resume = (page: Page) => page.getByRole("button", { name: "Back to the trail" }).click();
 test.beforeEach(async ({ page }) => {
   await silenceSavePrompt(page);
-  // Ducking is observed through the stubbed device voice, so recorded clips stay out of the way.
   await page.route("**/audio/words/**", (route) => route.fulfill({ status: 404, body: "" }));
   await page.addInitScript(installProbe);
 });

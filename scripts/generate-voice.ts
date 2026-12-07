@@ -1,14 +1,3 @@
-/**
- * Generates one Aivis clip per vocabulary word into public/audio/words/<voice id>/.
- * Existing clips are kept, so a rerun only pays for new words.
- *
- *   npm run voice:generate                 every missing clip
- *   npm run voice:generate -- --dry-run    count what would be generated and its cost
- *   npm run voice:generate -- --limit 20   try a few first
- *   npm run voice:generate -- --redo 橋    regenerate one word after a fix
- *
- * Reads AIVIS_API_KEY from the environment or backend/.env; the key never enters the app.
- */
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, rename, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -86,7 +75,6 @@ async function generate(file: string, word: string, reading: string) {
       remaining = response.headers.get("x-aivis-credits-remaining") ?? remaining;
       return;
     }
-    // Out of credit or a bad key will not fix itself: stop instead of burning retries.
     if (response && [401, 402, 403].includes(response.status)) throw new Error(`Aivis refused the request (HTTP ${response.status}). Check the key and credit balance.`);
     const wait = Number(response?.headers.get("retry-after")) || 2 ** attempt;
     if (attempt < 5) await sleep(wait * 1000);

@@ -1,7 +1,3 @@
-# Bootstrap only: builds the very first image from Cloud Shell, before Workload Identity
-# Federation is wired up. Routine deploys go through .github/workflows/deploy-production.yml.
-#   gcloud builds submit --config cloudbuild.web.yaml \
-#     --substitutions=_API_URL=https://kanji-api.nipporia.com/api,_TAG=bootstrap
 substitutions:
   _API_URL: https://kanji-api.nipporia.com/api
   _REGION: asia-southeast1

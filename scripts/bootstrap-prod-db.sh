@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Usage (from Cloud Shell): bash scripts/bootstrap-prod-db.sh
-# Prompts once for the Neon OWNER URL and never prints it or leaves it in shell history.
-# Order matters: GRANT ... ON ALL TABLES only affects tables that already exist,
-# so migrations have to run before the grants, not after.
 
 set -euo pipefail
 
@@ -31,7 +27,6 @@ case "$OWNER_URL" in
 esac
 
 echo "==> Installing backend dependencies"
-# Dev dependencies are needed: db:migrate runs through tsx, which is one of them.
 ( cd "$(dirname "$0")/../backend" && npm ci --no-audit --no-fund --loglevel=error )
 
 echo "==> Applying migrations as the owner"
@@ -39,10 +34,6 @@ echo "==> Applying migrations as the owner"
   && DIRECT_DATABASE_URL="$OWNER_URL" npm run --silent db:migrate )
 
 echo "==> Creating $RUNTIME_ROLE and granting on the tables that now exist"
-# Alphanumeric only, so the password never needs URL-encoding in the DSN.
-# No `| head` here: head closes the pipe early, tr dies of SIGPIPE, and under
-# `set -o pipefail` that silently kills the script. tr reads all of its input
-# instead, and bash truncates afterwards.
 ROLE_PW_RAW="$(openssl rand -base64 60 | LC_ALL=C tr -dc 'A-Za-z0-9')"
 ROLE_PW="${ROLE_PW_RAW:0:40}"
 [ ${#ROLE_PW} -eq 40 ] || { echo "Could not generate a password." >&2; exit 1; }

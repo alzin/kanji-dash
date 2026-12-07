@@ -7,7 +7,7 @@ let enabled = true;
 export function getVoiceEnabled(): boolean {
   if (typeof window === "undefined") return true;
   try { enabled = window.localStorage.getItem(VOICE_PREF_KEY) !== "off"; }
-  catch { /* Keep the in-memory preference when storage is unavailable. */ }
+  catch {}
   return enabled;
 }
 
@@ -26,7 +26,7 @@ function subscribe(listener: () => void): () => void {
 export function setVoiceEnabled(value: boolean): void {
   enabled = value;
   try { window.localStorage.setItem(VOICE_PREF_KEY, value ? "on" : "off"); }
-  catch { /* The setting still works for this session. */ }
+  catch {}
   listeners.forEach((listener) => listener());
 }
 

@@ -7,7 +7,6 @@ import { beginFirefly, clickToFireflyReady, inspectFirefly, savedFirefly, steerF
 import { regionSteps, typeSeal } from "./helpers/seal";
 
 const stubSpeech = async (page: Page) => {
-  // Speech is observed through the stubbed device voice, so recorded clips stay out of the way.
   await page.route("**/audio/words/**", (route) => route.fulfill({ status: 404, body: "" }));
   await page.addInitScript(() => {
     (window as any).__spokenFirefly = [];
@@ -67,7 +66,6 @@ test("one-click launch supports keys, lane taps, swipes, Burst, pause, blur and 
       const canvasBounds = (await field.locator("canvas").boundingBox())!;
       return Math.abs(hostBounds.width - canvasBounds.width) <= 1 && Math.abs(hostBounds.height - canvasBounds.height) <= 1;
     }).toBe(true);
-    // Resizing clears the WebGL buffer; render the settled layout before visual QA.
     await page.clock.runFor(100);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     for (const button of await page.locator(".ff-controls button, .ff-pause").all()) {

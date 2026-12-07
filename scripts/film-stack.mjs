@@ -1,4 +1,3 @@
-// Start the production preview, then: node scripts/film-stack.mjs [url] [output-directory]
 import { chromium } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve, join } from "node:path";

@@ -109,7 +109,7 @@ export function createSheet(words: StackWord[], cols: number, rows: number, rng:
 }
 
 function spawn(s: StackState, rng: () => number, replacement?: StackTask, holdUsed = false) {
-  while (rescueIfBlocked(s)) { /* only grey tiles can move here */ }
+  while (rescueIfBlocked(s)) {}
   let task = replacement;
   if (!task) {
     const reachable = s.queue.filter((t) => legalColumns(s, t).length);
@@ -238,7 +238,6 @@ function rise(s: StackState) {
   s.riseIn = 12;
 }
 
-/** Event-sized steps: one fake-clock frame and 600 real frames give identical outcomes. */
 export function advanceStack(s: StackState, elapsedSeconds: number, inputs: readonly StackInput[], onPlacement: (event: StackPlacement) => void, rng: () => number): void {
   if (!Number.isFinite(elapsedSeconds) || elapsedSeconds < 0 || s.done) return;
   inputs.forEach((action) => input(s, action, onPlacement, rng));

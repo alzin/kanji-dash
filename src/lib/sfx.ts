@@ -1,21 +1,5 @@
 import { useSyncExternalStore } from "react";
 
-/*
- * planSound and friends never touch window: they are unit-tested in Node.
- * One module-singleton AudioContext: Chrome caps hardware contexts at 6 and
- * RunnerGame remounts on every "Run again".
- *
- * Rules the renderer follows:
- *  - the context is created/resumed only from unlock(), which callers invoke
- *    inside user-activation handlers, and never while sound is muted;
- *  - every multi-part sound is scheduled with AudioContext.currentTime offsets
- *    (Playwright's fake clock does not touch the audio clock), never setTimeout;
- *  - the starting frequency is always applied with frequency.setValueAtTime(f, t0)
- *    before any ramp (the e2e recorder keys on it);
- *  - everything is try/caught and every resume()/suspend() promise is swallowed,
- *    so the module is a silent no-op wherever Web Audio is missing or refuses.
- */
-
 
 export type SoundId =
   | "tap" | "sheet" | "laneChange" | "correct" | "comboMilestone" | "mastered"
@@ -48,9 +32,6 @@ export type Voice = {
   filter?: { type: BiquadFilterType; freq: number; q: number; freqEnd?: number };
   lfo?: { hz: number; depth: number };
   ceremony?: boolean;
-  // Pluck transient: the oscillator starts dropCents above its pitch and settles
-  // linearly over dropMs (via the detune param, so frequency.setValueAtTime still
-  // carries the true pitch for the e2e recorder).
   dropCents?: number;
   dropMs?: number;
 };
@@ -69,7 +50,6 @@ export const SOUND_IDS: readonly SoundId[] = [
 
 export const PENTATONIC_LADDER: readonly number[] = [293.66, 329.63, 392, 440, 493.88, 587.33, 659.26, 783.99, 880, 987.77, 1174.66];
 export const MILESTONE_BELLS: readonly number[] = [1318.5, 1760, 2349];
-// Hanko thump time = CSS .stamp-in delay 200 ms + 55% of its 480 ms (keep in sync with styles.css).
 export const STAMP_LAND_SECONDS = 0.46;
 export const MAX_LIVE_VOICES = 8;
 
@@ -508,7 +488,6 @@ function buildNoise(context: AudioContext): void {
       data[i] = (seed / 4294967296) * 2 - 1;
     }
   } catch {
-    /* a buffer without data still lets the graph render silently */
   }
 }
 
@@ -549,8 +528,6 @@ export function getGameAudio(): { context: AudioContext; output: AudioNode } | n
   return ctx && master && ctx.state === "running" ? { context: ctx, output: master } : null;
 }
 
-// One sound may wait for a pending resume(): AudioContext.state only flips to "running"
-// asynchronously, so the sound of the very gesture that resumes it would otherwise be lost.
 let pendingAfterResume: { id: SoundId; opts?: SoundOpts } | null = null;
 
 function resumeContext(context: AudioContext): void {
@@ -567,7 +544,6 @@ function resumeContext(context: AudioContext): void {
   }
 }
 
-// ONLY from user-activation handlers (pointerup/touchend/click/keydown).
 export function unlock(): void {
   try {
     if (typeof window === "undefined" || !getSoundEnabled()) return;
@@ -598,7 +574,6 @@ function applyFilter(context: AudioContext, spec: Filter, start: number, glideMs
       filter.frequency.exponentialRampToValueAtTime(spec.freqEnd, start + (glideMs ?? 100) / 1000);
     }
   } catch {
-    /* the sweep is shaping only: a recorder stub without ramps still starts the voice */
   }
   setParam(filter.Q, spec.q);
   return filter;
@@ -630,7 +605,7 @@ function renderVoice(context: AudioContext, out: AudioNode, voice: Voice, base: 
   } else {
     const osc = context.createOscillator();
     osc.type = voice.wave ?? "sine";
-    osc.frequency.setValueAtTime(voice.freq, start); // always first: the recorder keys on it
+    osc.frequency.setValueAtTime(voice.freq, start);
     try {
       if (voice.freqEnd !== undefined && voice.freqEnd > 0) {
         osc.frequency.exponentialRampToValueAtTime(voice.freqEnd, start + (voice.glideMs ?? 100) / 1000);
@@ -642,7 +617,6 @@ function renderVoice(context: AudioContext, out: AudioNode, voice: Voice, base: 
         if (drop !== 0) osc.detune.linearRampToValueAtTime(detune, start + (voice.dropMs ?? 25) / 1000);
       }
     } catch {
-      /* glide and detune are shaping only: a recorder stub without them must still reach start() */
     }
     source = osc;
     head = osc;
@@ -775,8 +749,6 @@ function onVisibilityChange(): void {
   try {
     if (typeof document === "undefined") return;
     if (!document.hidden) {
-      // Back from the background: the page already holds sticky activation, so resume
-      // directly; if the browser refuses, the armed gesture unlockers still cover it.
       if (ctx && ctx.state === "suspended" && getSoundEnabled()) resumeContext(ctx);
       return;
     }

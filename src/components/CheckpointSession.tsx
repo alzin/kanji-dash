@@ -35,8 +35,6 @@ type View = CheckpointStep | "seal" | "sealed";
 type Outcome = { passed: boolean; typed: number; earned: number };
 
 export function CheckpointSession({ gate }: { gate: number }) {
-  // A newly loaded account or save restarts the checkpoint from the steps saved there, so no step
-  // of an earlier save is shown or written. Both stores notify as the progress generation moves on.
   useSave();
   useAccount();
   return <CheckpointJourney key={getProgressGeneration()} gate={gate} />;
@@ -199,7 +197,6 @@ function SealCheck({ questions, done, onComplete }: { questions: Question[]; don
   const [feedback, setFeedback] = useState<boolean | null>(null);
   const correct = useRef(0), submitted = useRef(false), next = useRef<HTMLButtonElement>(null);
   const q = checks[index]!;
-  // Hand focus to the next step: it closes a phone keyboard that would otherwise hide the verdict.
   useEffect(() => { if (feedback !== null) next.current?.focus(); }, [feedback]);
   const left = 2 - index, need = Math.max(0, SEAL_PASS - correct.current);
   const tally = need === 0 ? `${correct.current} of 3 correct · the seal is yours`

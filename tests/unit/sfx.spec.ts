@@ -330,7 +330,6 @@ test.describe("preference and engine in Node", () => {
   });
 
   test("a minimal recorder without detune or frequency ramps still starts every voice", async () => {
-    // The 8-voice cap is wall-clock: let the previous test's voices end first.
     await new Promise((resolve) => setTimeout(resolve, 600));
     type Logged = { type: string; freq: number; at: number };
     const log: Logged[] = [];

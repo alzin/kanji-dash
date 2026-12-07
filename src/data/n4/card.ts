@@ -2,8 +2,6 @@ import type { Furi, Kanji, Vocab } from "../n5/types";
 
 type Word = readonly [ruby: string, romaji: string, meaning: string];
 
-// Compact authoring notation keeps the reading next to its exact surface span:
-// 学[がく]校[こう], 食[た]べる, or a whole irregular span 明日[あした].
 function word([ruby, r, m]: Word): Vocab {
   const f: Furi[] = [];
   for (const match of ruby.matchAll(/([一-鿿々]+)\[([ぁ-ゖ]+)\]|([ぁ-ゖー]+)/gu)) {

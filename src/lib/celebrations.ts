@@ -1,11 +1,5 @@
 import type { SaveData } from "@/lib/srs";
 
-/*
- * Own sessionStorage key, so a reload or backgrounding between the results card and
- * the map never loses a ceremony and revisiting in the same tab never repeats one.
- * readFx/rememberFx are client-only: call them from useEffect after hydration.
- */
-
 export const FX_KEY = "kanji-dash-fx-v1";
 export type FxRecord = { seenSeals: number[]; lastCoins: number; lastStreakDay: string };
 export type FxDiff = { newSeals: number[]; coinsChanged: boolean; streakDayChanged: boolean };
@@ -40,9 +34,6 @@ export function diffFx(record: FxRecord, save: SaveData, today: string): FxDiff 
   };
 }
 
-// lastStreakDay is the day the streak was last
-// touched (save.streak.last), not `today`: the app opens on Home, so stamping
-// today's date before the run would hide the ignite after it.
 export function toFxRecord(save: SaveData, today: string): FxRecord {
   return {
     seenSeals: [...new Set(save.clearedChapters)].sort((a, b) => a - b),

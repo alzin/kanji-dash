@@ -42,8 +42,6 @@ export class ReminderService {
           await this.repository.remove(sub.endpoint);
           summary.removed += 1;
         } else if (result === "rejected") {
-          // Keep today's claim, so a refused subscription is tried once a day, not every hour.
-          // Waiting a week before dropping it leaves time to fix a mistake on our side.
           await this.repository.markRejected(sub.endpoint, day);
           summary.rejected += 1;
         } else {

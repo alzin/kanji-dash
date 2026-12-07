@@ -5,7 +5,6 @@
   background: #183831;
   isolation: isolate;
 }
-/* The night-forest sky stays put while the screen scrolls (a fixed layer, not a fixed background). */
 .game-screen::before {
   content: "";
   position: fixed;
@@ -317,7 +316,6 @@
 .hub-title-footer button { min-height: 44px; padding: 0 14px; border: 1px solid #d1c39566; border-radius: 6px; background: #18362d99; color: #ead9ae; font-weight: 700; }
 .hub-title-footer span { display: flex; gap: 18px; }
 .hub-title-footer a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
-/* Social: a quiet row of round seals under the footer controls, led by a small gold eyebrow. */
 .hub-title-social { display: flex; flex-wrap: wrap; flex-basis: 100%; align-items: center; gap: 14px; margin-top: -4px; }
 .hub-title-social small { white-space: nowrap; font-size: 10px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: #c9a96a; }
 .hub-title-social small::after { content: ""; display: inline-block; width: 22px; height: 1px; margin-left: 14px; vertical-align: middle; background: #d1c39555; }
@@ -366,7 +364,6 @@
   .camp-drawer footer { margin-left: -18px; margin-right: -18px; }
   .hub-title { background: linear-gradient(180deg, #102d2c88, #183a30cc 38%, #142f2ef5 70%); }
   .hub-title-inner { justify-content: flex-end; padding-left: 24px; }
-  /* In flow, not pinned: on short phones the content would otherwise slide up under the logo. */
   .hub-title-brand { padding-bottom: 24px; }
   .hub-title h1 { font-size: clamp(34px, 10vw, 44px); margin: 16px 0; }
   .hub-title-inner > p { font-size: 14px; margin-bottom: 18px; }

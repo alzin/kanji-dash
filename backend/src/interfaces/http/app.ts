@@ -101,8 +101,6 @@ export function createApp({ config, auth, google, progress, reminders = null, tr
     res.sendStatus(204);
   });
   app.get('/api/progress', authenticated, async (req, res) => {
-    // Bind a client's previously verified identity to this read if another tab
-    // switched the shared session cookie between /auth/session and /progress.
     const token = req.get('X-CSRF-Token');
     if (token && !equalToken(token, res.locals['session'].csrfToken)) throw new AppError('SESSION_CHANGED', 'Your account changed. Refresh and try again.', 403);
     res.json(await progress.get(res.locals['session'].user.id));
@@ -120,8 +118,6 @@ export function createApp({ config, auth, google, progress, reminders = null, tr
     }
   });
 
-  // A browser's push endpoint identifies its subscription, so guests
-  // can opt in without an account; no cookie is read, so CSRF does not apply.
   const reminderLimit = rateLimit({ windowMs: 15 * 60_000, limit: 60, standardHeaders: 'draft-8', legacyHeaders: false,
     message: { error: { code: 'RATE_LIMITED', message: 'Too many reminder changes. Please try again later.' } } });
   const reminderService = () => {
@@ -149,7 +145,6 @@ export function createApp({ config, auth, google, progress, reminders = null, tr
     res.json(await reminders.service.dispatch());
   });
 
-  // The shared map is public, so guests see who is on the road; only signed-in learners appear on it.
   const travellerLimit = rateLimit({ windowMs: 15 * 60_000, limit: 300, standardHeaders: 'draft-8', legacyHeaders: false,
     message: { error: { code: 'RATE_LIMITED', message: 'Too many map updates. Please try again later.' } } });
   const travellerService = () => {
@@ -167,17 +162,12 @@ export function createApp({ config, auth, google, progress, reminders = null, tr
     res.sendStatus(204);
   });
 
-  // Announcement emails carry an unsubscribe link and List-Unsubscribe headers. Mail providers
-  // POST "List-Unsubscribe=One-Click" from their own servers, many learners behind few addresses,
-  // so the limit is generous; the token is a random UUID that cannot be guessed.
   const emailLimit = rateLimit({ windowMs: 15 * 60_000, limit: 300, standardHeaders: 'draft-8', legacyHeaders: false,
     message: { error: { code: 'RATE_LIMITED', message: 'Too many email changes. Please try again later.' } } });
   const emailService = () => {
     if (!emails) throw new AppError('EMAILS_UNAVAILABLE', 'Email settings are not available right now.', 503);
     return emails;
   };
-  // Opening the link only shows a button: link scanners and previews fetch it with GET, and
-  // must not unsubscribe anyone. The button and the mail providers' one-click POST do.
   app.get(UNSUBSCRIBE_PATH, emailLimit, (req, res) => {
     const token = req.query['token'];
     if (!isEmailToken(token)) { res.status(404).type('html').send(emailPage(config.FRONTEND_URL, 'invalid')); return; }

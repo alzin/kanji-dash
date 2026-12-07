@@ -3,18 +3,13 @@ import type { EmailRecipient } from "../domain/email.js";
 export type CampaignResult = { sent: number; skipped: number; failed: { email: string; reason: string }[]; remaining: number; stoppedEarly: boolean };
 
 export type CampaignSteps = {
-  /** Learners who have not opted out, read fresh at the start of every run. */
   recipients: EmailRecipient[];
-  /** Account ids this campaign already reached in an earlier run. */
   alreadySent: ReadonlySet<string>;
   deliver: (recipient: EmailRecipient) => Promise<void>;
-  /** Called after each delivery, before the next one, so a crash never sends twice. */
   record: (recipient: EmailRecipient) => Promise<void>;
-  /** At most this many deliveries in this run; the rest wait for the next run. */
   max: number;
   intervalMs: number;
   sleep?: (ms: number) => Promise<void>;
-  /** Several failures in a row usually mean the provider stopped accepting (a daily cap, a bad key). */
   maxConsecutiveFailures?: number;
 };
 

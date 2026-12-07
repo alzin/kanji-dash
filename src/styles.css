@@ -18,7 +18,6 @@
 }
 
 @theme inline {
-  /* Inline, so a theme switch (.dark) re-resolves bg-paper / text-ink / text-gold too. */
   --color-gold: var(--gold);
   --color-ink: var(--ink);
   --color-paper: var(--paper);
@@ -209,7 +208,6 @@ html {
 }
 
 .pressable:active { transform: scale(0.96); }
-/* Press feedback for every button and link (zero specificity: .pressable:active above still wins). */
 :where(button:not(:disabled), a[href]):active { transform: scale(.97); transition: transform 80ms; }
 
 .chip-rail {
@@ -265,9 +263,6 @@ html {
   padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
   padding-left: max(1rem, env(safe-area-inset-left, 0px));
 }
-
-/* Every entrance is CSS-only so the fake-clock e2e suite sees final DOM values
- * immediately; canvas effects live in effects.ts. */
 
 @keyframes fade-only {
   from { opacity: 0; }
@@ -354,10 +349,6 @@ html {
 }
 .score-tick { animation: score-tick 260ms ease-out; }
 
-/* CSS_STAMP_DELAY = 200ms; the ink lands at 55% of 480ms = 0.464 s, which is
- * STAMP_LAND_SECONDS (0.46) in src/lib/sfx.ts. Keep the three in sync.
- * The keyframes animate the individual `scale`/`rotate` properties so they
- * compose with Tailwind's rotate-[-8deg] instead of doubling it. */
 @keyframes stamp-in {
   0% { scale: 1.7; rotate: calc(var(--stamp-angle, -8deg) - 12deg); opacity: 0; }
   55% { scale: .94; rotate: calc(var(--stamp-angle, -8deg) + 2deg); opacity: 1; }
@@ -376,7 +367,6 @@ html {
   --stamp-angle: -6deg;
   animation: stamp-in 480ms cubic-bezier(.2,1.5,.4,1) 200ms both;
 }
-/* Needs position: relative on the element. */
 .stamp-in::after, .seal-in::after {
   content: "";
   position: absolute;
@@ -530,7 +520,6 @@ dialog.sheet-up::backdrop { animation: fade-only 200ms ease-out; }
 }
 .guide-pulse { animation: guide-pulse 900ms ease-in-out 2; }
 
-/* Needs position: relative on the tile. */
 .tile-mastered::after {
   content: "";
   position: absolute;
@@ -547,8 +536,6 @@ dialog.sheet-up::backdrop { animation: fade-only 200ms ease-out; }
   transition: stroke-dashoffset 160ms ease, stroke-dasharray 160ms ease;
 }
 
-/* Google's sign-in button, to their branding guidelines: their colours, mark and
-   Roboto Medium wording stay fixed regardless of the app's own palette. */
 .google-signin {
   display: inline-flex;
   align-items: center;
@@ -607,7 +594,6 @@ dialog.sheet-up::backdrop { animation: fade-only 200ms ease-out; }
 @media (min-width: 640px) { .stack-game { max-width: 620px; } }
 @media (prefers-reduced-motion: reduce) { .stack-game *, .stack-page * { animation: none !important; transition: none !important; } }
 
-/* No margin or padding here: preflight already zeroes them, and this unlayered rule would beat a caller's mt-* utility. */
 .checkpoint-rail { --rail-on: var(--primary); --rail-off: var(--border); --rail-text: var(--muted-foreground); --rail-now: var(--primary); container-type: inline-size; display: flex; align-items: flex-start; gap: 8px; width: 100%; list-style: none; text-align: left; }
 .checkpoint-rail-short { display: none; }
 @container (max-width: 400px) {

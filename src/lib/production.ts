@@ -9,7 +9,6 @@ for (const [prefix, base] of Object.entries({ ky: "き", gy: "ぎ", sy: "し", z
   ["a", "u", "o"].forEach((v, i) => { syllables[prefix + v] = base + ["ゃ", "ゅ", "ょ"][i]; });
 }
 
-// Phone keyboards add a full stop after a double space; it is never part of a reading.
 const typed = (value: string) => value.normalize("NFKC").trim().replace(/[\s.,!?。、]+$/, "");
 
 export function readingInput(value: string): string {
@@ -48,9 +47,6 @@ function longVowels(value: string): string {
 }
 
 export function acceptsReading(vocab: Vocab, input: string): boolean {
-  // Some published curriculum spellings omit the n' boundary (honya for
-  // hon'ya). Accept that word's own displayed romanization as an alias,
-  // without making the general kana parser conflate にゃ with んや.
   const romanKey = (v: string) => typed(v).toLowerCase().replace(/[\s’']/g, "");
   if (/^[a-zāīūēō]+$/.test(romanKey(input)) && romanKey(input) === romanKey(vocab.r)) return true;
   const normalized = readingInput(input);

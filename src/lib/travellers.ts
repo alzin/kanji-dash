@@ -1,7 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { request, sendAsUser, useAccount } from "./account";
 
-/** Another learner on the shared map, as the API shows them to everyone. */
 export type Traveller = { id: string; name: string | null; stop: number; seals: number; online: boolean };
 export type Position = { stop: number; seals: number };
 type Feed = { travellers: readonly Traveller[]; anonymous: boolean; signedIn: boolean };
@@ -28,23 +27,18 @@ async function poll() {
     const body = await request<{ travellers: Traveller[]; me: { anonymous: boolean } | null }>("/travellers");
     update({ travellers: body.travellers, signedIn: !!body.me, anonymous: body.me?.anonymous ?? false });
     return true;
-  } catch { /* The map stays as it was; the next poll tries again. */ return false; }
+  } catch { return false; }
 }
 
 async function report(extra: { anonymous?: boolean } = {}) {
   if (!position) return;
-  try { await sendAsUser("/travellers/me", "PUT", { ...position, ...extra }); } catch { /* Reported again on the next beat. */ }
+  try { await sendAsUser("/travellers/me", "PUT", { ...position, ...extra }); } catch {}
 }
 
-/**
- * Keeps the shared map live while it is open: polls who is on the road and, for a
- * signed-in learner, reports where they stand. Both pause in a hidden tab.
- */
 export function useTravellerFeed(here: Position) {
   const account = useAccount();
   const settled = account.phase !== "checking";
   const user = account.user?.id ?? null;
-  // The session is usable for writes once its cloud progress has loaded.
   const reporting = !!user && account.phase !== "loading";
   useEffect(() => {
     position = here;

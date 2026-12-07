@@ -24,7 +24,6 @@ export function GameDrawer({ label, eyebrow, title, onClose, className = "", chi
         onClose();
       }}
       onClick={(event) => {
-        // A tap on the backdrop (the dialog box itself, outside its content) closes the sheet.
         if (event.target === event.currentTarget) onClose();
       }}
     >

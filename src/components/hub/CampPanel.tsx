@@ -13,7 +13,6 @@ import { setTravelAnonymously, useTravellers } from "@/lib/travellers";
 import { setEmailSubscribed, useEmailPreference } from "@/lib/email-preferences";
 import { GameDrawer } from "./GameDrawer";
 
-/** Signed-in learners appear on everyone's map; this chooses whether their first name goes with them. */
 function MapNameSetting() {
   const { signedIn, anonymous } = useTravellers();
   if (!signedIn) return null;
@@ -30,7 +29,6 @@ function MapNameSetting() {
   );
 }
 
-/** News emails go only to signed-in learners; this is where an unsubscribed learner opts back in. */
 function EmailSetting() {
   const { subscribed, busy, failed } = useEmailPreference();
   if (subscribed === null) return failed ? <p role="status" className="camp-fine">Email settings could not be loaded. Try again later.</p> : null;

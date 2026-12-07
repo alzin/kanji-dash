@@ -54,7 +54,6 @@ function KanjiDialog({ kanji, progress, returnFocusTo, onDismiss }: { kanji: Kan
       overflow: document.body.style.overflow,
     };
 
-    // Fixed positioning also prevents the page moving behind the sheet on iOS.
     document.body.style.position = "fixed";
     document.body.style.top = `-${scrollY}px`;
     document.body.style.width = "100%";
@@ -158,7 +157,6 @@ function CollectionPage() {
     el.scrollBy({ left: direction * Math.max(180, el.clientWidth * 0.8), behavior: reduced ? "auto" : "smooth" });
   };
 
-  // Touch already scrolls natively, and a drag that actually moved must not land as a chip click.
   const drag = useRef<{ id: number; startX: number; startScroll: number; moved: boolean } | null>(null);
   const railDragProps = {
     onPointerDown: (event: PointerEvent<HTMLDivElement>) => {

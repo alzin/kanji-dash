@@ -1,4 +1,3 @@
-
 const GOJUON: [string, string][] = [
   ["", "あいうえお"],
   ["k", "かきくけこ"],
@@ -68,7 +67,6 @@ export function isHiragana(text: string): boolean {
 
 export function isKanji(character: string): boolean {
   const code = character.codePointAt(0) ?? 0;
-  // 0x3005 is 々, which stands in for a kanji and carries its own reading.
   return code === 0x3005
     || (code >= 0x4e00 && code <= 0x9fff) || (code >= 0x3400 && code <= 0x4dbf) || (code >= 0xf900 && code <= 0xfaff);
 }

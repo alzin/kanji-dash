@@ -55,7 +55,6 @@ export function useReminders(): ReminderState {
   return useSyncExternalStore((listener) => { listeners.add(listener); return () => listeners.delete(listener); }, () => snapshot, () => initial);
 }
 
-/** A Safari tab on iPhone or iPad, where installing to the Home Screen unlocks push. */
 function installUnlocksPush() {
   const appleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
@@ -94,13 +93,10 @@ async function detect() {
     publicKey = typeof body.publicKey === "string" ? body.publicKey : "";
   } catch { publicKey = ""; }
   if (!publicKey) { update({ support: "unavailable" }); return; }
-  // Pushes need an active worker. On a first visit it activates once offline play is
-  // cached; if storage is blocked it never does, and reminders simply stay hidden.
   registration = await navigator.serviceWorker.ready;
   let subscription = await registration.pushManager.getSubscription().catch(() => null);
   const key = subscription?.options.applicationServerKey;
   if (subscription && key && Notification.permission === "granted" && !sameBytes(new Uint8Array(key), keyBytes(publicKey))) {
-    // The server's VAPID key changed. The old subscription can never be delivered to again.
     const old = subscription;
     subscription = await old.unsubscribe()
       .then(() => registration!.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(publicKey) }))
@@ -126,7 +122,6 @@ async function sync(force = false) {
   try {
     const subscription = await registration.pushManager.getSubscription();
     if (!subscription) { update({ enabled: false }); return; }
-    // The endpoint is part of the key: browsers may rotate it between visits.
     const key = JSON.stringify([subscription.endpoint, playKey]);
     if (force || key !== readPrefs().synced) {
       const response = await fetch(`${API}/reminders/subscription`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ subscription: subscription.toJSON(), ...play }) });
@@ -142,7 +137,6 @@ async function sync(force = false) {
   }
 }
 
-/** Must run straight from a tap: browsers only show the permission prompt for a user gesture. */
 export async function enableReminders(hour = snapshot.hour) {
   if (snapshot.support !== "ready" || !registration || snapshot.busy) return;
   update({ busy: true, message: "" });

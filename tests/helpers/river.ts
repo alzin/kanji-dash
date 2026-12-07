@@ -36,9 +36,6 @@ export async function clearRiver(page: Page) {
     }
     const col = riverWinningColumn(s);
     expect(col).toBeGreaterThanOrEqual(0);
-    // Activate the real buttons with Enter while time is frozen. WebKit's
-    // pointer-stability checks can otherwise wait on frozen animation frames;
-    // pointer controls are covered separately by the layout/control tests.
     const column = page.getByTestId(`stack-column-${col}`);
     const drop = page.getByRole("button", { name: "Drop", exact: false });
     await expect(column).toBeVisible();

@@ -119,7 +119,6 @@ class RiverStackScene extends Phaser.Scene {
       const size = Math.min(kind === "K" ? 29 : 22, ch * 0.54, cw * 0.32);
       const color = falling ? "#283d30" : ink ? "#c7ccc0" : "#f1ebd1";
       const key = `${text}:${kind}:${size}:${color}:${w}:${h}:${pixelRatio}`;
-      // Phaser text styles upload a new texture: only rebuild glyphs when their content or size changes.
       if (this.labelKeys[index] !== key) {
         this.labelKeys[index] = key;
         const maxW = w - 8,
@@ -232,8 +231,6 @@ export function mountRiverStack(host: HTMLElement, view: RiverView) {
     backgroundColor: "#163f3d",
     antialias: true,
     scale: {
-      // The forest dialog changes size without a window resize. Observe its
-      // actual playfield and resize the renderer and cameras together.
       mode: Phaser.Scale.NONE,
       width: Math.round(host.clientWidth * scene.size.pixelRatio),
       height: Math.round(host.clientHeight * scene.size.pixelRatio),

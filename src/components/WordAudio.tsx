@@ -10,7 +10,6 @@ export function speakReading(word: string, reading: string): void {
 }
 
 export function WordAudio({ word, reading, wordKey, paused = false, autoPlay = true, variant = "inline", className = "" }: {
-  /** The written word: it picks the recorded clip, so homophones like 橋 and 箸 sound right. */
   word: string;
   reading: string;
   wordKey: unknown;
@@ -29,7 +28,6 @@ export function WordAudio({ word, reading, wordKey, paused = false, autoPlay = t
   const speak = useCallback(() => {
     if (!enabled || paused || !reading || document.hidden) return;
     stop();
-    // Status can arrive synchronously, before pronounce returns, when the device voice is used straight away.
     const entry: { playback?: Playback } = {};
     current.current = entry;
     entry.playback = pronounce(word, reading, (next) => { if (current.current === entry) setStatus(next); });

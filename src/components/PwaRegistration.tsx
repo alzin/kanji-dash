@@ -28,7 +28,6 @@ export function PwaRegistration() {
       if (document.visibilityState === "visible" && navigator.onLine) {
         if (registration) {
           void registration.update().catch(() => {
-            // Retry on the next visit or when connectivity returns.
           });
         } else {
           void register();
@@ -36,7 +35,6 @@ export function PwaRegistration() {
       }
     };
 
-    // Hydration is complete; don't let a stalled external font block offline setup.
     void register();
     window.addEventListener("online", checkForUpdate);
     document.addEventListener("visibilitychange", checkForUpdate);

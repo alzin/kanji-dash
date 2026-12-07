@@ -114,8 +114,6 @@ test("a miss schedules the taiko and the paper fwip, the third miss adds the tem
 
   for (let miss = 1; miss <= 3; miss++) {
     await page.clock.fastForward(100_000);
-    // Phaser may skip the single RAF from fastForward when its FPS cap is
-    // active. Render normal frames before inspecting the resulting miss.
     await page.clock.runFor(100);
     if (miss < 3) {
       await expect(page.getByRole("button", { name: "Keep running", exact: true })).toBeVisible();
