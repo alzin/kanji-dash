@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { openAccountPrompt, useAccount } from "@/lib/account";
 import { BrandMark } from "@/components/BrandMark";
 import { MusicToggle } from "@/components/MusicToggle";
+import { SocialLinks } from "@/components/SocialLinks";
 import { LEVELS, levelWeeks } from "@/data";
 
 export function TitleCard({ onStart }: { onStart: () => void }) {
@@ -69,6 +70,7 @@ export function TitleCard({ onStart }: { onStart: () => void }) {
             <Link to="/privacy">Privacy</Link>
             <Link to="/terms">Terms</Link>
           </span>
+          <SocialLinks className="hub-title-social" label="Follow the trail" />
         </footer>
       </div>
       <div className="hub-title-caption" aria-hidden="true">
