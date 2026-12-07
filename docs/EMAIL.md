@@ -30,35 +30,52 @@ WHERE lower(email) = lower('person@example.com') RETURNING email;
 ## Sending an email
 
 Sending to everyone from Outlook (BCC) cannot add the unsubscribe headers or a personal link,
-and it does not skip people who opted out. Use the send script instead. It works with any SMTP
-provider; Resend is the simplest:
+and it does not skip people who opted out. Use the send script instead. It sends through
+[Resend](https://resend.com) from `news@updates.nipporia.com`. Replies go to `info@nipporia.com`.
 
-1. Create a Resend account, add the domain `nipporia.com` (or a subdomain such as
-   `mail.nipporia.com`) and add the DNS records it shows (SPF, DKIM). Add a DMARC record
-   if the domain has none. Gmail only shows its one-click button for authenticated mail.
-2. Create an API key and put these in `backend/.env` next to the **production** `DATABASE_URL`:
+**Already set up (7 December 2026):** the Resend domain `updates.nipporia.com` (Tokyo region,
+tracking off) and its three DNS records in GoDaddy: TXT `resend._domainkey.updates`, CNAME
+`send.updates` and CNAME `rsend.updates`. A subdomain keeps announcement mail from affecting the
+reputation of `info@nipporia.com`. The existing `_dmarc.nipporia.com` policy covers it.
+
+**Once, on your computer:** in Resend → API keys, create a key with *Sending access* limited to
+`updates.nipporia.com`, and put it in `backend/.env` next to the **production** `DATABASE_URL`:
+
+```sh
+API_PUBLIC_URL=https://kanji-api.nipporia.com
+RESEND_API_KEY=re_...
+```
+
+**Each time:**
+
+1. Write the email as an HTML file, for example `backend/emails/2027-01-n2.html`. `{{name}}`
+   becomes the learner's first name. The script adds an unsubscribe footer unless the HTML
+   places `{{unsubscribe_url}}` itself, and it builds the plain-text part from the HTML unless
+   you pass `--text`.
+2. Dry run. It sends nothing, tells you how many people will get it, and writes a preview to
+   `backend/email-logs/`:
 
    ```sh
-   API_PUBLIC_URL=https://kanji-api.nipporia.com
-   SMTP_URL=smtps://resend:YOUR_RESEND_API_KEY@smtp.resend.com:465
-   EMAIL_FROM="Kanji Dash <news@nipporia.com>"
+   npm run email:send --prefix backend -- --campaign 2027-01-n2 --subject "N2 is here" --html emails/2027-01-n2.html
    ```
 
-3. Write the email as an HTML file. `{{name}}` becomes the learner's first name. The script
-   adds an unsubscribe footer unless the HTML places `{{unsubscribe_url}}` itself, and it
-   derives the plain-text part from the HTML unless you pass `--text`.
-4. Dry run (sends nothing; writes a preview to `backend/email-logs/`):
+3. Send yourself a copy: add `--send --only you@example.com` and use another campaign name,
+   such as `2027-01-n2-test`, so the real campaign still includes you.
+4. Send to everyone: add `--send`. Or schedule it: add `--send --schedule "2027-01-10T09:00:00+09:00"`
+   (Japan time in this example; up to 30 days ahead). Resend holds the emails and delivers them then.
+   Scheduled emails show in Resend → Emails as *Scheduled*.
+5. Changed your mind about a scheduled send? `--campaign 2027-01-n2 --cancel` calls back every
+   email of that campaign that has not gone out yet.
 
-   ```sh
-   npm run email:send --prefix backend -- --campaign 2027-01-n2 --subject "N2 is here" --html emails/n2.html
-   ```
+Each run re-reads who has opted out. Every delivery is logged in `backend/email-logs/<campaign>.log`,
+and each email carries an idempotency key, so running the same command again never emails anyone
+twice. Someone who unsubscribes after you schedule but before delivery still gets that one email,
+so schedule close to the send time.
 
-5. Send yourself a copy first with `--send --only you@example.com`, using a different
-   `--campaign` name such as `2027-01-n2-test`, so the real campaign still includes you.
-6. Send for real by adding `--send`.
+Resend's free plan allows 100 emails a day (UTC) and 3,000 a month. That covers today's ~64
+accounts in one run. Past 100 accounts, add `--max 100` and run the same command once a day until
+it reports nothing left, or move to Pro ($20/month), which has no daily limit.
 
-Each run re-reads who has opted out. Every delivery is logged by account id in
-`backend/email-logs/<campaign>.log`, so running the same command again never emails anyone twice.
-Resend's free plan allows 100 emails a day; with it, add `--max 100` and run the same command once
-a day until it reports nothing left, or use the Pro plan, which has no daily limit.
-`--per-minute` (default 30) paces the sends.
+Resend's dashboard **Broadcasts** can also write and schedule emails, but they go to Resend's own
+contact list, not to the accounts in the database, and they would not respect the in-game setting.
+Use the script.
