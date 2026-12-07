@@ -1,6 +1,3 @@
-# Not a plain `gcloud builds submit --tag`, so `logging: CLOUD_LOGGING_ONLY` applies:
-# default build logs go to a bucket only a project Viewer/Owner can read, and gcloud
-# then fails the command even though the build succeeds. cloudbuild.web.yaml does the same.
 substitutions:
   _REGION: asia-southeast1
   _REPO: kanji-quest

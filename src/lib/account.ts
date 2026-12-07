@@ -92,7 +92,6 @@ export function deferAutomaticSavePrompts(): () => void {
     deferredPromptQueued = true;
     queueMicrotask(() => {
       deferredPromptQueued = false;
-      // React may clean up and re-create a mounted effect in the same turn.
       if (automaticPromptDeferrals > 0) return;
       const pendingGeneration = deferredPromptGeneration;
       deferredPromptGeneration = null;
@@ -133,7 +132,7 @@ function readCache(id: string): Cache | null {
 
 function cache() {
   if (!owner) return;
-  try { window.localStorage.setItem(cacheKey(owner), JSON.stringify({ save: getSnapshot(), version, dirty, confirmation: conflict?.source })); } catch { /* The tab still retains pending progress. */ }
+  try { window.localStorage.setItem(cacheKey(owner), JSON.stringify({ save: getSnapshot(), version, dirty, confirmation: conflict?.source })); } catch {}
 }
 
 function clearGuest() {
@@ -160,7 +159,6 @@ function normalizeCloud(value: CloudSave): CloudSave {
   return { version: value.version, save: value.save === null ? null : normalizeSave(value.save) };
 }
 
-/** PostgreSQL JSONB may return object keys in a different order from the device. */
 function sameSnapshot(left: unknown, right: unknown): boolean {
   if (left === right) return true;
   if (left === null || right === null || typeof left !== "object" || typeof right !== "object") return false;
@@ -173,8 +171,6 @@ function sameSnapshot(left: unknown, right: unknown): boolean {
 
 function adoptRefreshedSave(save: SaveData | null, sameAccount: boolean) {
   const normalized = normalizeSave(save);
-  // An unchanged focus refresh is not a new progress snapshot. Keeping its
-  // identity lets a paused adventure resume without weakening account isolation.
   if (!sameAccount || !sameSnapshot(getSnapshot(), normalized)) replaceSave(normalized);
 }
 
@@ -273,8 +269,6 @@ export async function refreshAccount() {
     csrfToken = session.csrfToken;
     update({ user: session.user, phase: "loading", message: "Loading your cloud progress…" });
     const cloud = normalizeCloud(await request<CloudSave>("/progress", { headers: { "X-CSRF-Token": csrfToken } }));
-    // becomeGuest above increments generation only when switching account; this request
-    // still belongs to the identity just returned by /auth/session.
     if (snapshot.user?.id !== id) return;
     const guest = owner ? null : getSnapshot();
     const sameAccount = owner === id;
@@ -289,7 +283,6 @@ export async function refreshAccount() {
     if (local?.dirty) {
       adoptRefreshedSave(local.save, sameAccount);
       dirty = true;
-      // Preserve the version the offline edit was based on until a conflict is resolved.
       version = local.version;
       if (JSON.stringify(local.save) === JSON.stringify(cloud.save)) {
         version = cloud.version;
@@ -342,7 +335,6 @@ export function initializeAccount() {
   });
 }
 
-/** A JSON write as the signed-in learner; false when nobody is signed in. */
 export async function sendAsUser(path: string, method: "PUT" | "POST", body: unknown): Promise<boolean> {
   if (!owner || !csrfToken) return false;
   await request(path, { method, headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken }, body: JSON.stringify(body) });
@@ -368,7 +360,7 @@ export async function signOut() {
 
 function finishSignOut() {
   becomeGuest("Signed out. Progress lasts in this tab; sign in with Google to save it.");
-  try { window.localStorage.setItem("kanji-dash-signout", String(Date.now())); } catch { /* Other tabs verify their sessions on focus. */ }
+  try { window.localStorage.setItem("kanji-dash-signout", String(Date.now())); } catch {}
 }
 
 export function resolveProgress(choice: "cloud" | "device") {

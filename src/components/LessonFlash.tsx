@@ -23,7 +23,6 @@ export function LessonFlash({ lesson, onDismiss }: { lesson: Question; onDismiss
                 The answer was <b className="ink-reveal font-serif text-lg">{lesson.answer}</b>
               </div>
             </div>
-            {/* No data-sfx here: the exhale + root note is played directly so it never doubles with a tap. */}
             <button
               onClick={() => {
                 play("keepRunning");

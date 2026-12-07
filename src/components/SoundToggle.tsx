@@ -40,7 +40,6 @@ export function SoundToggle({ variant, className }: { variant: "hud" | "inline";
           <path d="M16 9.5a3.5 3.5 0 0 1 0 5" />
           <path d="M18.5 7a7 7 0 0 1 0 10" />
         </g>
-        {/* Slash: dashoffset 0 draws it (muted), 24 hides it; styles.css transitions .sound-toggle-slash. */}
         <path
           className="sound-toggle-slash"
           d="M4 4l16 16"

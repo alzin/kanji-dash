@@ -57,7 +57,6 @@ test('opening the unsubscribe link only shows a button, so link scanners unsubsc
 
 test('the mail provider one-click POST and the page button both unsubscribe', async () => {
   const { app, repository, alice } = harness();
-  // RFC 8058: Gmail and others POST this form body from their own servers, with no cookies.
   const done = await request(app).post(`/api/email/unsubscribe?token=${alice.token}`)
     .type('form').send('List-Unsubscribe=One-Click').expect(200);
   assert.match(done.text, /You are unsubscribed/);

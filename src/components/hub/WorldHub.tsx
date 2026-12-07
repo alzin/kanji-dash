@@ -247,7 +247,6 @@ export function WorldHub({ search }: { search: HubSearch }) {
   );
 }
 
-/** Who else is on the road, and how this learner measures up against them. */
 function Crowd({ travellers, seals, signedIn }: { travellers: readonly Traveller[]; seals: number; signedIn: boolean }) {
   if (!travellers.length) return null;
   const online = travellers.filter((t) => t.online).length;

@@ -1,7 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { request, sendAsUser, useAccount } from "./account";
 
-/** Announcement emails (news, new levels). Daily reminders are a separate, push-only setting. */
 type EmailState = { subscribed: boolean | null; busy: boolean; failed: boolean; user: string | null };
 
 let state: EmailState = { subscribed: null, busy: false, failed: false, user: null };
@@ -12,7 +11,6 @@ function update(patch: Partial<EmailState>) {
   listeners.forEach((listener) => listener());
 }
 
-/** The signed-in learner's setting, loaded once their session is usable; null until then. */
 export function useEmailPreference(): EmailState {
   const account = useAccount();
   const user = account.user?.id ?? null;

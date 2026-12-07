@@ -76,7 +76,6 @@ class FireflyScene extends Phaser.Scene {
         .setOrigin(.5).setDepth(5).setVisible(false).setResolution(resolution));
       this.labelKeys.push("");
     }
-    // Japanese glyphs arrive in font subsets; redraw labels once a subset lands.
     const fonts = typeof document !== "undefined" ? document.fonts : undefined;
     const redraw = () => { this.labelKeys.fill(""); this.cheer.updateText(); };
     fonts?.addEventListener("loadingdone", redraw);
@@ -96,9 +95,6 @@ class FireflyScene extends Phaser.Scene {
         .setOrigin(.5).setDepth(10).setVisible(false).setResolution(resolution);
       this.pops.push({ text, at: -9, x: 0, y: 0 });
     }
-    // One sizing owner: Phaser RESIZE reads cached parent bounds, which can
-    // overwrite a ResizeObserver update during mobile rotation. With NONE,
-    // the settled host dimensions control both the world and display size.
     const resize = () => {
       const { clientWidth: width, clientHeight: height } = this.host;
       if (width > 0 && height > 0) {

@@ -1,6 +1,5 @@
 import pg from "pg";
 
-/** Use Neon's pooled URL at runtime; never disable certificate verification. */
 export function createDatabasePool(connectionString: string): pg.Pool {
   const url = new URL(connectionString);
   if (url.hostname.endsWith(".neon.tech")) url.searchParams.set("sslmode", "verify-full");

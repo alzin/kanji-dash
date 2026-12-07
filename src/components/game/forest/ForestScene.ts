@@ -31,7 +31,6 @@ export type ForestBridge = {
 
 const MAX_RAIN = 260;
 
-/** Deterministic 0–1 noise for scenery that must not consume the seeded streams. */
 const noise = (n: number) => {
   const v = Math.sin(n * 12.9898) * 43758.5453;
   return v - Math.floor(v);
@@ -277,7 +276,6 @@ export class ForestScene extends Phaser.Scene {
       this.path = findPath(this.pos, approachOf(site), this.bridge.restored, area);
     };
     this.bridge.celebrate = () => this.burst(this.pos.x, this.pos.y - 35);
-    // Unmounting destroys the game, which emits "destroy" rather than "shutdown": handle both.
     const teardown = () => {
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);

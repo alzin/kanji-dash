@@ -10,7 +10,6 @@ async function state(page: Page): Promise<StackState | null> {
 
 export async function startSheet(page: Page, url = "run", saved?: unknown) {
   await page.clock.install(); await silenceSavePrompt(page);
-  // Deterministic but non-constant: Phaser allocates unique text texture IDs with Math.random.
   await page.addInitScript(() => { let seed = 7919; Math.random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }; });
   if (saved) await page.addInitScript((s) => sessionStorage.setItem("kanji-dash-guest-v1", JSON.stringify(s)), saved);
   await page.goto(url, { waitUntil: "domcontentloaded" });

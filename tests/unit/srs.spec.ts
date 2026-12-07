@@ -242,7 +242,6 @@ test("streaks follow local dates across midnight, month/year boundaries, and day
       expect(streakCount(save, new Date(2027, 0, 1, 0, 1).getTime()), timezone).toBe(7);
     }
     process.env.TZ = "America/New_York";
-    // Subtracting 24 hours can land on today (fall) or two dates ago (spring).
     const fallBack = { ...emptySave(), streak: { count: 3, last: "2026-10-31" } };
     expect(streakCount(fallBack, new Date(2026, 10, 1, 23, 30).getTime())).toBe(3);
     const springForward = { ...emptySave(), streak: { count: 3, last: "2026-03-08" } };

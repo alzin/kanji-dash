@@ -3,7 +3,6 @@ import { completePreparation } from "./helpers/preparation";
 import { VOICE_DIRECTORY } from "../src/lib/voice-clips";
 
 test.beforeEach(async ({ page }) => {
-  // Most tests here exercise the device voice; the clip tests route clips themselves.
   await page.route("**/audio/words/**", (route) => route.fulfill({ status: 404, body: "" }));
   await page.addInitScript(() => {
     const log: { text: string; lang: string; voice: string }[] = [];
@@ -63,7 +62,6 @@ test("the recorded clip reads the word, is fetched once, and keeps the device vo
   });
   await page.addInitScript(() => {
     (window as any).__played = [] as string[];
-    // Playwright's WebKit on Windows cannot decode audio, so no element loads media here.
     Object.defineProperty(HTMLMediaElement.prototype, "src", { configurable: true,
       get(this: { __src?: string }) { return this.__src ?? ""; },
       set(this: { __src?: string }, value: string) { this.__src = value; } });

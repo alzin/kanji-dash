@@ -24,8 +24,6 @@ async function crossGate(page: Page) {
   const seconds =
     (gate.x - getDecisionX(layout)) / getGateSpeed(box.width, layout);
   await page.clock.fastForward(Math.ceil(seconds * 1000) + 50);
-  // A capped Phaser loop may skip the single frame emitted by fastForward.
-  // Flush normal RAF frames so the scene observes the elapsed time.
   await page.clock.runFor(100);
 }
 export async function loseDash(page: Page) {

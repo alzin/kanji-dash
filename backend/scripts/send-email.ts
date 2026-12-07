@@ -1,18 +1,3 @@
-// Sends one announcement email, through Resend, to every learner who has not unsubscribed.
-//
-//   npm run email:send --prefix backend -- --campaign 2027-01-n2 --subject "N2 is here" --html emails/n2.html
-//
-// Without --send it is a dry run: it reads the recipient list, writes a preview of the first
-// email to email-logs/, and sends nothing. Each run re-reads who has opted out, and every
-// delivered account is appended to email-logs/<campaign>.log, so running the same campaign
-// again (after a crash, or the next day with --max under a daily cap) never emails anyone twice.
-//
-// --schedule "2027-01-10T09:00:00+09:00" hands every email to Resend now, to be delivered at
-// that time (up to 30 days ahead). --cancel cancels the campaign's emails that are still waiting.
-//
-// Environment (backend/.env): DATABASE_URL, API_PUBLIC_URL (the API origin the unsubscribe link
-// points at, e.g. https://kanji-api.nipporia.com), and for --send or --cancel also RESEND_API_KEY.
-// EMAIL_FROM and EMAIL_REPLY_TO are optional.
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { sendCampaign } from "../src/application/email-campaign.js";
@@ -48,7 +33,6 @@ const REPLY_TO = process.env.EMAIL_REPLY_TO || "info@nipporia.com";
 const logDir = new URL("../email-logs/", import.meta.url);
 const logFile = new URL(`${campaign}.log`, logDir);
 await mkdir(logDir, { recursive: true });
-/** One line per delivered account: "<account id> <Resend email id>". */
 const logLines = (await readFile(logFile, "utf8").catch(() => "")).split("\n").map((line) => line.trim()).filter(Boolean);
 
 if (args.cancel) {
@@ -108,7 +92,6 @@ try {
         const email = renderEmail(template, recipient, apiOrigin);
         const body = { from: FROM, to: [recipient.email], reply_to: REPLY_TO, subject: email.subject, html: email.html, text: email.text,
           headers: email.headers, tags: [{ name: "campaign", value: campaign }], ...(scheduledAt ? { scheduled_at: scheduledAt } : {}) };
-        // The same key on a retry within 24 hours returns the first result instead of sending again.
         const sent = await resend(apiKey, "POST", "/emails", body, `${campaign}/${recipient.id}`);
         emailIds.set(recipient.id, String((sent as { id?: unknown }).id ?? ""));
       },
@@ -124,7 +107,6 @@ try {
   await pool.end();
 }
 
-/** One Resend API call. A 429 (more than 10 requests a second) waits and tries again. */
 async function resend(apiKey: string, method: string, path: string, body?: unknown, idempotencyKey?: string): Promise<unknown> {
   for (let attempt = 1; ; attempt++) {
     const response = await fetch(`${RESEND}${path}`, {
@@ -140,7 +122,6 @@ async function resend(apiKey: string, method: string, path: string, body?: unkno
   }
 }
 
-/** A plain-text part for clients that do not show HTML. Links keep their address in brackets. */
 function htmlToText(source: string): string {
   return source
     .replace(/<(head|style|script)[\s\S]*?<\/\1>/gi, "")

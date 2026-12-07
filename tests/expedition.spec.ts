@@ -5,8 +5,6 @@ import { silenceSavePrompt } from "./helpers/savePrompt";
 import { clearRiver, riverState } from "./helpers/river";
 import { completeDash, dashState, loseDash, dashReady } from "./helpers/dash";
 
-// These complete multi-stage walks also run in the general PWA suite. Keep the
-// same budget there as in playwright.forest.config.ts.
 test.setTimeout(240_000);
 
 test.beforeEach(async ({ page }) => {

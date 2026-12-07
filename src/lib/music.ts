@@ -5,11 +5,6 @@ export type MusicScene = "menu" | "forest" | "shrine" | "puzzle" | "run";
 type Instrument = "lead" | "bell" | "pluck" | "bass" | "kick" | "snare" | "hat";
 export type MusicNote = { midi: number; instrument: Instrument; gain: number };
 
-/*
- * Melody bars are 16 sixteenth-notes: "." is a rest, "0"-"9" and "a"-"c" index the
- * track's scale upward from `key` (7 = one octave up). Chords are one scale degree
- * (1-7) per bar; their triads are built from the same scale.
- */
 export type MusicTrack = {
   title: string;
   bpm: number;
@@ -60,8 +55,6 @@ function pitch(track: MusicTrack, index: number): number {
   return track.key + Math.floor(index / 7) * 12 + scale[((index % 7) + 7) % 7]!;
 }
 
-// A track is an intro groove, then the 8-bar melody four times; the third pass opens with
-// a four-bar breakdown (no kick or bass) that builds back in with a snare roll.
 export function musicStep(track: MusicTrack, scene: MusicScene, step: number): MusicNote[] {
   const s = ((step % TRACK_STEPS) + TRACK_STEPS) % TRACK_STEPS;
   const bar = Math.floor(s / 16), beat = s % 16;
@@ -137,7 +130,6 @@ export function useNowPlaying() {
   return useSyncExternalStore(subscribe, () => currentTrack().title, () => "");
 }
 
-// The site soundtrack sits underneath; a mounted game takes over scene and pause until it unmounts.
 type Session = { owner: object; scene: MusicScene; paused: boolean };
 let site: Session | null = null;
 const games: Session[] = [];
@@ -244,8 +236,6 @@ export function musicStatus() {
   return { audible, voices: playing.size, track: track?.title ?? null, scene: session?.scene ?? null, paused: session?.paused ?? false, ducked: ducks.size > 0 };
 }
 
-// Mounted once at the root: the soundtrack starts on landing. Browsers that hold audio
-// until a user gesture get it on the first tap, click or key press anywhere (see sfx boot()).
 export function useSiteMusic() {
   useEffect(() => {
     site = { owner: {}, scene: "menu", paused: false };

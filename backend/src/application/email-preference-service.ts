@@ -28,7 +28,6 @@ export class EmailPreferenceService {
     return { subscribed };
   }
 
-  /** True when the link matched an account, which is now opted out. */
   async unsubscribe(token: unknown): Promise<boolean> {
     return isEmailToken(token) && this.repository.optOutByToken(token.toLowerCase());
   }

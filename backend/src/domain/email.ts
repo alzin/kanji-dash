@@ -1,4 +1,3 @@
-/** A learner who may receive announcement emails, as the send script reads them. */
 export type EmailRecipient = { id: string; email: string; name: string; token: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -7,7 +6,6 @@ export function isEmailToken(value: unknown): value is string {
   return typeof value === "string" && UUID.test(value);
 }
 
-/** The API path that unsubscribes in one click (RFC 8058) and shows the confirmation page. */
 export const UNSUBSCRIBE_PATH = "/api/email/unsubscribe";
 
 export function unsubscribeUrl(apiOrigin: string, token: string): string {
@@ -16,11 +14,6 @@ export function unsubscribeUrl(apiOrigin: string, token: string): string {
   return url.toString();
 }
 
-/**
- * Gmail, Yahoo and Outlook show their own "Unsubscribe" button next to the sender for these
- * headers, and POST "List-Unsubscribe=One-Click" to the URL when it is pressed. Only an HTTPS
- * address is given: a mailto: fallback would turn button presses back into emails to answer by hand.
- */
 export function unsubscribeHeaders(url: string): Record<string, string> {
   return { "List-Unsubscribe": `<${url}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" };
 }
@@ -43,10 +36,6 @@ const HTML_FOOTER = (url: string) => `
 </p>`;
 const TEXT_FOOTER = (url: string) => `\n\n--\nYou are receiving this because you created a Kanji Dash account.\nUnsubscribe in one click: ${url}\n`;
 
-/**
- * Fills {{name}} and {{unsubscribe_url}} for one learner. A template that does not place the
- * unsubscribe link itself gets a standard footer, so no announcement can go out without one.
- */
 export function renderEmail(template: EmailTemplate, recipient: EmailRecipient, apiOrigin: string): RenderedEmail {
   const url = unsubscribeUrl(apiOrigin, recipient.token);
   const name = givenName(recipient.name, recipient.email);

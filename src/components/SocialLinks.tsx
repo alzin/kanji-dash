@@ -1,4 +1,3 @@
-/** Kanji Dash on social media. Glyphs are from Simple Icons (CC0), drawn on a 24×24 grid. */
 const SOCIALS = [
   {
     name: "YouTube",

@@ -46,10 +46,9 @@ export function FireflyAdventure({ checkpoint }: { checkpoint?: FireflyCheckpoin
   const [drawer, setDrawer] = useState<"collection" | "study" | null>(null);
   const [seed, setSeed] = useState(nextSeed);
   useEffect(() => deferAutomaticSavePrompts(), []);
-  useEffect(() => { void import("./FireflyScene").catch(() => { /* Play retains the loading/retry boundary. */ }); }, []);
+  useEffect(() => { void import("./FireflyScene").catch(() => {}); }, []);
   const start = () => {
     unlock();
-    // Mobile browsers only speak after a tap; this tap unlocks the trail's voice.
     primeSpeech();
     const current = getSnapshot(), runner = runnerOf(current);
     const deck = checkpoint ? createCheckpointDeck(current, checkpoint.chapter, difficulty, seed) : createAdventureDeck(current, difficulty, seed);
@@ -205,7 +204,6 @@ function FireflyRun({ ticket, onAgain, onExit, onSeal }: { ticket: Ticket; onAga
     let lastHud = "", lastCue = 0, terminal = false, finishTimer: ReturnType<typeof setTimeout> | undefined;
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     let feedback: GateResult[] = [];
-    // Results are recorded before the next gate is planned, even inside one long frame.
     const flush = () => {
       for (const result of takeGateResults(state)) { recordGate(ticket.ledger, result); feedback.push(result); }
     };
@@ -252,8 +250,6 @@ function FireflyRun({ ticket, onAgain, onExit, onSeal }: { ticket: Ticket; onAga
         if (!terminal && (state.phase === "delivery" || state.phase === "lost")) {
           terminal = true;
           play(state.phase === "delivery" ? "runComplete" : "runEnded");
-          // The outcome is final now. The celebration delays presentation only,
-          // so leaving or closing during it cannot discard an earned delivery.
           const result = finishAdventure(ticket.ledger, getFireflyResult(state));
           finishTimer = setTimeout(() => {
             if (!disposed && result) setReceipt(result);

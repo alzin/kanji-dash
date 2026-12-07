@@ -5,10 +5,8 @@ import { VOICE_DIRECTORY, clipFile } from "./voice-clips";
 export type VoiceStatus = "ready" | "blocked" | "unavailable";
 export type Playback = { stop: () => void };
 
-// Played inside a tap so iOS lets this element start later clips on its own.
 const SILENT = "data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==";
 const MAX_CLIPS = 200;
-// On a slow connection the device voice covers this word, and the clip is kept for next time.
 const CLIP_WAIT_MS = 4000;
 
 const clips = new Map<string, Promise<string | null>>();
@@ -22,7 +20,6 @@ function audioElement(): HTMLAudioElement | null {
   return player;
 }
 
-/** A blob URL for the word's recorded clip, or null when it has none (a new word) or cannot be fetched. */
 function clip(word: string, reading: string): Promise<string | null> {
   const file = clipFile(word, reading);
   const known = clips.get(file);
@@ -34,13 +31,11 @@ function clip(word: string, reading: string): Promise<string | null> {
   let missing = false;
   const pending = fetch(`${import.meta.env.BASE_URL}${VOICE_DIRECTORY}/${file}`)
     .then(async (response) => {
-      // A single-page host can answer a missing file with the app's HTML.
       if (!response.ok || !response.headers.get("content-type")?.startsWith("audio/")) { missing = true; return null; }
       return URL.createObjectURL(await response.blob());
     })
     .catch(() => null);
   clips.set(file, pending);
-  // A missing clip stays missing; a network failure is retried on the next play.
   void pending.then((url) => { if (!url && !missing && clips.get(file) === pending) clips.delete(file); });
   while (clips.size > MAX_CLIPS) {
     const [oldest, old] = clips.entries().next().value!;
@@ -54,25 +49,20 @@ function within<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
   return Promise.race([promise, new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms))]);
 }
 
-/** Speaks a silent sound inside a tap so later automatic speech is allowed on mobile browsers. */
 export function primeSpeech(): void {
   if (!getVoiceEnabled()) return;
   const audio = audioElement();
   if (audio && !owner) {
     audio.src = SILENT;
-    audio.play().catch(() => { /* The next clip retries inside its own tap. */ });
+    audio.play().catch(() => {});
   }
   if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
   const silent = new SpeechSynthesisUtterance(" ");
   silent.volume = 0;
   try { window.speechSynthesis.speak(silent); }
-  catch { /* Speech remains available through the replay buttons. */ }
+  catch {}
 }
 
-/**
- * Plays the word's recorded clip, falling back to the device's Japanese voice reading
- * the kana when the word has no clip yet, the clip is slow to arrive, or it fails to play.
- */
 export function pronounce(word: string, reading: string, onStatus?: (status: VoiceStatus) => void): Playback {
   const token = {};
   let stopped = false;
@@ -137,7 +127,6 @@ export function pronounce(word: string, reading: string, onStatus?: (status: Voi
   return { stop };
 }
 
-/** Silences whatever is being pronounced, from any screen. */
 export function stopPronunciation(): void {
   [...live].forEach((stop) => stop());
   window.speechSynthesis?.cancel();

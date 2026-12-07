@@ -1,6 +1,3 @@
-/** Build-time only. Dictionaries and unreviewed writing never enter the PWA bundle.
- * Run with: node --experimental-strip-types scripts/build-level.ts N3 kanjidic2.xml JMdict_e list.txt authored.json output-directory
- */
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { pathToFileURL } from "node:url";

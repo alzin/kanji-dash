@@ -57,7 +57,6 @@ export function normalizeStack(value: unknown, validGates: readonly number[]): S
   };
 }
 
-/** Calendar ordinals, not elapsed hours: DST cannot spend a freeze. */
 export function dayGap(a: string, b: string): number {
   return Math.round((Date.parse(`${a}T12:00:00Z`) - Date.parse(`${b}T12:00:00Z`)) / 86_400_000);
 }

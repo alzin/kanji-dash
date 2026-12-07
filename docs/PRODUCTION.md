@@ -9,7 +9,7 @@ passed testing is the same code that ships.
 | Frontend | GitHub Pages, `https://alzin.github.io/kanji-dash/` | Cloud Run `kanji-quest-web`, `https://kanji.nipporia.com` |
 | Frontend build | `npm run build:pages` (static) | `npm run build` (SSR, `Dockerfile`) |
 | API | Cloud Run `kanji-quest-api` | Cloud Run `kanji-quest-api-prod`, `https://kanji-api.nipporia.com` |
-| Database | Neon *Kanji Quest Test* | Neon *Kanji Quest Production* (`gentle-violet-12126837`) |
+| Database | Neon *Kanji Quest Production*, branch `test` | Neon *Kanji Quest Production* (`gentle-violet-12126837`) |
 | Google OAuth | `kanji-quest-test` project, Testing mode | `kanji-quest-prod` project, published |
 | Cookies | `SameSite=None` (cross-site) | `SameSite=Lax` (same-site) |
 | Trigger | push to `main` | push to `production` |

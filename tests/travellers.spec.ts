@@ -10,7 +10,6 @@ const SAVE = {
   progress: {}, coins: 300, runsCompleted: 30, streak: { count: 0, last: "" },
 };
 const traveller = (id: string, name: string | null, stop: number, seals: number, online: boolean) => ({ id: id.padEnd(12, "x"), name, stop, seals, online });
-// Five share region 26, so one of them folds into its stop's "+1".
 const CROWD = [
   traveller("aiko", "Aiko", 30, 30, true), traveller("ben", "Ben", 30, 2, false), traveller("anon", null, 1, 0, true),
   ...["c", "d", "e", "f", "g"].map((id, i) => traveller(id, `Five${i}`, 26, 20, i === 0)),
