@@ -56,6 +56,7 @@ test('map names keep only the first word of a display name', () => {
   assert.equal(mapName('  千代 子 '), '千代');
   assert.equal(mapName('Maximilianoooooo Smith'), 'Maximilianoo');
   assert.equal(mapName('   '), null);
+  assert.equal(mapName('someone@example.com'), null);
 });
 
 test('reports accept a real stop and a seal count, and nothing else', () => {

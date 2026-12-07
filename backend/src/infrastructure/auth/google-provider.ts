@@ -26,7 +26,7 @@ export class GoogleOAuthProvider implements GoogleProvider {
       const payload = ticket.getPayload();
       const claims = payload as unknown as Record<string, unknown> | undefined;
       if (!payload?.sub || !payload.email || payload.email_verified !== true || typeof claims?.['nonce'] !== 'string' || !equalToken(claims['nonce'], nonce)) throw new Error('Invalid identity');
-      return { subject: payload.sub, email: payload.email, name: payload.name || payload.email.split('@')[0]!, picture: payload.picture ?? null };
+      return { subject: payload.sub, email: payload.email, name: payload.name?.trim() || 'Learner', picture: payload.picture ?? null };
     } catch {
       throw new AppError('GOOGLE_AUTH_FAILED', 'Google sign-in could not be completed. Please try again.', 401);
     }

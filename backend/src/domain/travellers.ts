@@ -14,5 +14,6 @@ export type PublicTraveller = { id: string; name: string | null; stop: number; s
 /** First word of the Google display name only, so the map never shows a full name. */
 export function mapName(name: string): string | null {
   const first = name.trim().split(/\s+/)[0] ?? "";
-  return first ? [...first].slice(0, 12).join("") : null;
+  if (!first || first.includes("@")) return null;
+  return [...first].slice(0, 12).join("");
 }
