@@ -8,7 +8,7 @@ import { offlinePwa } from "./build/pwa";
 
 export default defineConfig(({ mode }) => {
   const pagesBuild = mode === "pages";
-  const basePath = (process.env["VITE_BASE_PATH"] ?? (pagesBuild ? "/kanji-quest/" : "/"))
+  const basePath = (process.env["VITE_BASE_PATH"] ?? (pagesBuild ? "/kanji-dash/" : "/"))
     .replace(/^\/+|\/+$/g, "");
   const base = basePath ? `/${basePath}/` : "/";
 
