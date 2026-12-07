@@ -1,6 +1,7 @@
 import type { GoogleIdentity, ProgressSnapshot, SaveData, User } from "../domain/models.js";
 import type { PushTarget, ReminderMessage, ReminderRegistration, ReminderSubscription } from "../domain/reminders.js";
 import type { TravellerReport, TravellerRow } from "../domain/travellers.js";
+import type { EmailRecipient } from "../domain/email.js";
 
 export interface UserRepository {
   upsertGoogle(identity: GoogleIdentity): Promise<User>;
@@ -25,6 +26,16 @@ export interface TravellerRepository {
   report(userId: string, report: TravellerReport): Promise<void>;
   /** Seen after `since`, most recently seen first. */
   recent(since: Date, limit: number): Promise<TravellerRow[]>;
+}
+
+export interface EmailPreferenceRepository {
+  /** Null when the account does not exist. */
+  optedOut(userId: string): Promise<boolean | null>;
+  setOptedOut(userId: string, optedOut: boolean): Promise<void>;
+  /** False when no account carries this token. Opting out twice keeps the first date. */
+  optOutByToken(token: string): Promise<boolean>;
+  /** Every account that has not opted out, oldest first. */
+  recipients(): Promise<EmailRecipient[]>;
 }
 
 export interface ReminderRepository {

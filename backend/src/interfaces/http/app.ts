@@ -9,6 +9,8 @@ import type { GoogleProvider } from '../../application/auth-ports.js';
 import type { ProgressService } from '../../application/progress-service.js';
 import type { ReminderService } from '../../application/reminder-service.js';
 import type { TravellerService } from '../../application/traveller-service.js';
+import type { EmailPreferenceService } from '../../application/email-preference-service.js';
+import { UNSUBSCRIBE_PATH, escapeHtml, isEmailToken } from '../../domain/email.js';
 import { AppError } from '../../domain/errors.js';
 import { OAuthCookie, equalToken, secureTokens } from '../../infrastructure/auth/tokens.js';
 
@@ -19,11 +21,12 @@ export type AppDependencies = {
   progress: ProgressService;
   reminders?: { service: ReminderService; publicKey: string; dispatchSecret: string } | null;
   travellers?: TravellerService | null;
+  emails?: EmailPreferenceService | null;
   ready: () => Promise<void>;
   reportError?: (error: unknown) => void;
 };
 
-export function createApp({ config, auth, google, progress, reminders = null, travellers = null, ready, reportError = () => {} }: AppDependencies) {
+export function createApp({ config, auth, google, progress, reminders = null, travellers = null, emails = null, ready, reportError = () => {} }: AppDependencies) {
   const app = express();
   const secure = config.NODE_ENV === 'production';
   const sessionName = secure ? '__Host-kq_session' : 'kq_session';
@@ -164,6 +167,34 @@ export function createApp({ config, auth, google, progress, reminders = null, tr
     res.sendStatus(204);
   });
 
+  // Announcement emails carry an unsubscribe link and List-Unsubscribe headers. Mail providers
+  // POST "List-Unsubscribe=One-Click" from their own servers, many learners behind few addresses,
+  // so the limit is generous; the token is a random UUID that cannot be guessed.
+  const emailLimit = rateLimit({ windowMs: 15 * 60_000, limit: 300, standardHeaders: 'draft-8', legacyHeaders: false,
+    message: { error: { code: 'RATE_LIMITED', message: 'Too many email changes. Please try again later.' } } });
+  const emailService = () => {
+    if (!emails) throw new AppError('EMAILS_UNAVAILABLE', 'Email settings are not available right now.', 503);
+    return emails;
+  };
+  // Opening the link only shows a button: link scanners and previews fetch it with GET, and
+  // must not unsubscribe anyone. The button and the mail providers' one-click POST do.
+  app.get(UNSUBSCRIBE_PATH, emailLimit, (req, res) => {
+    const token = req.query['token'];
+    if (!isEmailToken(token)) { res.status(404).type('html').send(emailPage(config.FRONTEND_URL, 'invalid')); return; }
+    res.type('html').send(emailPage(config.FRONTEND_URL, 'confirm', `${UNSUBSCRIBE_PATH}?token=${encodeURIComponent(token)}`));
+  });
+  app.post(UNSUBSCRIBE_PATH, emailLimit, express.urlencoded({ extended: false, limit: '1kb' }), async (req, res) => {
+    const found = await emailService().unsubscribe(req.query['token']);
+    res.status(found ? 200 : 404).type('html').send(emailPage(config.FRONTEND_URL, found ? 'done' : 'invalid'));
+  });
+  app.get('/api/account/emails', emailLimit, authenticated, async (_req, res) => {
+    res.json(await emailService().get(res.locals['session'].user.id));
+  });
+  app.put('/api/account/emails', emailLimit, authenticated, csrf, async (req, res) => {
+    if (!req.is('application/json')) throw new AppError('INVALID_REQUEST', 'Provide subscribed as true or false.', 400);
+    res.json(await emailService().set(res.locals['session'].user.id, req.body));
+  });
+
   app.use((_req, _res, next) => next(new AppError('NOT_FOUND', 'Endpoint not found.', 404)));
   app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (error instanceof AppError) { res.status(error.status).json({ error: { code: error.code, message: error.message } }); return; }
@@ -174,6 +205,31 @@ export function createApp({ config, auth, google, progress, reminders = null, tr
     res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'The request could not be completed. Please try again.' } });
   });
   return app;
+}
+
+const EMAIL_PAGES = {
+  confirm: { title: 'Unsubscribe from Kanji Dash emails?', text: 'We will stop sending you news and announcements. Your account and progress stay exactly as they are.' },
+  done: { title: 'You are unsubscribed', text: 'We will not send you news or announcements any more. Your account and progress are untouched. Changed your mind? Turn emails back on in Camp → Settings.' },
+  invalid: { title: 'This link did not work', text: 'It may have been copied only in part. Open the link from the email again, or turn emails off in Camp → Settings.' },
+} as const;
+
+function emailPage(frontendUrl: string, kind: keyof typeof EMAIL_PAGES, action?: string): string {
+  const { title, text } = EMAIL_PAGES[kind];
+  const form = action ? `<form method="post" action="${escapeHtml(action)}"><button type="submit">Unsubscribe</button></form>` : '';
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>${escapeHtml(title)} · Kanji Dash</title>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6efe2;color:#2b2520;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:26rem;margin:1.5rem;padding:2rem;background:#fffaf1;border:1px solid #e4d8c4;border-radius:1rem}
+  h1{margin:0 0 .5rem;font:700 1.35rem/1.3 Georgia,"Times New Roman",serif}
+  p{margin:0 0 1.25rem;color:#5d5248}
+  button{min-height:2.75rem;padding:.5rem 1.25rem;border:0;border-radius:.75rem;background:#b5452f;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+  button:focus-visible,a:focus-visible{outline:2px solid #b5452f;outline-offset:2px}
+  a{color:#b5452f;font-weight:700}
+  form{margin:0 0 1.25rem}
+</style></head>
+<body><main><h1>${escapeHtml(title)}</h1><p>${escapeHtml(text)}</p>${form}<a href="${escapeHtml(frontendUrl)}">Back to Kanji Dash</a></main></body></html>`;
 }
 
 function readCookie(req: Request, name: string): string | undefined {

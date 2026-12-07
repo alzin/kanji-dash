@@ -54,7 +54,7 @@ src/server.ts             Dependency wiring, listener, graceful shutdown
 
 Domain and application code do not depend on Express, PostgreSQL drivers, or Google SDKs. The composition root injects the adapters. HTTP controllers derive the account ID from the verified session; a request cannot choose a different owner.
 
-Tables: `users`, `sessions`, `user_progress`, `push_subscriptions`, and `schema_migrations`. Saves use JSONB to preserve the existing complete SRS snapshot (kanji schedules, mastery, streaks, currency, runs, seals, unlocks, and selected road). Migrations are transactional, locked, checksummed, and explicitly invoked before deployment.
+Tables: `users` (including the news-email opt-out, see [docs/EMAIL.md](../docs/EMAIL.md)), `sessions`, `user_progress`, `push_subscriptions`, and `schema_migrations`. Saves use JSONB to preserve the existing complete SRS snapshot (kanji schedules, mastery, streaks, currency, runs, seals, unlocks, and selected road). Migrations are transactional, locked, checksummed, and explicitly invoked before deployment.
 
 When the curriculum changes, regenerate the backend validation manifest and commit it:
 
@@ -84,6 +84,10 @@ All paths are relative to the API origin. Responses containing account data use 
 | GET | `/api/travellers` | Public. `{ travellers: { id, name, stop, seals, online }[], me: { anonymous } \| null }`: up to 150 learners seen on the map in 14 days, never the caller. `name` is the first word of the display name, or null when anonymous |
 | PUT | `/api/travellers/me` | `{ stop, seals, anonymous? }` from the open map; 204. Without `anonymous` the stored choice is kept |
 | POST | `/api/reminders/dispatch` | Hourly from Cloud Scheduler with `Authorization: Bearer REMINDER_DISPATCH_SECRET`; sends due reminders and returns counts |
+| GET | `/api/account/emails` | `{ subscribed }`, the signed-in learner's news-email setting; 401 for guests |
+| PUT | `/api/account/emails` | `{ subscribed: boolean }` from Camp → Settings; returns the new setting |
+| GET | `/api/email/unsubscribe?token=` | HTML page with an Unsubscribe button. Changes nothing, so link scanners cannot unsubscribe anyone |
+| POST | `/api/email/unsubscribe?token=` | Opts the account out. Mail providers POST `List-Unsubscribe=One-Click` here (RFC 8058); the page's button posts here too |
 
 Use `credentials: "include"`. Mutations require `Origin` matching `FRONTEND_URL` and `X-CSRF-Token` from the session response. The frontend also supplies that token on progress reads to detect an account switch in another tab between identifying the user and loading progress. PUT requires `Content-Type: application/json`. A new save starts at expected version 0; the first stored version is 1. Stale writes return `{ error: { code: "PROGRESS_CONFLICT", message }, current: { save, version } }`. Other errors use `{ error: { code, message } }`; invalid payloads return 400, oversized bodies 413, and missing sessions 401.
 

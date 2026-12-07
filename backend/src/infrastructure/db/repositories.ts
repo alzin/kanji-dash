@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
-import type { ProgressRepository, ReminderRepository, SessionRecord, SessionRepository, TravellerRepository, UserRepository } from "../../application/ports.js";
+import type { EmailPreferenceRepository, ProgressRepository, ReminderRepository, SessionRecord, SessionRepository, TravellerRepository, UserRepository } from "../../application/ports.js";
 import type { GoogleIdentity, ProgressSnapshot, SaveData, User } from "../../domain/models.js";
 import type { TravellerReport, TravellerRow } from "../../domain/travellers.js";
+import type { EmailRecipient } from "../../domain/email.js";
 import { REMINDER_GIVE_UP_DAYS, type ReminderRegistration, type ReminderSubscription } from "../../domain/reminders.js";
 
 export class PgUserRepository implements UserRepository {
@@ -110,6 +111,39 @@ export class PgTravellerRepository implements TravellerRepository {
       userId: row.user_id, name: row.name, stop: Number(row.stop), seals: Number(row.seals),
       anonymous: row.anonymous, seenAt: new Date(row.seen_at),
     }));
+  }
+}
+
+export class PgEmailPreferenceRepository implements EmailPreferenceRepository {
+  constructor(private readonly pool: Pool) {}
+
+  async optedOut(userId: string): Promise<boolean | null> {
+    const result = await this.pool.query<{ email_opt_out: boolean }>("SELECT email_opt_out FROM users WHERE id = $1", [userId]);
+    return result.rows[0]?.email_opt_out ?? null;
+  }
+
+  async setOptedOut(userId: string, optedOut: boolean): Promise<void> {
+    await this.pool.query(`
+      UPDATE users
+      SET email_opt_out = $2,
+          email_opt_out_at = CASE WHEN $2 THEN COALESCE(email_opt_out_at, CURRENT_TIMESTAMP) END
+      WHERE id = $1`, [userId, optedOut]);
+  }
+
+  async optOutByToken(token: string): Promise<boolean> {
+    const result = await this.pool.query(`
+      UPDATE users
+      SET email_opt_out = true, email_opt_out_at = COALESCE(email_opt_out_at, CURRENT_TIMESTAMP)
+      WHERE email_token = $1`, [token]);
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  async recipients(): Promise<EmailRecipient[]> {
+    const result = await this.pool.query<{ id: string; email: string; name: string; email_token: string }>(`
+      SELECT id, email, name, email_token FROM users
+      WHERE NOT email_opt_out
+      ORDER BY created_at, id`);
+    return result.rows.map((row) => ({ id: row.id, email: row.email, name: row.name, token: row.email_token }));
   }
 }
 

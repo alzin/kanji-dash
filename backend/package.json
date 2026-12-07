@@ -14,7 +14,8 @@
     "test": "tsx --test test/*.test.ts",
     "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
     "db:generate-curriculum": "tsx scripts/generate-curriculum.ts",
-    "db:cleanup-sessions": "tsx --env-file-if-exists=.env scripts/cleanup-sessions.ts"
+    "db:cleanup-sessions": "tsx --env-file-if-exists=.env scripts/cleanup-sessions.ts",
+    "email:send": "tsx --env-file-if-exists=.env scripts/send-email.ts"
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",
@@ -33,9 +34,11 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^22.20.2",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
     "@types/web-push": "^3.6.4",
+    "nodemailer": "^10.6.4",
     "supertest": "^7.2.2",
     "tsx": "^4.23.13",
     "typescript": "^7.0.2"
