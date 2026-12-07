@@ -10,6 +10,7 @@ import { explorerRank } from "@/lib/expedition";
 import { dueCount, learningLevel, levelMasteryPct, selectLevel, streakCount, useSave } from "@/lib/srs";
 import { localDay, stackOf } from "@/lib/stack-progress";
 import { setTravelAnonymously, useTravellers } from "@/lib/travellers";
+import { setEmailSubscribed, useEmailPreference } from "@/lib/email-preferences";
 import { GameDrawer } from "./GameDrawer";
 
 /** Signed-in learners appear on everyone's map; this chooses whether their first name goes with them. */
@@ -25,6 +26,25 @@ function MapNameSetting() {
         <span>Name on the shared map {anonymous ? "hidden" : "shown"}</span>
       </button>
       <p className="camp-fine">Other learners see your traveller at your checkpoint, {anonymous ? "as an anonymous 旅人." : "with your first name."}</p>
+    </div>
+  );
+}
+
+/** News emails go only to signed-in learners; this is where an unsubscribed learner opts back in. */
+function EmailSetting() {
+  const { subscribed, busy, failed } = useEmailPreference();
+  if (subscribed === null) return failed ? <p role="status" className="camp-fine">Email settings could not be loaded. Try again later.</p> : null;
+  return (
+    <div className="reminder-setting">
+      <button type="button" role="switch" aria-checked={subscribed} disabled={busy} onClick={() => void setEmailSubscribed(!subscribed)} className="music-toggle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" />{!subscribed && <path d="m3 3 18 18" />}
+        </svg>
+        <span>News emails {subscribed ? "on" : "off"}</span>
+      </button>
+      <p role="status" className="camp-fine">
+        {failed ? "That did not save. Check your connection and try again." : subscribed ? "Now and then we email about new levels and features. Every email has a one-click unsubscribe link." : "We will not email you news or announcements."}
+      </p>
     </div>
   );
 }
@@ -129,6 +149,7 @@ export function CampPanel({ onClose, onShowTitle }: { onClose: () => void; onSho
         </div>
         <ReminderSetting />
         <MapNameSetting />
+        <EmailSetting />
         <InstallApp />
         <button type="button" className="forest-text-button camp-title-link" onClick={onShowTitle}>
           <AppIcon name="seal" className="h-4 w-4" /> View the title screen
