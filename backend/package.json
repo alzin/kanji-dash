@@ -15,7 +15,7 @@
     "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
     "db:generate-curriculum": "tsx scripts/generate-curriculum.ts",
     "db:cleanup-sessions": "tsx --env-file-if-exists=.env scripts/cleanup-sessions.ts",
-    "email:send": "tsx --env-file-if-exists=.env scripts/send-email.ts"
+    "email:send": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.email scripts/send-email.ts"
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",

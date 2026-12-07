@@ -38,12 +38,13 @@ tracking off) and its three DNS records in GoDaddy: TXT `resend._domainkey.updat
 `send.updates` and CNAME `rsend.updates`. A subdomain keeps announcement mail from affecting the
 reputation of `info@nipporia.com`. The existing `_dmarc.nipporia.com` policy covers it.
 
-**Once, on your computer:** in Resend → API keys, create a key with *Sending access* limited to
-`updates.nipporia.com`, and put it in `backend/.env` next to the **production** `DATABASE_URL`:
+**Once, on your computer:** the send settings live in `backend/.env.email`, which the send script
+loads after `.env` (git ignores it). It needs three values:
 
 ```sh
+RESEND_API_KEY=re_...          # Resend → API keys: "Sending access", domain updates.nipporia.com
 API_PUBLIC_URL=https://kanji-api.nipporia.com
-RESEND_API_KEY=re_...
+DATABASE_URL=postgresql://...  # the PRODUCTION database, from Neon's Connect dialog
 ```
 
 **Each time:**
