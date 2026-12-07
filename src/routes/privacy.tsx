@@ -76,6 +76,17 @@ function PrivacyPage() {
         </p>
       </Section>
 
+      <Section heading="News emails">
+        <p>
+          Now and then we email signed-in learners about new levels and features, using the email
+          address from your Google profile. Every such email has a link that unsubscribes you in one
+          click, without signing in, and most email apps also show their own Unsubscribe button for
+          it. You can turn these emails off and on again in Camp → Settings. Unsubscribing does not
+          affect your account or progress. We keep a note that you unsubscribed, and when, so that
+          we never email you news again unless you turn it back on.
+        </p>
+      </Section>
+
       <Section heading="Daily reminders">
         <p>
           Reminders are off unless you turn them on, with or without an account. When you do, your

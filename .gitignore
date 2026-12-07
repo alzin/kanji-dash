@@ -33,3 +33,6 @@ unit-test-results/
 *.njsproj
 *.sln
 *.sw?
+
+# Recipient logs and previews written by backend/scripts/send-email.ts
+backend/email-logs/

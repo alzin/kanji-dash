@@ -12,7 +12,7 @@ import type { SaveData } from "../src/domain/models.js";
 import { readMigrations, runMigrations } from "../src/infrastructure/db/migrate.js";
 import { deleteExpiredSessions } from "../src/infrastructure/db/maintenance.js";
 import { createDatabasePool } from "../src/infrastructure/db/pool.js";
-import { PgProgressRepository, PgReminderRepository, PgSessionRepository, PgTravellerRepository, PgUserRepository } from "../src/infrastructure/db/repositories.js";
+import { PgEmailPreferenceRepository, PgProgressRepository, PgReminderRepository, PgSessionRepository, PgTravellerRepository, PgUserRepository } from "../src/infrastructure/db/repositories.js";
 
 const emptySave = (): SaveData => ({
   curriculumVersion: 2, unlockedChapters: [], progress: {},
@@ -88,7 +88,7 @@ test("migration checksums accept Windows/Unix line endings and reject substantiv
 
 async function exerciseDatabase(pool: Pool) {
   const migrations = await readMigrations(new URL("../migrations/", import.meta.url));
-  assert.deepEqual(await runMigrations(pool, migrations), ["001_initial.sql", "002_push_subscriptions.sql", "003_reminder_freezes_and_rejections.sql", "004_traveller_positions.sql"]);
+  assert.deepEqual(await runMigrations(pool, migrations), ["001_initial.sql", "002_push_subscriptions.sql", "003_reminder_freezes_and_rejections.sql", "004_traveller_positions.sql", "005_email_preferences.sql"]);
   assert.deepEqual(await runMigrations(pool, migrations), []);
   await assert.rejects(runMigrations(pool, [{ ...migrations[0]!, sql: `${migrations[0]!.sql}\n-- changed` }]), /has changed/);
   await assert.rejects(runMigrations(pool, [{ name: "002_failure.sql", sql: "CREATE TABLE should_rollback (id integer); SELECT missing_column;" }]));
@@ -176,6 +176,7 @@ async function exerciseDatabase(pool: Pool) {
   await assert.rejects(repository.save(randomUUID(), emptySave(), 0), "Foreign keys reject progress for missing accounts.");
 
   await exerciseTravellers(pool, user.id, other.id);
+  await exerciseEmailPreferences(pool, user.id, other.id);
 
   await pool.query("DELETE FROM users WHERE id = $1", [user.id]);
   assert.deepEqual(await progress.get(user.id), { save: null, version: 0 });
@@ -213,6 +214,32 @@ test("real PostgreSQL/Neon driver integration in an isolated schema", { skip: !p
     await admin.end();
   }
 });
+
+async function exerciseEmailPreferences(pool: Pool, userId: string, otherId: string) {
+  const emails = new PgEmailPreferenceRepository(pool);
+  assert.equal(await emails.optedOut(userId), false, "Existing and new accounts start subscribed.");
+  assert.equal(await emails.optedOut(randomUUID()), null);
+  const everyone = await emails.recipients();
+  assert.deepEqual(everyone.map((r) => r.id).sort(), [userId, otherId].sort());
+  const mine = everyone.find((r) => r.id === userId)!;
+  assert.match(mine.token, /^[0-9a-f-]{36}$/);
+  assert.notEqual(mine.token, everyone.find((r) => r.id === otherId)!.token, "Each account gets its own unsubscribe token.");
+
+  assert.equal(await emails.optOutByToken(randomUUID()), false, "An unknown token changes nothing.");
+  assert.equal(await emails.optOutByToken(mine.token), true);
+  assert.equal(await emails.optedOut(userId), true);
+  assert.deepEqual((await emails.recipients()).map((r) => r.id), [otherId], "Opted-out accounts are left out of every send.");
+  const first = (await pool.query("SELECT email_opt_out_at FROM users WHERE id = $1", [userId])).rows[0].email_opt_out_at;
+  assert.ok(first);
+  assert.equal(await emails.optOutByToken(mine.token), true, "Pressing unsubscribe twice is harmless.");
+  await emails.setOptedOut(userId, true);
+  assert.equal((await pool.query("SELECT email_opt_out_at FROM users WHERE id = $1", [userId])).rows[0].email_opt_out_at.getTime(), first.getTime(), "The first opt-out date is kept.");
+
+  await emails.setOptedOut(userId, false);
+  assert.equal(await emails.optedOut(userId), false, "Learners can turn emails back on.");
+  assert.equal((await pool.query("SELECT email_opt_out_at FROM users WHERE id = $1", [userId])).rows[0].email_opt_out_at, null);
+  await assert.rejects(pool.query("UPDATE users SET email_opt_out = true WHERE id = $1", [userId]), "An opt-out always records when it happened.");
+}
 
 async function exerciseReminders(pool: Pool, reminders: PgReminderRepository) {
   const endpoint = "https://fcm.googleapis.com/fcm/send/database-test";
