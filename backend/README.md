@@ -1,4 +1,4 @@
-# Kanji Quest API
+# Kanji Dash API
 
 Express 5 + TypeScript, PostgreSQL on Neon, and Google sign-in. The existing frontend still serves the entire curriculum and runs the game without an account. Only account progress endpoints require authentication.
 
