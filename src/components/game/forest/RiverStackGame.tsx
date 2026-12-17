@@ -6,11 +6,11 @@ import { play, unlock } from "@/lib/sfx";
 import { vocabKana } from "@/lib/words";
 import { SoundToggle } from "../../SoundToggle";
 import { MusicToggle } from "../../MusicToggle";
-import { WordAudio } from "../../WordAudio";
+import { speakReading } from "../../WordAudio";
+import { setVoiceEnabled, useVoiceEnabled } from "@/lib/voice-preference";
 import {
   advanceStack,
   createSheet,
-  landingRow,
   stackStats,
   type StackInput,
   type StackPlacement,
@@ -44,12 +44,10 @@ type Snapshot = {
   remaining: number;
   feedback: string;
   feedbackId: number;
-  spoken: string;
-  spokenWord: string;
-  columns: string[];
   cleared: number;
   phase: string;
   hint: string;
+  meaning: string;
 };
 const empty: Snapshot = {
   current: null,
@@ -61,12 +59,10 @@ const empty: Snapshot = {
   remaining: 0,
   feedback: "",
   feedbackId: 0,
-  spoken: "",
-  spokenWord: "",
-  columns: [],
   cleared: 0,
   phase: "fall",
   hint: "",
+  meaning: "",
 };
 
 export function RiverStackGame({
@@ -122,8 +118,6 @@ export function RiverStackGame({
     let disposed = false,
       ended = false,
       signature = "",
-      spoken = "",
-      spokenWord = "",
       loaded = false;
     let game: { destroy: (remove: boolean) => void } | undefined;
     const rng = seededRandom(seed),
@@ -146,6 +140,11 @@ export function RiverStackGame({
           (p.hinted && p.age < Math.max(0.3, 1.5 / p.attempt)))
           ? vocabKana(word.q.vocab)
           : "";
+      const targetKind = p
+        ? (state.board.flat().find((t) => t?.id === p.target)?.kind ?? "R")
+        : "R";
+      const meaning =
+        p && word && p.kind !== "M" && targetKind !== "M" ? word.q.vocab.m : "";
       const next: Snapshot = {
         current: p
           ? {
@@ -156,9 +155,7 @@ export function RiverStackGame({
               hinted: p.hinted,
             }
           : null,
-        targetKind: p
-          ? (state.board.flat().find((t) => t?.id === p.target)?.kind ?? "R")
-          : "R",
+        targetKind,
         hold: state.hold,
         next: state.queue.slice(0, 3),
         score: state.score,
@@ -167,14 +164,8 @@ export function RiverStackGame({
         feedback: state.feedback,
         feedbackId: state.feedbackId,
         phase: state.phase,
-        spoken,
-        spokenWord,
         hint,
-        columns: Array.from(
-          { length: state.cols },
-          (_, c) =>
-            state.board[landingRow(state, c) + 1]?.[c]?.text ?? "Empty column",
-        ),
+        meaning,
         cleared: words.filter(
           (_, index) =>
             ![
@@ -201,8 +192,7 @@ export function RiverStackGame({
         ...event,
         hinted: event.hinted || controls.current.guided,
       });
-      spoken = vocabKana(event.word.q.vocab);
-      spokenWord = event.word.q.vocab.w;
+      speakReading(event.word.q.vocab.w, vocabKana(event.word.q.vocab));
       play(event.correct ? "correct" : "wrong", { combo: state.combo });
       if (event.redeemed) play("wash");
     };
@@ -264,7 +254,6 @@ export function RiverStackGame({
         action = { type: "move", direction: -1 };
       else if (["ArrowRight", "d", "D"].includes(e.key))
         action = { type: "move", direction: 1 };
-      else if (["c", "C", "Shift"].includes(e.key)) action = { type: "hold" };
       else if (["ArrowDown", " ", "s", "S"].includes(e.key)) action = { type: "drop" };
       else if (/^[1-6]$/.test(e.key))
         action = { type: "column", column: Number(e.key) - 1 };
@@ -350,17 +339,11 @@ export function RiverStackGame({
       {!forest && music}
       <header className="river-header">
         <div>
-          <span className="forest-eyebrow">積み字 · THE SPIRIT TRAIL</span>
+          <span className="forest-eyebrow">積み字 · TSUMIJI</span>
           <h1>River of words</h1>
         </div>
         <div className="river-header-actions">
           <span>{title}</span>
-          <button
-            aria-label="How to play river stones"
-            onClick={() => setHelp(true)}
-          >
-            ?
-          </button>
           <button
             aria-label={paused ? "Resume game" : "Pause game"}
             onClick={() => pauseAction.current(!paused)}
@@ -423,13 +406,7 @@ export function RiverStackGame({
             </span>
             <b data-testid="stack-score">{view.score.toLocaleString()}</b>
           </div>
-          <button
-            className="river-prompt"
-            data-testid="stack-word"
-            aria-label="Hold current word"
-            disabled={disabled || !view.current}
-            onClick={() => send.current({ type: "hold" })}
-          >
+          <div className="river-prompt" data-testid="stack-word" aria-live="polite">
             <span>
               {view.targetKind === "M"
                 ? "Find its meaning"
@@ -442,13 +419,18 @@ export function RiverStackGame({
             <strong lang={view.current?.kind === "M" ? "en" : "ja"}>
               {view.current ? wordText(view.current) : "川"}
             </strong>
+            {view.meaning && (
+              <em className="river-meaning" lang="en">
+                {view.meaning}
+              </em>
+            )}
             <small>
               {view.hint ||
                 (calm
                   ? "Calm water · drop when you’re ready"
-                  : "Tap to hold · once per stone")}
+                  : "Tap a lane to aim · tap it again to drop")}
             </small>
-          </button>
+          </div>
           <div
             className="river-board"
             onPointerDown={(e) => {
@@ -489,7 +471,7 @@ export function RiverStackGame({
               ref={host}
               className="river-canvas"
               role="img"
-              aria-label="Word stones floating on a river. Match below or beside the landing stone using the column buttons."
+              aria-label="Word stones floating on a river. Tap a lane to aim the falling stone, then tap it again to drop. Arrow keys move it."
             />
             {!ready && (
               <div className="river-loading" role={error ? "alert" : "status"}>
@@ -507,47 +489,22 @@ export function RiverStackGame({
             )}
           </div>
           <div
-            role="group"
-            aria-label="Stack columns"
-            className="river-columns"
-          >
-            {view.columns.map((text, col) => (
-              <button
-                key={col}
-                data-testid={`stack-column-${col}`}
-                aria-label={`Column ${col + 1}: ${text}`}
-                disabled={disabled}
-                onClick={() => send.current({ type: "column", column: col })}
-              >
-                {col + 1}
-                <span className="sr-only"> · {text}</span>
-              </button>
-            ))}
-          </div>
-          <div
             role="status"
             data-testid="stack-feedback"
             className={`river-feedback ${view.phase === "ink" ? "river-miss" : ""}`}
           >
-            {view.feedback ||
-              "Tap a lane, then tap again to drop. Matches beside it count too."}
+            {view.feedback || "Land it on or beside its partner."}
           </div>
           <footer className="river-controls">
             <button
-              data-testid="stack-hold"
-              disabled={disabled}
-              onClick={() => send.current({ type: "hold" })}
-            >
-              Hold <span>{view.hold ? wordText(view.hold) : "空"}</span>
-            </button>
-            <button
               className="river-drop"
+              data-testid="stack-drop"
               disabled={disabled}
               onClick={() => send.current({ type: "drop" })}
             >
-              Drop <span>↓</span>
+              Drop <span aria-hidden="true">↓</span>
             </button>
-            {forest ? (
+            {forest && (
               <button
                 disabled={disabled || guided}
                 aria-pressed={guided}
@@ -555,16 +512,7 @@ export function RiverStackGame({
               >
                 {guided ? "Aki is guiding" : "Ask Aki"}
               </button>
-            ) : (
-              <SoundToggle variant="hud" />
             )}
-            <WordAudio
-              word={view.spokenWord}
-              reading={view.spoken}
-              wordKey={view.feedbackId}
-              paused={disabled}
-              variant="hud"
-            />
           </footer>
         </div>
         <aside className="river-companion">
@@ -621,8 +569,8 @@ export function RiverStackGame({
             </>
           )}
           <p className="river-keyboard">
-            ← → Move · ↓ / S / Space Drop
-            <br />C Hold · Esc Pause
+            ← → Move · ↓ / Space Drop
+            <br />Esc Pause
           </p>
         </aside>
       </div>
@@ -654,7 +602,17 @@ export function RiverStackGame({
         <div className="forest-audio">
           <MusicToggle compact />
           <SoundToggle variant="inline" />
+          <VoiceToggle />
         </div>
+        <button
+          className="forest-text-button"
+          onClick={() => {
+            pauseAction.current(false);
+            setHelp(true);
+          }}
+        >
+          How to play
+        </button>
         <Link to="/" search={exitStop === undefined ? {} : { stop: exitStop }} className="forest-text-button">
           Leave sheet · back to the map
         </Link>
@@ -674,6 +632,19 @@ export function RiverStackGame({
 function RiverMusic({ paused }: { paused: boolean }) {
   useGameMusic("puzzle", paused);
   return null;
+}
+function VoiceToggle() {
+  const enabled = useVoiceEnabled();
+  return (
+    <button
+      type="button"
+      className="forest-text-button"
+      aria-pressed={!enabled}
+      onClick={() => setVoiceEnabled(!enabled)}
+    >
+      {enabled ? "Japanese voice on" : "Japanese voice off"}
+    </button>
+  );
 }
 function RiverHelp({
   forest,
@@ -708,9 +679,8 @@ function RiverHelp({
         partner can be directly below or beside the landing space.
       </p>
       <ol>
-        <li>Tap a numbered lane or use ← → to aim.</li>
-        <li>Tap that lane again, swipe down, or press ↓, S, or Space to drop.</li>
-        <li>Hold a stone with C to try the next word first.</li>
+        <li>Tap a lane to aim the falling stone. On a keyboard, use ← →.</li>
+        <li>Tap the same lane again, swipe down, or press Drop to land it.</li>
       </ol>
       <p>A missed match leaves ink. Match that word later to wash it away.</p>
       {forest && (

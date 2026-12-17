@@ -116,7 +116,7 @@ function StackStep({ gate, words, done, onPassed, onContinue, onReview }: {
   onPassed: (flawless: boolean) => void; onContinue: () => void; onReview: () => void;
 }) {
   const sheets = useMemo(() => composeSheets(words), [words]);
-  const [stage, setStage] = useState<"intro" | "play" | "between" | "result">("intro");
+  const [stage, setStage] = useState<"play" | "between" | "result">("play");
   const [sheet, setSheet] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const [totals, setTotals] = useState(EMPTY);
@@ -135,17 +135,6 @@ function StackStep({ gate, words, done, onPassed, onContinue, onReview }: {
   const retry = () => { setTotals(beforeSheet.current); setLatest(null); setAttempt((v) => v + 1); begin(); };
   const toMap = <Link to="/" search={{ stop: gate }} onClick={() => selectLevel(levelOfChapter(gate)!)} className={quiet}>Back to the map</Link>;
   const hud = <GameHud back={{ stop: gate }} minimal />;
-
-  if (stage === "intro") return <>{hud}<div className="stack-page">
-    <CheckpointRail done={done} current={1} />
-    <span className="font-serif text-6xl text-primary">積み字</span>
-    <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Step 2 of 3 · Stack &amp; recall</p>
-    <h1 className="font-serif text-3xl font-bold">{region.name} · Checkpoint</h1>
-    <div className="rounded-2xl border border-border bg-card p-5 text-left text-sm leading-relaxed"><p>Match a falling word with its reading or meaning tile. Matches below or beside it both count.</p><p className="mt-3">Tap a column to move. Tap again or swipe down to drop. Tap the word to hold it once.</p><p className="mt-3">Misses leave ink. Match that word later to wash it away.</p><p className="mt-3 text-muted-foreground">Clear at least {need} of the region’s {words.length} words to carry them into Firefly Rescue. {sheets.length} {sheets.length === 1 ? "sheet" : "sheets"} · no hearts · pause whenever you need</p></div>
-    <button className={primary} data-testid="stack-start" onClick={begin}>Start sheet</button>
-    <button className={quiet} onClick={onReview}>Review the words</button>
-    {toMap}
-  </div></>;
 
   if (stage === "play") return <StackGame key={`${sheet}-${attempt}`} exitStop={gate} words={sheets[sheet]!} title={`Checkpoint · sheet ${sheet + 1} / ${sheets.length}`} seed={7919 + sheet * 104729 + attempt * 65537}
     onPlacement={(e) => {

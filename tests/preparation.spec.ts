@@ -11,7 +11,8 @@ test("requires every word and both recall checks without grading preparation", a
   await page.goto("run?mode=runner&gate=1", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: "Learn before you run" })).toBeVisible();
   const before = await page.evaluate(() => sessionStorage.getItem("kanji-dash-guest-v1"));
-  await expect(page.getByRole("button", { name: "Check my recall" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Check my recall" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Next word" })).toBeEnabled();
   await expect(page.getByRole("button", { name: "Start run", exact: true })).toHaveCount(0);
   await page.clock.fastForward(100_000);
   await expect(page.getByLabel("Kanji runner game")).toHaveCount(0);
@@ -21,6 +22,7 @@ test("requires every word and both recall checks without grading preparation", a
   await list.getByRole("button").last().click();
   await expect(list.getByRole("status")).toHaveText("2 / 5 words viewed");
   await list.getByRole("button").first().click();
+  await page.getByRole("region", { name: "Study this word" }).locator("summary").click();
   await expect(page.getByLabel("Trace 一", { exact: true })).toBeVisible();
   await expect(page.getByTestId("stroke-guide").locator("path")).toHaveCount(1);
   await expect(page.getByRole("button", { name: "Watch order", exact: true })).toBeVisible();
@@ -49,6 +51,7 @@ test("requires every word and both recall checks without grading preparation", a
   await page.getByRole("button", { name: "Back to word list", exact: true }).click();
   await page.clock.fastForward(2_000);
   await expect(page.getByRole("heading", { name: "Learn before you run", exact: true })).toBeVisible();
+  await list.getByRole("button").last().click();
   await page.getByRole("button", { name: "Check my recall", exact: true }).click();
   await recallWords(page, answers);
   expect(await page.evaluate(() => sessionStorage.getItem("kanji-dash-guest-v1"))).toBe(before);

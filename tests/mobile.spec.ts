@@ -57,7 +57,7 @@ for (const [width, height] of [[320, 568], [375, 667], [375, 812], [667, 375], [
     await page.goto("./", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("region", { name: "The First Five checkpoint" })).toBeVisible();
     await expect(page.getByTestId("world-crowd")).toBeVisible();
-    for (const control of await page.locator(".world-actions .forest-track, .world-roads button, .world-panel .forest-close").all()) {
+    for (const control of await page.locator(".world-actions .forest-track, .world-road-picker select, .world-roads button, .world-panel .forest-close").filter({ visible: true }).all()) {
       const b = (await control.boundingBox())!;
       expect(b.height).toBeGreaterThanOrEqual(40);
       expect(b.width).toBeGreaterThanOrEqual(44);
@@ -77,6 +77,34 @@ for (const [width, height] of [[320, 568], [375, 667], [375, 812], [667, 375], [
     await expectNoHorizontalOverflow(page);
   });
 }
+
+test("a new traveller sees the brand and Start playing on the first screen of a small phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("./", { waitUntil: "domcontentloaded" });
+  const start = page.getByRole("button", { name: "Start playing" });
+  await expect(start).toBeFocused();
+  await expect(start).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("heading", { name: "Learn kanji by playing." })).toBeInViewport({ ratio: 1 });
+  await expectNoHorizontalOverflow(page);
+});
+
+test("the phone map offers the checkpoint in a peek sheet that expands and closes", async ({ page }) => {
+  await skipTitle(page);
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto("./", { waitUntil: "domcontentloaded" });
+  const sheet = page.getByRole("region", { name: "The First Five checkpoint" });
+  await expect(sheet).toBeVisible();
+  await expect(page.getByRole("link", { name: "Walk today’s trail" })).toHaveCount(0);
+  await expect(sheet.getByRole("link", { name: "Prepare checkpoint" })).toBeInViewport({ ratio: 1 });
+  await expect(sheet.getByRole("progressbar")).toBeHidden();
+  await sheet.getByRole("button", { name: "Show checkpoint details" }).click();
+  await expect(sheet.getByRole("progressbar")).toBeVisible();
+  await sheet.getByRole("button", { name: "Show less" }).click();
+  await expect(sheet.getByRole("progressbar")).toBeHidden();
+  await sheet.getByRole("button", { name: "Close checkpoint" }).click();
+  await expect(sheet).toHaveCount(0);
+  await expectNoHorizontalOverflow(page);
+});
 
 test("leaves the run canvas and pause control unobstructed on a small phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });

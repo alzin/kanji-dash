@@ -312,7 +312,7 @@ export function LanternRunnerGame({
       <div className="dash-vignette" aria-hidden="true" />
       <header className="dash-hud">
         <div className="dash-name">
-          <span className="forest-eyebrow">THE SPIRIT TRAIL</span>
+          <span className="forest-eyebrow">KANJI DASH</span>
           <h1>Lantern Dash</h1>
           <span className="dash-subtitle">
             {title} · <b>{hud.left} left</b>

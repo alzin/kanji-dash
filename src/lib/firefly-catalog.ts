@@ -27,10 +27,3 @@ export const GATE_TIMES = [3.8, 7.4, 11, 14.6, 18.2, 21.8, 25.4, 29] as const;
 export const gateTimesOf = (stage: number): readonly number[] => stage === 2 ? GATE_TIMES.filter((time) => time <= 23.2) : GATE_TIMES;
 export const GATES_PER_ADVENTURE = gateTimesOf(0).length + gateTimesOf(1).length + gateTimesOf(2).length;
 export type GateMode = "intro" | "reading" | "listen";
-export type TrailId = "grove" | "bramble" | "bridge" | "moonpath";
-export const TRAILS = {
-  grove: { name: "Firefly Grove", kanji: "森", boon: "Firefly magnet", description: "Nearby fireflies drift to your lantern. A generous, gentle trail.", risk: "Gentle trail", stage: 1 },
-  bramble: { name: "Bramble Run", kanji: "棘", boon: "Longer Burst", description: "Burst for 1.5 seconds. Brave the thorns to find an extra spirit.", risk: "Extra rescue", stage: 1 },
-  bridge: { name: "Quiet Bridge", kanji: "橋", boon: "One-hit shield", description: "A quiet crossing. Your shield protects one heart and your chain.", risk: "Gentle trail", stage: 2 },
-  moonpath: { name: "Moonpath", kanji: "月", boon: "Third Burst charge", description: "Carry three charges and gain one now. One more spirit awaits.", risk: "Extra rescue", stage: 2 },
-} as const;

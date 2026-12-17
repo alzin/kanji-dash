@@ -152,7 +152,7 @@ class FireflyScene extends Phaser.Scene {
   }
   private react(e: FireflyEntity, laneAt: (lane: number, k: number) => number, plateY: number, w: number) {
     const s = this.view.state, c = e.content!, still = this.view.reducedMotion;
-    const intro = c.mode === "intro", hit = intro || e.chosen === c.answer;
+    const intro = c.mode === "intro", hit = e.chosen === c.answer;
     const x = laneAt(e.chosen ?? 1, 1);
     const fontSize = Math.round(Math.min(46, w * .105));
     this.cheer.setFontSize(fontSize);
@@ -169,13 +169,13 @@ class FireflyScene extends Phaser.Scene {
       this.flash = { at: this.age, color: charged ? 0xffe39a : 0xfff2c4, strength: charged ? .24 : .12 };
       if (!still) { this.hopAt = this.age; this.punchAt = this.age; }
       const cheer = intro ? { jp: "はじめまして!", en: "NEW WORD" } : CHEERS.find((tier) => s.gateStreak >= tier.streak)!;
-      this.say(cheer.jp, charged ? `${cheer.en} · +1 BURST` : s.gateStreak >= 8 ? `${cheer.en} ×${s.gateStreak}` : cheer.en, charged ? "#fff1a8" : "#ffe08a");
+      this.say(cheer.jp, s.gateStreak >= 8 ? `${cheer.en} ×${s.gateStreak}` : cheer.en, charged ? "#fff1a8" : "#ffe08a");
       this.popScore(`+${intro ? 25 : 50 * multiplierOf(Math.max(0, s.chain - 1))}`, x, plateY - 34);
     } else {
       this.burstOf("shard", x, plateY, still ? 4 : 14, [80, 220], [0x7a3a42, 0xc98a86, 0x4a2a31], { gravity: 620 });
       this.flash = { at: this.age, color: 0xff8a7a, strength: .15 };
       if (!still) { this.cameras.main.shake(200, .007); this.stumbleAt = this.age; }
-      this.say("おしい!", "SO CLOSE · IT COMES BACK", "#ffc9b8");
+      this.say("おしい!", "−1 HEART · IT COMES BACK", "#ffc9b8");
     }
   }
   private drawGates(f: Phaser.GameObjects.Graphics, w: number, plateH: number, heroX: number, heroY: number, project: (lead: number) => Projection, laneAt: (lane: number, k: number) => number) {
@@ -195,14 +195,14 @@ class FireflyScene extends Phaser.Scene {
         progress = Math.min(1, (this.age - this.gateAges.get(e.id)!) / .85);
         if (progress >= 1) continue;
       }
-      const c = e.content, intro = c.mode === "intro", hit = intro || e.chosen === c.answer;
+      const c = e.content, hit = e.chosen === c.answer;
       const enter = Math.min(1, (s.sight - lead) / .35);
       const { y: ground, k } = e.resolved ? { y: heroY, k: 1 } : project(lead);
       const y = ground - plateH * .65 * k;
       for (let lane = 0; lane < 3; lane++) {
-        const x = laneAt(lane, k), answer = intro || lane === c.answer, chosen = e.resolved && e.chosen === lane;
+        const x = laneAt(lane, k), answer = lane === c.answer, chosen = e.resolved && e.chosen === lane;
         let alpha = enter, scale = k, px = x, py = y;
-        let fill = intro ? 0x6b5731 : 0x163b3d, stroke = intro ? 0xffd98a : 0xd9c48b, text = intro ? "#fff3cf" : "#f5e9c8";
+        let fill = 0x163b3d, stroke = 0xd9c48b, text = "#f5e9c8";
         if (e.resolved) {
           if (hit) {
             if (chosen) { scale = 1 + progress * .35; alpha = 1 - progress; fill = 0x3d6b4a; stroke = 0xfff0b8; }
@@ -221,7 +221,7 @@ class FireflyScene extends Phaser.Scene {
         f.lineStyle(3 * scale, 0x8d685e, alpha).lineBetween(px - pw / 2 + 6, py - ph / 2 - 7, px - pw / 2 + 6, py + ph * .9)
           .lineBetween(px + pw / 2 - 6, py - ph / 2 - 7, px + pw / 2 - 6, py + ph * .9);
         f.fillStyle(0xa66452, alpha).fillRoundedRect(px - pw / 2 - 5, py - ph / 2 - 12 * scale, pw + 10, 7 * scale, 3);
-        if (intro || (e.resolved && answer && !hit)) f.fillStyle(0xffe6a0, .1 * alpha).fillCircle(px, py, pw * .62);
+        if (e.resolved && answer && !hit) f.fillStyle(0xffe6a0, .1 * alpha).fillCircle(px, py, pw * .62);
         f.fillStyle(fill, .95 * alpha).fillRoundedRect(px - pw / 2, py - ph / 2, pw, ph, 10 * scale);
         f.lineStyle(2, stroke, .85 * alpha).strokeRoundedRect(px - pw / 2, py - ph / 2, pw, ph, 10 * scale);
         const chars = [...c.labels[lane]!];
@@ -344,7 +344,7 @@ class FireflyScene extends Phaser.Scene {
       g.lineStyle(1, 0x7a5647).strokeRoundedRect(x - 7, y - 9, 14, 18, 4);
     }
     const surge = Math.max(0, 1 - (this.age - this.surgeAt) / 1.6);
-    const rush = v.reducedMotion || !moving ? 0 : Math.min(1, Math.max(0, (s.pace - .95) / .45) + surge * .8 + (s.burstRemaining > 0 ? .4 : 0));
+    const rush = v.reducedMotion || !moving ? 0 : Math.min(1, Math.max(0, (s.pace - .95) / .45) + surge * .8);
     if (rush > 0) for (let i = 0; i < 16; i++) {
       const x = w * (.06 + hash(i + 40) * .88), length = (26 + hash(i) * 40) * (1 + rush);
       const y = top + ((i * 97 + travel * 2.4) % (h - top + length)) - length;
@@ -368,16 +368,6 @@ class FireflyScene extends Phaser.Scene {
         f.fillStyle(0xffe59c, .9).fillEllipse(x, y, 7 * k, 9 * k);
         f.fillStyle(0xffffdd).fillRect(x - 1, y - 3 * k, 2, 4 * k);
         f.lineStyle(1, 0xffe9a5, .5).lineBetween(x - 7 * k, y - 1, x + 7 * k, y - 1);
-      } else if (e.kind === "hazard") {
-        const radius = 24 * unit * k, u = k;
-        f.fillStyle(0x081d24, .4).fillEllipse(x, y + 13 * u, radius * 2, 18 * u);
-        f.fillStyle(0x593e4b).fillRoundedRect(x - radius, y - 8 * u, radius * 2, 22 * u, 6);
-        f.lineStyle(3, 0xa87379).lineBetween(x - radius + 4, y + 6 * u, x + radius - 4, y - 3 * u);
-        for (let j = 0; j < 5; j++) {
-          const bx = x - radius + 9 * u + j * (radius * 2 - 18 * u) / 4;
-          f.fillStyle(0xc28b87).fillTriangle(bx - 5 * u, y, bx, y - (19 + j % 2 * 5) * u, bx + 4 * u, y + u);
-        }
-        f.fillStyle(0xf3c6a2).fillTriangle(x - 4 * u, y - 29 * u, x, y - 36 * u, x + 4 * u, y - 29 * u);
       } else if (e.spirit) {
         const color = Phaser.Display.Color.HexStringToColor(SPIRITS.find(t => t.id === e.spirit)!.color).color, c = unit * k;
         f.fillStyle(color, .08).fillCircle(x, y, 40 * k);
@@ -415,18 +405,11 @@ class FireflyScene extends Phaser.Scene {
       ghost.setVisible(show);
       if (show) ghost.setPosition(x, heroTop).setScale(unit).setFrame(4 + frame).setRotation(this.lean).setTint(lantern).setAlpha(.3 - i * .13);
     });
-    const burst = s.burstRemaining > 0;
-    if (burst) {
-      f.fillStyle(lantern, .12).fillEllipse(heroX, heroTop - 15, 115, 160);
-      f.lineStyle(2, lantern, .65).strokeEllipse(heroX, heroTop - 15, 100, 120);
-      for (let i = 0; i < 5; i++) f.lineStyle(2, lantern, .24).lineBetween(heroX - 32 + i * 16, heroY + 10, heroX - 32 + i * 16, heroY + 62 + i % 2 * 15);
-    }
-    if (s.shield) f.lineStyle(2, 0xb7deed, .7).strokeCircle(heroX, heroTop - 15, 36 * unit);
     f.fillStyle(0x061a1f, .35).fillEllipse(heroX, heroY + 2, (30 - lift * .6) * unit, 9 * unit);
     const flare = Math.max(0, 1 - hop / .5);
-    this.glow.setPosition(heroX + 20, heroTop - 15).setTint(lantern).setScale((burst ? 2.7 : 1.65) + flare * .6).setAlpha(.85);
+    this.glow.setPosition(heroX + 20, heroTop - 15).setTint(lantern).setScale(1.65 + flare * .6).setAlpha(.85);
     this.hero.setPosition(heroX, heroTop).setScale(unit).setFrame(4 + frame).setRotation(this.lean + wobble)
-      .setAlpha(s.immunityRemaining > 0 && !burst && !v.reducedMotion ? .6 + Math.sin(a * 30) * .3 : 1);
+      .setAlpha(s.immunityRemaining > 0 && !v.reducedMotion ? .6 + Math.sin(a * 30) * .3 : 1);
     const foxBob = v.reducedMotion || s.phase !== "running" ? 0 : Math.abs(Math.sin(this.run * Math.PI / 2 + 1)) * 2 * unit;
     this.fox.setPosition(heroX - 25 * unit, heroY + 19 - foxBob).setScale(unit * .8).setFrame(frame).setRotation(this.lean * .6);
     const swing = v.reducedMotion ? 0 : Math.sin(this.run * Math.PI / 2) * 2;
