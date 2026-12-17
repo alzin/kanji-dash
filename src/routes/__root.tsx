@@ -50,7 +50,7 @@ function NotFoundComponent() {
       body="This path leads nowhere on the map. Your progress is untouched — pick the road back up where you left it."
     >
       <Link to="/" className={fallbackPrimary}>Back to the map</Link>
-      <Link to="/" search={{ panel: "journey" }} className={fallbackQuiet}>Open the journey log</Link>
+      <Link to="/" search={{ panel: "camp" }} className={fallbackQuiet}>Open your camp</Link>
     </Fallback>
   );
 }

@@ -211,8 +211,6 @@
 .game-drawer .game-drawer-title { margin: 2px 0 12px; }
 .game-drawer .game-drawer-lead { color: var(--ink-soft); font-size: 13px; line-height: 1.7; margin: 0 0 4px; }
 .game-drawer .forest-close { font-size: 26px; min-width: 44px; height: 44px; }
-.journey-drawer { width: min(640px, 100vw); }
-.journey-drawer .journey { --paper: var(--washi); }
 
 .camp-rank { padding: 16px; border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--washi) 30%, transparent); }
 .camp-rank-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
@@ -221,10 +219,11 @@
 .camp-rank strong { font: 600 20px/1.3 "Shippori Mincho B1", serif; color: var(--ink); }
 .camp-xp { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; font-size: 11px; color: var(--ink-soft); }
 .camp-xp b { color: var(--ink); font-variant-numeric: tabular-nums; }
-.camp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 0; }
+.camp-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 14px 0 0; }
 .camp-stats div { padding: 8px 6px; border-radius: 8px; background: color-mix(in srgb, var(--card) 4%, transparent); text-align: center; }
 .camp-stats dt { font-size: 11px; letter-spacing: 0.08em; color: var(--ink-soft); }
 .camp-stats dd { margin: 2px 0 0; font-size: 20px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.camp-stats dd small { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
 .camp-section { margin-top: 22px; }
 .camp-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .camp-section-head h3 { font: 600 17px "Shippori Mincho B1", serif; color: var(--ink); }
@@ -349,7 +348,7 @@
   .hub-button { flex-direction: column; justify-content: center; gap: 2px; min-width: 52px; min-height: 48px; padding: 4px 6px; font-size: 11px; letter-spacing: 0.02em; }
   .hub-button svg { width: 18px; height: 18px; }
   .world-game .hub-toast { position: static; align-self: center; max-width: 100%; translate: none; animation-name: hub-toast-drop; }
-  .game-drawer, .journey-drawer {
+  .game-drawer {
     inset: auto 0 0 0;
     width: 100vw;
     height: auto;
@@ -358,9 +357,7 @@
     border-radius: 18px 18px 0 0;
     animation-name: sheet-in;
   }
-  .journey-drawer { height: 92dvh; max-height: 92dvh; }
   .game-drawer-inner { max-height: 90dvh; padding-left: 18px; padding-right: 18px; }
-  .journey-drawer .game-drawer-inner { max-height: 92dvh; }
   .game-drawer-top { margin: 0 -18px; padding: 14px 18px 8px; }
   .camp-drawer footer { margin-left: -18px; margin-right: -18px; }
   .hub-title { background: linear-gradient(180deg, color-mix(in srgb, var(--washi) 53%, transparent), color-mix(in srgb, var(--washi) 80%, transparent) 38%, color-mix(in srgb, var(--washi) 96%, transparent) 70%); }

@@ -89,7 +89,7 @@ test("opens every game screen offline after visiting only home", async ({ page, 
     if (browserName === "chromium") await context.setOffline(true);
 
     for (const [path, heading] of [
-      ["/map", "The N5 Road"],
+      ["/map", "You are on the N5 road"],
       ["/practice", "Stroke Dojo"],
       ["/collection", "Kanji Collection"],
     ]) {
@@ -120,7 +120,7 @@ test("opens every game screen offline after visiting only home", async ({ page, 
       ...save, selectedLevel: "N4", gatesCleared: 6, clearedChapters: [1, 2, 3, 4, 5, 6],
     })), savedProgress);
     await page.goto(`${origin}/map`, { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { name: "The N4 Road", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "You are on the N4 road", exact: true })).toBeVisible();
     await page.goto(`${origin}/collection`, { waitUntil: "domcontentloaded" });
     await page.getByRole("searchbox").fill("わたし");
     await expect(page.getByRole("button", { name: "私 — I; private · Unseen", exact: true })).toBeVisible();
@@ -192,8 +192,8 @@ test("keeps a pending install prompt across game navigation", async ({ page }) =
   await page.goto("camp", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("button", { name: "Install app", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Journey log", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "The N5 Road", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Show the N4 road", exact: false }).click();
+  await expect(page.getByRole("button", { name: /^Show the N4 road/ })).toHaveAttribute("aria-pressed", "true");
   await page.evaluate(() => {
     const event = new Event("beforeinstallprompt", { cancelable: true });
     let calls = 0;

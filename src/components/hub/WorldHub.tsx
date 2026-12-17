@@ -19,11 +19,10 @@ import { chapterMasteryPct, getCard, getSnapshot, learningLevel, useSave, type S
 import { isAudioRunning, play, unlock } from "@/lib/sfx";
 import { localDay } from "@/lib/stack-progress";
 import { CampPanel } from "./CampPanel";
-import { JourneyLogPanel } from "./JourneyLogPanel";
 import { TitleCard } from "./TitleCard";
 import { BrandMark } from "@/components/BrandMark";
 
-export type HubPanel = "camp" | "journey";
+export type HubPanel = "camp";
 export type HubSearch = { panel?: HubPanel; stop?: number; title?: true };
 
 function viewOf(save: SaveData): WorldView {
@@ -129,9 +128,9 @@ export function WorldHub({ search }: { search: HubSearch }) {
   const showTitleAgain = () => void navigate({ search: ({ panel: _panel, ...rest }) => ({ ...rest, title: true as const }), replace: true });
 
   const overlay = showTitle ? "title" : panel ?? (selected !== null ? "stop" : null);
-  bridge.blocked = overlay === "title" || overlay === "camp" || overlay === "journey" || account.prompt;
+  bridge.blocked = overlay === "title" || overlay === "camp" || account.prompt;
   bridge.selected = overlay === "stop" ? selected : null;
-  const covered = overlay === "title" || overlay === "camp" || overlay === "journey";
+  const covered = overlay === "title" || overlay === "camp";
   useEffect(() => {
     if (!ready) return;
     bridge.sleep?.(covered);
@@ -152,12 +151,6 @@ export function WorldHub({ search }: { search: HubSearch }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [stopOpen]);
 
-  const showOnMap = (ch: number | undefined) => {
-    const node = ch === undefined ? view.here : nodeOfRegion(ch)?.index;
-    closePanel();
-    if (node === undefined) return;
-    setTimeout(() => bridge.walkTo?.(node), 60);
-  };
 
   const here = nodes[view.here]!;
   const hereRoad = here.road;
@@ -185,10 +178,6 @@ export function WorldHub({ search }: { search: HubSearch }) {
           <button type="button" className="hub-button" onClick={() => openPanel("camp")} aria-haspopup="dialog" aria-expanded={panel === "camp"}>
             <AppIcon name="tent" />
             <span>Camp</span>
-          </button>
-          <button type="button" className="hub-button" onClick={() => openPanel("journey")} aria-haspopup="dialog" aria-expanded={panel === "journey"}>
-            <AppIcon name="book" />
-            <span>Journey log</span>
           </button>
         </div>
       </header>
@@ -239,7 +228,6 @@ export function WorldHub({ search }: { search: HubSearch }) {
       )}
 
       {overlay === "camp" && <CampPanel onClose={closePanel} onShowTitle={showTitleAgain} />}
-      {overlay === "journey" && <JourneyLogPanel newSeals={arrival.seals} onClose={closePanel} onShowOnMap={showOnMap} />}
       {overlay === "title" && <TitleCard onStart={startJourney} />}
     </main>
   );
