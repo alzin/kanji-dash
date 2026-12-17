@@ -135,29 +135,49 @@ test("fits the tracing pad and its controls on a 320px phone", async ({ page }) 
   await page.goto("practice", { waitUntil: "domcontentloaded" });
   const pad = page.getByLabel("Trace 一", { exact: true });
   await expect(pad).toBeVisible();
-  await expect.poll(() => page.locator('main canvas[aria-hidden="true"]').evaluate((element) => {
-    const canvas = element as HTMLCanvasElement;
-    const pixels = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
-    return pixels.some((value, index) => index % 4 === 3 && value > 0);
-  })).toBe(true);
+  await expect(page.getByTestId("stroke-guide").locator("path")).toHaveCount(1);
   const bounds = await pad.boundingBox();
   expect(Math.abs(bounds!.width - bounds!.height)).toBeLessThanOrEqual(1);
   expect(bounds!.x).toBeGreaterThanOrEqual(0);
   expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(320);
   await expectNoHorizontalOverflow(page);
 
-  for (const name of ["Clear", "Check", "Previous kanji", "Next kanji"]) {
+  for (const name of ["Clear", "Watch order", "Previous kanji", "Next kanji"]) {
     const bounds = await page.getByRole("button", { name, exact: true }).boundingBox();
     expect(bounds!.height).toBeGreaterThanOrEqual(44);
   }
   await expect(page.getByRole("button", { name: "Previous kanji", exact: true })).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Check", exact: true })).toBeDisabled();
-  await pad.tap();
-  await expect(page.getByText("Your strokes:")).toHaveText("Your strokes: 1");
-  await expect(page.getByRole("button", { name: "Check", exact: true })).toBeEnabled();
+  const feedback = page.locator(`[id="${await pad.getAttribute("aria-describedby")}"]`);
+  const progress = page.locator("span", { hasText: /^Strokes: \d+ \/ \d+$/ });
+  const slips = page.getByText(/^Order slips:/);
+  const draw = async (from: readonly [number, number], to: readonly [number, number]) => {
+    await pad.scrollIntoViewIfNeeded();
+    const box = (await pad.boundingBox())!;
+    const at = (x: number, y: number) => [box.x + (x / 109) * box.width, box.y + (y / 109) * box.height] as const;
+    await page.mouse.move(...at(...from));
+    await page.mouse.down();
+    await page.mouse.move(...at(...to), { steps: 12 });
+    await page.mouse.up();
+  };
+
+  await draw([95, 50], [12, 54]);
+  await expect(slips).toHaveText("Order slips: 1");
+  await expect(progress).toHaveText("Strokes: 0 / 1");
+  await expect(feedback).toHaveText("Right place, wrong way. Draw stroke 1 left to right.");
+  await draw([12, 54], [95, 50]);
+  await expect(progress).toHaveText("Strokes: 1 / 1");
+  await expect(feedback).toContainText("Clear and try for the stamp");
   await page.getByRole("button", { name: "Clear", exact: true }).click();
-  await expect(page.getByText("Your strokes:")).toHaveText("Your strokes: 0");
-  await expect(page.getByRole("button", { name: "Check", exact: true })).toBeDisabled();
+  await expect(progress).toHaveText("Strokes: 0 / 1");
+  await expect(slips).toHaveText("Order slips: 0");
+  await draw([12, 54], [95, 50]);
+  await expect(feedback).toHaveText("Stamped! 1 of 1 strokes right first time.");
+
+  await page.getByRole("button", { name: "Watch order", exact: true }).click();
+  await expect(feedback).toHaveText("Watch the 1 stroke in order, then write.");
+  const tile = page.getByRole("button", { name: "Play the stroke order of 一, 1 stroke" });
+  await tile.click();
+  await expect(tile.locator("path")).toHaveCount(1);
   await page.getByRole("button", { name: "Next kanji", exact: true }).click();
   await expect(page.getByLabel("Trace 二", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Previous kanji", exact: true })).toBeEnabled();

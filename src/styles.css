@@ -628,3 +628,29 @@ dialog.sheet-up::backdrop { animation: fade-only 200ms ease-out; }
 .reminder-setting .music-toggle { color: #f4e8cc; }
 .reminder-setting .reminder-hour { min-height: 40px; color: #f4e8cc; }
 .reminder-setting .camp-fine { flex-basis: 100%; margin: 0; }
+
+@keyframes stroke-draw {
+  0% { stroke-dashoffset: 1.02; opacity: 0; }
+  1% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.stroke-draw {
+  stroke-dasharray: 1 2;
+  animation-name: stroke-draw;
+  animation-timing-function: cubic-bezier(.45,.05,.55,.95);
+  animation-fill-mode: both;
+}
+@keyframes stroke-number-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.stroke-number { animation: stroke-number-in 160ms ease-out both; }
+@keyframes stroke-miss {
+  0%, 55% { opacity: .85; }
+  100% { opacity: 0; }
+}
+.stroke-miss { animation: stroke-miss 1100ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .stroke-draw, .stroke-number { animation: none; stroke-dasharray: none; opacity: 1; }
+  .stroke-miss { animation: none; opacity: .6; }
+}
