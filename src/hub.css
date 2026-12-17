@@ -444,3 +444,26 @@
   }
   .world-game .forest-bottom { bottom: max(8px, env(safe-area-inset-bottom)); }
 }
+
+@media (max-width: 700px) and (min-height: 501px) {
+  .hub-button { min-width: 52px; padding: 4px 7px; font-size: 12px; white-space: nowrap; }
+  .hub-title-inner { justify-content: flex-start; padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: 0; }
+  .hub-title-brand { margin-bottom: 0; padding-bottom: 0; }
+  .hub-title-eyebrow { margin-top: auto; padding-top: 20px; font-size: 12px; }
+  .hub-title-inner > .hub-title-levels-note, .hub-title-founder figcaption { font-size: 12px; }
+  .hub-title .forest-title-note { font-size: 11px; }
+  .hub-title-start {
+    position: sticky;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    z-index: 2;
+    flex: none;
+  }
+  .hub-title-footer { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 700px) and (min-height: 501px) and (max-height: 720px) {
+  .hub-title h1 { font-size: 34px; margin: 12px 0; }
+  .hub-title-inner > p { margin-bottom: 14px; line-height: 1.7; }
+  .hub-title-inner > .hub-title-levels-note { margin-bottom: 14px; }
+  .hub-title-founder { margin-bottom: 18px; }
+  .hub-title-founder blockquote { line-height: 1.6; }
+}

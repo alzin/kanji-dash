@@ -31,9 +31,10 @@ test("the world map is home: every road, opened on the learner's own checkpoint"
   await expect(canvas(page)).toHaveAttribute("data-stop", String(HERE));
   await expect(page.getByRole("heading", { name: "You are on the N4 road" })).toBeVisible();
   await expect(page.getByText("中山道 Nakasendō · Region 6 of 36")).toBeVisible();
-  const roads = page.getByRole("navigation", { name: "Roads of the journey" }).getByRole("button");
-  await expect(roads).toHaveCount(5);
-  await expect(page.getByRole("button", { name: "Show the N4 road, 5 of 36 seals" })).toHaveAttribute("aria-pressed", "true");
+  const picker = page.getByRole("combobox", { name: "Road" });
+  await expect(picker.getByRole("option")).toHaveCount(5);
+  await expect(picker).toHaveValue("N4");
+  await expect(picker.getByRole("option", { name: "N4 · 5/36 seals" })).toHaveCount(1);
   const panel = page.getByRole("region", { name: "Everyday Essentials checkpoint" });
   await expect(panel.getByText("YOU ARE HERE · N4 · REGION 6 OF 36")).toBeVisible();
   await expect(panel.getByRole("link", { name: "Continue · Firefly Rescue" })).toHaveAttribute("href", /gate=30/);
@@ -56,9 +57,9 @@ test("the traveller walks the road by keys and buttons, and the camera visits an
   await expect(sealed.getByText("印 Seal stamped")).toBeVisible();
   await expect(sealed.getByRole("link", { name: "Repeat checkpoint" })).toHaveAttribute("href", /gate=29/);
 
-  await page.getByRole("button", { name: /^Show the N1 road/ }).click();
+  await page.getByRole("combobox", { name: "Road" }).selectOption("N1");
   await expect(canvas(page)).toHaveAttribute("data-road", "N1");
-  await expect(page.getByRole("button", { name: /^Show the N1 road/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("combobox", { name: "Road" })).toHaveValue("N1");
   await page.getByRole("button", { name: "You are here" }).click();
   await expect(canvas(page)).toHaveAttribute("data-stop", String(HERE));
   await expect(canvas(page)).toHaveAttribute("data-road", "N4");

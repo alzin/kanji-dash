@@ -210,9 +210,19 @@ export function WorldHub({ search }: { search: HubSearch }) {
           <button className="forest-track" disabled={!ready} onClick={() => bridge.recenter?.()}>
             You are here <span aria-hidden="true">◆</span>
           </button>
-          <Link className="forest-track" to="/run" search={{ mode: "expedition" }}>
+          <Link className="forest-track world-wide-only" to="/run" search={{ mode: "expedition" }}>
             Walk today’s trail <span aria-hidden="true">↗</span>
           </Link>
+          <label className="world-road-picker">
+            <span className="sr-only">Road</span>
+            <select value={road} disabled={!ready} onChange={(event) => bridge.showRoad?.(event.target.value as RoadId)}>
+              {[...ROADS].reverse().map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.id} · {r.level ? `${roadSeals(save, r)}/${r.regions.length} seals` : "coming soon"}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
       </section>
 
@@ -234,6 +244,9 @@ export function WorldHub({ search }: { search: HubSearch }) {
           onStep={(direction) => bridge.step?.(direction)} onClose={() => setSelected(null)} />
       ) : overlay === null && (
         <div className="forest-bottom">
+          <Link className="forest-primary world-phone-only world-bottom-trail" to="/run" search={{ mode: "expedition" }} data-sfx="tap">
+            Walk today’s trail <span aria-hidden="true">→</span>
+          </Link>
           <div className="forest-controls">
             <span>Drag to explore</span><i /><span>Tap a stop to walk there</span><i /><span><kbd>↑</kbd><kbd>↓</kbd> Step</span>
           </div>
@@ -276,6 +289,37 @@ function StopPanel({ panelRef, index, save, here, newTraveller, onStep, onClose 
   const { nodes } = worldLayout();
   const node = nodes[index]!;
   const total = CHECKPOINT_STEPS.length;
+  const [expanded, setExpanded] = useState(false);
+  const swipe = useRef<number | null>(null);
+  const swiped = useRef(false);
+  const grabber = (
+    <button
+      type="button"
+      className="world-grabber"
+      aria-expanded={expanded}
+      aria-label={expanded ? "Show less" : "Show checkpoint details"}
+      onClick={() => {
+        if (swiped.current) swiped.current = false;
+        else setExpanded((open) => !open);
+      }}
+      onPointerDown={(event) => {
+        swipe.current = event.clientY;
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }}
+      onPointerUp={(event) => {
+        const start = swipe.current;
+        swipe.current = null;
+        if (start === null) return;
+        const moved = event.clientY - start;
+        if (moved < -24) setExpanded(true);
+        else if (moved > 24) {
+          if (expanded) setExpanded(false);
+          else onClose();
+        } else return;
+        swiped.current = true;
+      }}
+    />
+  );
   const header = (
     <div className="forest-dialog-top">
       <span className="forest-eyebrow">
@@ -297,7 +341,8 @@ function StopPanel({ panelRef, index, save, here, newTraveller, onStep, onClose 
   );
   if (node.ch === undefined)
     return (
-      <section ref={panelRef} className="world-panel" aria-label="Uncharted stop">
+      <section ref={panelRef} className="world-panel" aria-label="Uncharted stop" data-expanded={expanded || undefined}>
+        {grabber}
         {header}
         <h2>The road north is still being surveyed.</h2>
         <p>N1’s checkpoints will continue the journey from the last N2 seal, all the way to the summit.</p>
@@ -325,7 +370,8 @@ function StopPanel({ panelRef, index, save, here, newTraveller, onStep, onClose 
     </div>
   );
   return (
-    <section ref={panelRef} className="world-panel" aria-label={`${name.name} checkpoint`} data-state={state.status}>
+    <section ref={panelRef} className="world-panel" aria-label={`${name.name} checkpoint`} data-state={state.status} data-expanded={expanded || undefined}>
+      {grabber}
       {header}
       <h2>{name.name} <small lang="ja">{name.jp}</small></h2>
       <p className="world-kanji" lang="ja">
@@ -335,7 +381,7 @@ function StopPanel({ panelRef, index, save, here, newTraveller, onStep, onClose 
       <div className="world-meter" role="progressbar" aria-label={`${name.name} mastery`} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
         <span style={{ width: `${pct}%` }} />
       </div>
-      <p className="world-fine">{pct}% progress · {mastered}/{kanji.length} mastered</p>
+      <p className="world-fine world-progress">{pct}% progress · {mastered}/{kanji.length} mastered</p>
       {trailFirst && trail}
       {state.status === "open" && <CheckpointRail done={state.steps} current={state.steps < total ? state.steps : "seal"} className="mt-3" />}
       {state.status === "open" && (
@@ -350,8 +396,13 @@ function StopPanel({ panelRef, index, save, here, newTraveller, onStep, onClose 
           <Link to="/run" search={{ gate: ch }} className="forest-text-button">Repeat checkpoint</Link>
         </p>
       )}
+      {here && !trailFirst && (
+        <Link className="world-secondary world-phone-only" to="/run" search={{ mode: "expedition" }} data-sfx="tap">
+          Walk today’s trail <span aria-hidden="true">↗</span>
+        </Link>
+      )}
       {state.status === "locked" && previous !== undefined && (
-        <p className="world-fine">Opens when you clear {CHAPTER_NAMES[previous]!.name}, or reach 55% mastery progress there.</p>
+        <p className="world-fine world-locked">Opens when you clear {CHAPTER_NAMES[previous]!.name}, or reach 55% mastery progress there.</p>
       )}
       {steps(state.status === "open" || trailFirst)}
     </section>

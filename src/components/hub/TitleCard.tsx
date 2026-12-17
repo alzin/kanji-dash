@@ -13,7 +13,8 @@ export function TitleCard({ onStart }: { onStart: () => void }) {
   useEffect(() => {
     const dialog = ref.current;
     if (dialog && !dialog.open) dialog.showModal();
-    start.current?.focus();
+    start.current?.focus({ preventScroll: true });
+    if (dialog) dialog.scrollTop = 0;
     return () => dialog?.close();
   }, []);
   return (

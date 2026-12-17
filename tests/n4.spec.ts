@@ -82,7 +82,7 @@ test("an N4 checkpoint prepares, grades, stamps its own seal and only rewards th
     if (run === 0) await page.reload({ waitUntil: "domcontentloaded" });
   }
   await page.getByRole("button", { name: "Back to the map", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Show the N4 road, 1 of 36 seals" })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Road" }).getByRole("option", { name: "N4 · 1/36 seals" })).toHaveCount(1);
   await page.goto("map", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: "The N4 Road", exact: true })).toBeVisible();
   await expect(page.getByText("1 / 36 earned", { exact: true })).toBeVisible();
