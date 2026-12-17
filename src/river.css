@@ -203,6 +203,7 @@
   height: 66px;
 }
 .river-prompt {
+  text-align: center;
   border: 1px solid color-mix(in srgb, var(--line) 27%, transparent);
   border-radius: 12px 12px 4px 4px;
   color: var(--ink);
@@ -224,6 +225,14 @@
     700 29px/1.25 "Shippori Mincho B1",
     serif;
   margin: 6px 0;
+}
+.river-meaning {
+  display: block;
+  font:
+    italic 600 16px/1.3 "Shippori Mincho B1",
+    serif;
+  color: var(--gold-text);
+  margin: -2px 0 4px;
 }
 .river-prompt small {
   display: block;
@@ -270,29 +279,6 @@
   border: 1px solid var(--line);
   border-radius: 8px;
 }
-.river-columns {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: 4px;
-}
-.river-columns button {
-  min-width: 0;
-  min-height: 44px;
-  border: 1px solid color-mix(in srgb, var(--line) 40%, transparent);
-  border-radius: 5px 5px 10px 10px;
-  color: var(--gold-text);
-  background: var(--card);
-  font: 14px serif;
-  box-shadow: inset 0 1px color-mix(in srgb, var(--ink) 4%, transparent);
-}
-.river-columns button:hover {
-  background: var(--card);
-}
-.river-columns button:active {
-  background: var(--jade);
-  color: var(--on-jade);
-}
 .river-feedback {
   font-size: 11px;
   line-height: 1.5;
@@ -313,27 +299,29 @@
 }
 .river-controls > button {
   border: 1px solid color-mix(in srgb, var(--line) 40%, transparent);
-  min-height: 44px;
-  border-radius: 8px;
-  padding: 8px 12px;
+  min-height: 48px;
+  border-radius: 14px;
+  padding: 8px 14px;
   background: var(--washi);
   color: var(--gold-text);
-  font-size: 11px;
+  font-size: 13px;
 }
 .river-controls > button span {
-  margin-left: 5px;
-}
-.river-controls > button:first-child {
-  max-width: 36%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  margin-left: 6px;
 }
 .river-controls > .river-drop {
+  flex: 1;
+  min-height: 58px;
   background: var(--jade);
   color: var(--on-jade);
+  font-size: 18px;
   font-weight: 700;
-  min-width: 85px;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--jade) 70%, black), 0 10px 24px #0005;
+  touch-action: manipulation;
+}
+.river-controls > .river-drop:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--jade) 70%, black);
 }
 .river-controls button[aria-pressed="true"] {
   border-color: var(--line);
@@ -565,14 +553,22 @@
     font-size: 25px;
     margin: 4px 0;
   }
+  .river-header .forest-eyebrow {
+    display: none;
+  }
+  .river-header h1 {
+    margin: 0;
+    font-size: 21px;
+  }
+  .river-board {
+    border-radius: 12px;
+  }
   .river-feedback {
-    font-size: 10px;
+    font-size: 12px;
+    min-height: 24px;
   }
-  .river-controls > button {
-    padding: 6px 9px;
-  }
-  .river-controls > .river-drop {
-    min-width: 70px;
+  .river-controls {
+    padding-top: 2px;
   }
   .forest-crossing-dialog {
     width: 100vw;
@@ -665,8 +661,7 @@
   .river-prompt { grid-column: 1; grid-row: 2; }
   .river-prompt strong { font-size: 32px; }
   .river-prompt small { display: block; }
-  .river-board { grid-column: 2; grid-row: 1 / 4; }
-  .river-columns { grid-column: 2; grid-row: 4; }
+  .river-board { grid-column: 2; grid-row: 1 / 5; }
   .river-feedback { grid-column: 1; grid-row: 3; }
   .river-controls { grid-column: 1; grid-row: 4; }
 }

@@ -613,3 +613,29 @@ dialog.sheet-up::backdrop { animation: fade-only 200ms ease-out; }
   .stroke-draw, .stroke-number { animation: none; stroke-dasharray: none; opacity: 1; }
   .stroke-miss { animation: none; opacity: .6; }
 }
+
+.flashcard {
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flashcard-settle {
+    transition: transform 200ms ease-out, opacity 200ms ease-out;
+  }
+  .flashcard-from-next {
+    animation: flashcard-from-next 240ms cubic-bezier(.2, .8, .2, 1);
+  }
+  .flashcard-from-prev {
+    animation: flashcard-from-prev 240ms cubic-bezier(.2, .8, .2, 1);
+  }
+}
+
+@keyframes flashcard-from-next {
+  from { opacity: 0; transform: translateX(48px) rotate(2deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes flashcard-from-prev {
+  from { opacity: 0; transform: translateX(-48px) rotate(-2deg); }
+  to { opacity: 1; transform: none; }
+}

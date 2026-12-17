@@ -1,18 +1,20 @@
 import { expect, test } from "@playwright/test";
 import { completePreparation } from "./helpers/preparation";
 import { silenceSavePrompt } from "./helpers/savePrompt";
+import { skipTitle } from "./helpers/hub";
 
 test.beforeEach(({ page }) => silenceSavePrompt(page));
 
 test("a new N2 learner studies, earns a checkpoint seal and reloads without earlier seals", async ({ page }) => {
-  await page.addInitScript(() => { Math.random = () => 0.999; });
+  await page.addInitScript(() => { if (location.search.includes("gate=")) Math.random = () => 0.999; });
   await page.clock.install();
-  await page.goto("map", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("button", { name: "Save your progress" })).toBeEnabled();
-  await page.getByRole("button", { name: /^N2 / }).click();
-  await expect(page.getByRole("heading", { name: "The N2 Road", exact: true })).toBeVisible();
-  await expect(page.getByText("0 / 71 earned", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Prepare checkpoint" })).toHaveCount(1);
+  await skipTitle(page);
+  await page.goto("./", { waitUntil: "domcontentloaded" });
+  const picker = page.getByRole("combobox", { name: "Road" });
+  await expect(picker).toBeEnabled();
+  await picker.selectOption("N2");
+  await expect(page.locator("canvas[data-ready]")).toHaveAttribute("data-road", "N2");
+  await expect(picker.getByRole("option", { name: "N2 · 0/71 seals" })).toHaveCount(1);
   await page.goto("run?mode=runner&gate=126", { waitUntil: "domcontentloaded" });
   for (let run = 0; run < 2; run++) {
     await completePreparation(page, { advanceClock: true });
@@ -22,7 +24,6 @@ test("a new N2 learner studies, earns a checkpoint seal and reloads without earl
     await page.clock.fastForward(40_000);
     await expect(page.getByRole("heading", { name: "Checkpoint cleared!", exact: true })).toBeVisible();
     const save = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kanji-dash-guest-v1")!));
-    expect(save.selectedLevel).toBe("N2");
     expect(save.clearedChapters).toEqual([126]);
     expect(save.coins).toBe(50);
     expect(save.runsCompleted).toBe(run + 1);

@@ -12,7 +12,10 @@ export type RiverView = {
 };
 
 const CONDENSED = 0.82,
-  MIN_FONT = 9;
+  MIN_FONT = 9,
+  MEANING_CONDENSED = 0.74,
+  MEANING_MIN_FONT = 12,
+  MEANING_COMFORT_FONT = 15;
 
 class RiverStackScene extends Phaser.Scene {
   private paint!: Phaser.GameObjects.Graphics;
@@ -121,33 +124,44 @@ class RiverStackScene extends Phaser.Scene {
       const key = `${text}:${kind}:${size}:${color}:${w}:${h}:${pixelRatio}`;
       if (this.labelKeys[index] !== key) {
         this.labelKeys[index] = key;
-        const maxW = w - 8,
-          maxH = h - 6;
-        label
-          .setStyle({
-            fontSize: size,
-            color,
-            resolution: pixelRatio,
-            wordWrap: {
-              width: kind === "M" ? Math.max(20, maxW) : 0,
-              useAdvancedWrap: false,
-            },
-          })
-          .setText(text)
-          .setScale(1);
-        for (let fontSize = size, i = 0; i < 4; i++) {
-          const fit = Math.min(
-            maxW / (Math.max(1, label.width) * CONDENSED),
-            maxH / Math.max(1, label.height),
-          );
-          if (fit >= 1) break;
-          const next = Math.max(MIN_FONT, Math.floor(fontSize * fit));
-          if (next === fontSize) break;
-          label.setFontSize((fontSize = next));
-        }
+        const maxW = w - 6,
+          maxH = h - 4;
+        const meaning = kind === "M";
+        const squeeze = meaning ? MEANING_CONDENSED : CONDENSED;
+        const floor = meaning ? MEANING_MIN_FONT : MIN_FONT;
+        const fitLabel = (content: string) => {
+          let fontSize = meaning ? Math.max(size, MEANING_MIN_FONT) : size;
+          label
+            .setStyle({
+              fontSize,
+              color,
+              resolution: pixelRatio,
+              wordWrap: {
+                width: meaning ? Math.max(20, maxW / squeeze) : 0,
+                useAdvancedWrap: false,
+              },
+            })
+            .setText(content)
+            .setScale(1);
+          for (let i = 0; i < 4; i++) {
+            const fit = Math.min(
+              maxW / (Math.max(1, label.width) * squeeze),
+              maxH / Math.max(1, label.height),
+            );
+            if (fit >= 1) break;
+            const next = Math.max(floor, Math.floor(fontSize * fit));
+            if (next === fontSize) break;
+            label.setFontSize((fontSize = next));
+          }
+          const fits = label.height <= maxH && label.width * squeeze <= maxW;
+          return fits ? fontSize : 0;
+        };
+        const core = text.replace(/\s*\([^)]*\)/g, "").trim();
+        const full = fitLabel(text);
+        if (meaning && core && core !== text && full < MEANING_COMFORT_FONT && fitLabel(core) < full) fitLabel(text);
         label.setScale(
-          Math.max(CONDENSED, Math.min(1, maxW / Math.max(1, label.width))),
-          1,
+          Math.max(squeeze, Math.min(1, maxW / Math.max(1, label.width))),
+          Math.min(1, maxH / Math.max(1, label.height)),
         );
       }
       label.setPosition(x + w / 2, y + (h - 2) / 2).setVisible(true);

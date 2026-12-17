@@ -155,10 +155,6 @@
 @keyframes hub-toast-in { from { opacity: 0; translate: -50% -12px; } }
 @keyframes hub-toast-drop { from { opacity: 0; translate: 0 -12px; } }
 
-.world-trail { display: grid; gap: 10px; margin: 6px 0 14px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--card) 5%, transparent); }
-.world-panel .world-trail p { margin: 2px 0 0; color: var(--ink); font-size: 13px; }
-.world-trail p b { font-family: "Shippori Mincho B1", serif; color: var(--gold-text); margin-right: 4px; }
-.world-trail .forest-primary { width: 100%; }
 .world-secondary {
   display: flex;
   align-items: center;
@@ -298,7 +294,7 @@
   padding: max(28px, env(safe-area-inset-top)) 24px max(28px, env(safe-area-inset-bottom)) 8.5vw;
 }
 .hub-title-brand { margin-bottom: auto; padding-bottom: 32px; }
-.hub-title-eyebrow { display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: 0.27em; }
+
 .hub-title h1 { font: 500 clamp(38px, 4.6vw, 68px) / 1.2 "Shippori Mincho B1", serif; letter-spacing: -0.065em; margin: 22px 0; }
 .hub-title h1 em { font-style: normal; color: var(--gold-text); }
 .hub-title-inner > p { max-width: 460px; margin: 0 0 18px; color: var(--ink-soft); font-size: 15px; line-height: 1.9; }
@@ -442,6 +438,30 @@
   }
   .world-game .forest-bottom { bottom: max(8px, env(safe-area-inset-bottom)); }
 }
+
+@media (max-width: 700px) and (min-height: 501px) {
+  .hub-button { min-width: 52px; padding: 4px 7px; font-size: 12px; white-space: nowrap; }
+  .hub-title-inner { justify-content: flex-start; padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: 0; }
+  .hub-title-brand { margin-bottom: 0; padding-bottom: 0; }
+  .hub-title-inner > h1 { margin-top: auto; padding-top: 20px; }
+  .hub-title-inner > .hub-title-levels-note, .hub-title-founder figcaption { font-size: 12px; }
+  .hub-title .forest-title-note { font-size: 11px; }
+  .hub-title-start {
+    position: sticky;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    z-index: 2;
+    flex: none;
+  }
+  .hub-title-footer { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 700px) and (min-height: 501px) and (max-height: 720px) {
+  .hub-title h1 { font-size: 34px; margin: 12px 0; }
+  .hub-title-inner > p { margin-bottom: 14px; line-height: 1.7; }
+  .hub-title-inner > .hub-title-levels-note { margin-bottom: 14px; }
+  .hub-title-founder { margin-bottom: 18px; }
+  .hub-title-founder blockquote { line-height: 1.6; }
+}
+
 @media (max-width: 380px) {
   .hub-hud .brand-mark { width: 36px; height: 36px; }
   .hub-chips .game-chip { padding: 0 5px; gap: 3px; }

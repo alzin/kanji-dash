@@ -45,8 +45,8 @@ function Hub() {
       <main className="forest-game hub-splash">
         <div className="forest-loading">
           <BrandMark className="brand-mark-splash" />
-          <h1>Kanji Dash · The Spirit Trail</h1>
-          <p>Unrolling the map…</p>
+          <h1>Kanji Dash</h1>
+          <p>Loading…</p>
           <nav aria-label="Legal" className="hub-splash-links">
             <Link to="/privacy">Privacy</Link>
             <Link to="/terms">Terms</Link>

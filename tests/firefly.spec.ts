@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { kanjiOfChapter } from "../src/data";
 import { GATES_PER_ADVENTURE } from "../src/lib/firefly-catalog";
-import { INTRO_SLOW, PACE } from "../src/components/game/firefly/simulation";
+import { PACE } from "../src/components/game/firefly/simulation";
 import { allVocab, correctReadings } from "../src/lib/words";
 import { beginFirefly, clickToFireflyReady, inspectFirefly, savedFirefly, steerFirefly, travel, type FireflyInspection } from "./helpers/firefly";
 import { regionSteps, typeSeal } from "./helpers/seal";
@@ -187,13 +187,13 @@ test("a wrong gate keeps every heart, speaks the correction, brings the word bac
   await page.screenshot({ path: info.outputPath("missed-word.png") });
 });
 
-test("fresh words are introduced slowly, recalled later and keep learning when the adventure is abandoned", async ({ page }) => {
+test("fresh words are introduced at a steady pace, recalled later and keep learning when the adventure is abandoned", async ({ page }) => {
   await beginFirefly(page);
   await travel(page, 500);
   await expect(page.getByTestId("ff-call")).toHaveAttribute("data-mode", "intro");
   const introduced = await inspectFirefly(page);
   await travel(page, 1000);
-  expect((await inspectFirefly(page)).elapsed - introduced.elapsed).toBeCloseTo(INTRO_SLOW * PACE.standard.start, 1);
+  expect((await inspectFirefly(page)).elapsed - introduced.elapsed).toBeCloseTo(PACE.relaxed.start, 1);
   const { state } = await steerFirefly(page, { until: s => s.graded >= 1 });
   const graded = state.recalls.find(r => r.graded)!;
   const intro = state.recalls.find(r => r.kanji === graded.kanji && r.mode === "intro")!;

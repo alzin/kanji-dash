@@ -56,9 +56,8 @@ export function CampPanel({ onClose, onShowTitle }: { onClose: () => void; onSho
   const encountered = all.filter((k) => (save.progress[k.c]?.mastery ?? 0) > 0).length;
   const stack = stackOf(save), today = localDay();
   const quests = [
-    { title: "Walk today’s trail", detail: "About 5 minutes in the forest", done: save.streak.last === today, to: "/run", mode: "expedition" },
-    { title: "Type a reading from memory", detail: "No multiple choice", done: stack.quests.day === today && stack.quests.typed > 0, to: "/run", mode: "expedition" },
-    { title: "Trace a kanji", detail: "In the Stroke Dojo", done: stack.strokeDay === today, to: "/practice", mode: undefined },
+    { title: "Type a reading from memory", detail: "At a checkpoint seal", done: stack.quests.day === today && stack.quests.typed > 0, to: "/" },
+    { title: "Trace a kanji", detail: "In the Stroke Dojo", done: stack.strokeDay === today, to: "/practice" },
   ] as const;
   const completed = quests.filter((q) => q.done).length;
 
@@ -92,7 +91,7 @@ export function CampPanel({ onClose, onShowTitle }: { onClose: () => void; onSho
         </div>
         <div className="camp-quests">
           {quests.map((q) => (
-            <Link key={q.title} to={q.to} search={q.mode ? { mode: q.mode } : {}} className="camp-quest" data-done={q.done || undefined}>
+            <Link key={q.title} to={q.to} className="camp-quest" data-done={q.done || undefined}>
               <span className="camp-quest-check" aria-hidden="true">{q.done ? "✓" : ""}</span>
               <span><strong>{q.title}</strong><small>{q.detail}</small></span>
               <span aria-hidden="true">›</span>

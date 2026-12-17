@@ -14,15 +14,13 @@ export async function startSheet(page: Page, url = "run", saved?: unknown) {
   if (saved) await page.addInitScript((s) => sessionStorage.setItem("kanji-dash-guest-v1", JSON.stringify(s)), saved);
   await page.goto(url, { waitUntil: "domcontentloaded" });
   const learn = page.getByRole("heading", { name: /^Meet (your new|this region’s) words$/ });
-  await expect(learn.or(page.getByTestId("stack-start"))).toBeVisible();
+  await expect(learn.or(page.getByTestId("stack-game"))).toBeVisible();
   if (await learn.isVisible()) {
     const buttons = page.getByRole("region", { name: "Words in this run" }).getByRole("button");
     for (let i = 0; i < await buttons.count(); i++) await buttons.nth(i).click();
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
     await page.getByRole("button", { name: "Start stacking" }).click();
-  }
-  await expect(page.getByTestId("stack-start")).toBeVisible();
-  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
-  await page.getByTestId("stack-start").click();
+  } else await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
   await expect(page.getByTestId("stack-game")).toBeVisible();
   await expect.poll(async () => { await page.clock.runFor(100); return await page.locator(".river-canvas canvas[data-ready]").count(); }).toBe(1);
   await expect.poll(async () => !!(await state(page))?.current).toBe(true);
@@ -45,8 +43,8 @@ export async function clearSheet(page: Page) {
     const s = await state(page); if (!s || s.done) return correct;
     if (!s.current) { await page.clock.fastForward(500); continue; }
     const col = winningColumn(s); expect(col, JSON.stringify({ current: s.current, queue: s.queue, board: s.board })).toBeGreaterThanOrEqual(0);
-    await page.getByTestId(`stack-column-${col}`).click();
-    await page.getByTestId(`stack-column-${col}`).click();
+    await page.keyboard.press(String(col + 1));
+    await page.keyboard.press(String(col + 1));
     correct++;
     await page.clock.fastForward(500);
   }
@@ -96,8 +94,7 @@ test("two sheets chain, pause/blur freeze time, and the controls fit at 320px of
   expect(await state(page)).toEqual(before);
   await page.getByRole("button", { name: "Resume sheet" }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  const buttons = page.getByRole("group", { name: "Stack columns" }).getByRole("button");
-  for (let i = 0; i < 5; i++) { const b = await buttons.nth(i).boundingBox(); expect(b!.width).toBeGreaterThanOrEqual(44); expect(b!.height).toBeGreaterThanOrEqual(44); }
+  for (const control of [page.getByTestId("stack-drop"), page.getByRole("button", { name: "Pause game", exact: true })]) { const b = await control.boundingBox(); expect(b!.width).toBeGreaterThanOrEqual(44); expect(b!.height).toBeGreaterThanOrEqual(44); }
   await clearSheet(page);
   await expect(page.getByRole("heading", { name: "Sheet cleared", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Next sheet", exact: true }).click();
@@ -106,11 +103,8 @@ test("two sheets chain, pause/blur freeze time, and the controls fit at 320px of
   expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem("kanji-dash-guest-v1")!).runsCompleted)).toBe(2);
 });
 
-test("misses correct in place, retry grading is bounded, and holding is ungraded", async ({ page }) => {
+test("misses correct in place and retry grading is bounded", async ({ page }) => {
   await startSheet(page);
-  const initial = (await state(page))!;
-  await page.getByTestId("stack-hold").click();
-  expect((await state(page))!.hold?.target).toBe(initial.current?.target);
   expect(await page.evaluate(() => sessionStorage.getItem("kanji-dash-guest-v1"))).toBeNull();
   await page.keyboard.press("Space");
   await expect(page.getByTestId("stack-feedback")).toContainText("·");
@@ -140,16 +134,13 @@ test("a checkpoint learns and stacks every region word, saves each step, then co
   expect(stacked.gatesCleared).toBe(0);
   expect(Object.keys(stacked.progress).sort()).toEqual(kanjiOfChapter(1).map((k) => k.c).sort());
   await page.getByRole("button", { name: "Continue to Firefly Rescue" }).click();
-  const lobby = page.getByRole("main", { name: "Firefly Rescue" });
-  await expect(lobby.getByText("REGION 1 · STEP 3 OF 3")).toBeVisible();
-  await expect(lobby.getByRole("list", { name: "Checkpoint steps" }).locator("[aria-current=step]")).toContainText("3. Firefly Rescue");
-  await expect(lobby.getByRole("button", { name: "Light the lantern" })).toBeEnabled();
+  await expect(page.getByTestId("firefly-adventure")).toBeVisible();
   await page.clock.resume();
   await page.goto("map", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("link", { name: "Continue · Firefly Rescue" })).toHaveAttribute("href", /gate=1/);
   await expect(page.getByRole("link", { name: "Lantern Dash →" })).toHaveCount(0);
   await page.getByRole("link", { name: "Continue · Firefly Rescue" }).click();
-  await expect(page.getByRole("main", { name: "Firefly Rescue" }).getByText("REGION 1 · STEP 3 OF 3")).toBeVisible();
+  await expect(page.getByTestId("firefly-adventure")).toBeVisible();
 });
 
 test("after the rescue, the typed seal stamps the region and clears its steps", async ({ page }) => {
@@ -177,7 +168,7 @@ test("a failed typed seal reopens Firefly Rescue before the next attempt", async
   expect(saved.clearedChapters).toEqual([]); expect(saved.coins).toBe(0);
   expect(saved.checkpointSteps).toEqual(regionSteps([1], [1]));
   await page.getByRole("button", { name: "Back to Firefly Rescue" }).click();
-  await expect(page.getByRole("main", { name: "Firefly Rescue" }).getByText("REGION 1 · STEP 3 OF 3")).toBeVisible();
+  await expect(page.getByTestId("firefly-adventure")).toBeVisible();
 });
 
 test("fluency is optional and a miss cannot move a not-due review", async ({ page }) => {

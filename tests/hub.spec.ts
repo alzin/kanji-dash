@@ -19,7 +19,6 @@ test("a new traveller meets the title over the map, starts at the trailhead, and
   await expect(title(page)).toHaveCount(0);
   const trailhead = page.getByRole("region", { name: "The First Five checkpoint" });
   await expect(trailhead.getByText("YOU ARE HERE · N5 · REGION 1 OF 19")).toBeVisible();
-  await expect(trailhead.getByRole("link", { name: "Walk today’s trail" })).toHaveAttribute("href", /mode=expedition/);
   await expect(trailhead.getByRole("link", { name: "Prepare checkpoint" })).toHaveAttribute("href", /gate=1/);
   await page.screenshot({ path: info.outputPath("map-start.png") });
 
