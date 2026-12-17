@@ -1,74 +1,133 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 import type { Kanji } from "@/data/n5/types";
 import { play } from "@/lib/sfx";
-import { evaluateTrace } from "@/lib/stroke-math";
 import { recordProduction } from "@/lib/srs";
+import {
+  STROKE_BOX,
+  judgeStroke,
+  scoreStrokes,
+  strokeFeedback,
+  strokePath,
+  type Point,
+  type StrokeData,
+  type StrokeScore,
+} from "@/lib/stroke-order";
+import { StrokeAnimation, useStrokes } from "./StrokeOrder";
 
 const SIZE = 320;
+const INK = "#29251e";
+const RED = "#b03a2e";
+const HINT = "#2f6f8f";
+
+type Feedback = { text: string; tone: "good" | "bad" | "info" };
 
 export function StrokePractice({ kanji }: { kanji: Kanji }) {
+  const { strokes, retry } = useStrokes(kanji.c);
+  return (
+    <div className="min-w-0">
+      {Array.isArray(strokes) ? (
+        <StrokePad key={kanji.c} kanji={kanji} strokes={strokes} />
+      ) : (
+        <div className="mx-auto w-full max-w-[clamp(204px,calc(100svh_-_450px_-_env(safe-area-inset-top,0px)_-_env(safe-area-inset-bottom,0px)),320px)] md:max-w-[320px]">
+          <div className="ink-sheet flex aspect-square w-full items-center justify-center rounded-xl border-2 border-border font-serif text-[12rem] leading-none text-[#29251e]/20 shadow-inner">
+            {kanji.c}
+          </div>
+          <p role="status" className="mt-2 flex min-h-10 items-center gap-3 text-xs text-muted-foreground">
+            {strokes === undefined ? "Loading stroke order…" : "Stroke order isn’t available right now."}
+            {strokes !== undefined && (
+              <button type="button" onClick={retry} className="min-h-11 rounded-lg border border-border bg-surface px-3 font-bold shadow-e1">Try again</button>
+            )}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function StrokePad({ kanji, strokes }: { kanji: Kanji; strokes: StrokeData }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const guideRef = useRef<HTMLCanvasElement>(null);
   const activePointer = useRef<number | null>(null);
+  const trail = useRef<Point[]>([]);
   const instructionsId = useId();
-  const [strokes, setStrokes] = useState(0);
-  const [result, setResult] = useState<null | { pct: number; pass: boolean }>(null);
-  const [resultCount, setResultCount] = useState(0);
+  const [done, setDone] = useState(0);
+  const [misses, setMisses] = useState<number[]>(() => strokes.map(() => 0));
+  const [demo, setDemo] = useState(1);
+  const [hint, setHint] = useState<{ index: number; run: number } | null>(null);
+  const [miss, setMiss] = useState<{ d: string; run: number } | null>(null);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [result, setResult] = useState<StrokeScore | null>(null);
+  const total = strokes.length;
+  const slips = misses.reduce((sum, m) => sum + m, 0);
 
-  useEffect(() => {
-    reset();
-  }, [kanji.c]);
+  useEffect(() => () => {
+    const canvas = canvasRef.current;
+    if (canvas && activePointer.current !== null && canvas.hasPointerCapture(activePointer.current)) {
+      canvas.releasePointerCapture(activePointer.current);
+    }
+  }, []);
 
-  useLayoutEffect(() => {
-    let cancelled = false;
-    const drawGuide = () => {
-      if (cancelled) return;
-      const ctx = guideRef.current?.getContext("2d", { willReadFrequently: true });
-      if (!ctx) return;
-      ctx.clearRect(0, 0, SIZE, SIZE);
-      ctx.font = `800 ${SIZE * 0.72}px "Shippori Mincho B1", serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = "#29251e";
-      ctx.fillText(kanji.c, SIZE / 2, SIZE / 2 + SIZE * 0.03);
-    };
-    drawGuide();
-    void document.fonts.ready.then(drawGuide);
-    return () => { cancelled = true; };
-  }, [kanji.c, resultCount]);
+  const clearInk = () => {
+    canvasRef.current?.getContext("2d")?.clearRect(0, 0, SIZE, SIZE);
+  };
 
   const reset = () => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    if (activePointer.current !== null && canvas.hasPointerCapture(activePointer.current)) {
+    if (canvas && activePointer.current !== null && canvas.hasPointerCapture(activePointer.current)) {
       canvas.releasePointerCapture(activePointer.current);
     }
     activePointer.current = null;
-    const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
-    ctx.clearRect(0, 0, SIZE, SIZE);
-    setStrokes(0);
+    trail.current = [];
+    clearInk();
+    setDone(0);
+    setMisses(strokes.map(() => 0));
+    setHint(null);
+    setMiss(null);
+    setFeedback(null);
     setResult(null);
+    setDemo(0);
   };
 
-  const targetPixels = (): Uint8Array => {
-    const data = guideRef.current!.getContext("2d", { willReadFrequently: true })!.getImageData(0, 0, SIZE, SIZE).data;
-    const mask = new Uint8Array(SIZE * SIZE);
-    for (let i = 0; i < SIZE * SIZE; i++) mask[i] = (data[i * 4 + 3] ?? 0) > 100 ? 1 : 0;
-    return mask;
+  const watch = () => {
+    setHint(null);
+    setMiss(null);
+    setDemo((n) => n + 1);
+    setFeedback({ text: `Watch the ${total} ${total === 1 ? "stroke" : "strokes"} in order, then write.`, tone: "info" });
   };
 
-  const check = () => {
-    const canvas = canvasRef.current!;
-    const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
-    const drawn = ctx.getImageData(0, 0, SIZE, SIZE).data;
-    const target = targetPixels();
-    const drawnMask = new Uint8Array(SIZE * SIZE);
-    for (let i = 0; i < drawnMask.length; i++) drawnMask[i] = (drawn[i * 4 + 3] ?? 0) > 60 ? 1 : 0;
-    const verdict = evaluateTrace(target, drawnMask, SIZE, SIZE);
-    if (verdict.pass) recordProduction(kanji.c, true);
-    setResult(verdict);
-    setResultCount((n) => n + 1);
-    play(verdict.pass ? "dojoPass" : "dojoFail");
+  const finish = (nextMisses: number[]) => {
+    const score = scoreStrokes(nextMisses);
+    setResult(score);
+    if (score.pass) recordProduction(kanji.c, true);
+    play(score.pass ? "dojoPass" : "dojoFail");
+    const wrong = score.total - score.firstTry;
+    setFeedback({
+      tone: score.pass ? "good" : "bad",
+      text: score.pass
+        ? `Stamped! ${score.firstTry} of ${score.total} strokes right first time.`
+        : `Done, with ${wrong} ${wrong === 1 ? "stroke" : "strokes"} out of order or off. Clear and try for the stamp.`,
+    });
+  };
+
+  const judge = (points: Point[]) => {
+    if (done >= total) return;
+    const verdict = judgeStroke(points, strokes, done);
+    const text = strokeFeedback(verdict, strokes, done);
+    if (verdict.kind === "match") {
+      play("strokeEnd");
+      setMiss(null);
+      setHint(null);
+      const next = done + 1;
+      setDone(next);
+      if (next >= total) finish(misses);
+      else setFeedback({ text, tone: "good" });
+      return;
+    }
+    play("wrong");
+    const nextMisses = misses.map((m, i) => (i === done ? m + 1 : m));
+    setMisses(nextMisses);
+    setMiss({ d: strokePath(points), run: Date.now() });
+    setHint({ index: done, run: Date.now() });
+    setFeedback({ text, tone: "bad" });
   };
 
   const pos = (e: PointerEvent<HTMLCanvasElement>) => {
@@ -79,26 +138,42 @@ export function StrokePractice({ kanji }: { kanji: Kanji }) {
     };
   };
 
+  const remember = (p: Point) => {
+    trail.current.push({ x: (p.x / SIZE) * STROKE_BOX, y: (p.y / SIZE) * STROKE_BOX });
+  };
+
   const endStroke = (e: PointerEvent<HTMLCanvasElement>) => {
     if (activePointer.current !== e.pointerId) return;
     activePointer.current = null;
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
-    play("strokeEnd");
+    const points = trail.current;
+    trail.current = [];
+    clearInk();
+    judge(points);
   };
 
+  const status = feedback?.text ?? (done === 0 ? `Write stroke 1 of ${total}. Swipe outside the square to scroll.` : `Write stroke ${done + 1} of ${total}.`);
+
   return (
-    <div className="min-w-0">
+    <>
       <div className="relative mx-auto w-full max-w-[clamp(204px,calc(100svh_-_450px_-_env(safe-area-inset-top,0px)_-_env(safe-area-inset-bottom,0px)),320px)] ink-sheet overflow-hidden rounded-xl border-2 border-border shadow-inner md:max-w-[320px]">
-        <canvas
-          key={resultCount}
-          ref={guideRef}
-          width={SIZE}
-          height={SIZE}
-          aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 block aspect-square w-full opacity-20 ${result && !result.pass ? "guide-pulse" : ""}`}
-        />
+        <svg viewBox={`0 0 ${STROKE_BOX} ${STROKE_BOX}`} aria-hidden="true" className="pointer-events-none absolute inset-0 block h-full w-full">
+          <g stroke={INK} strokeOpacity={0.12} strokeWidth={0.4} strokeDasharray="2 2">
+            <line x1={STROKE_BOX / 2} y1={0} x2={STROKE_BOX / 2} y2={STROKE_BOX} />
+            <line x1={0} y1={STROKE_BOX / 2} x2={STROKE_BOX} y2={STROKE_BOX / 2} />
+          </g>
+          <g fill="none" stroke={INK} strokeOpacity={demo ? 0.08 : 0.18} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" data-testid="stroke-guide">
+            {strokes.map((stroke, i) => <path key={i} d={strokePath(stroke)} />)}
+          </g>
+          <g fill="none" stroke={INK} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" data-testid="stroke-done">
+            {strokes.slice(0, done).map((stroke, i) => <path key={i} d={strokePath(stroke)} />)}
+          </g>
+          {demo > 0 && <StrokeAnimation key={`demo${demo}`} strokes={strokes} numbers color={INK} width={5} />}
+          {hint && <StrokeAnimation key={`hint${hint.run}`} strokes={strokes} only={hint.index} numbers color={HINT} width={5} />}
+          {miss && <path key={miss.run} d={miss.d} className="stroke-miss" fill="none" stroke={RED} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />}
+        </svg>
         <canvas
           ref={canvasRef}
           width={SIZE}
@@ -109,12 +184,17 @@ export function StrokePractice({ kanji }: { kanji: Kanji }) {
           onPointerDown={(e) => {
             if (activePointer.current !== null || e.button !== 0) return;
             e.preventDefault();
+            if (done >= total) reset();
             activePointer.current = e.pointerId;
             canvasRef.current!.setPointerCapture(e.pointerId);
-            const ctx = canvasRef.current!.getContext("2d", { willReadFrequently: true })!;
+            setDemo(0);
+            setMiss(null);
+            const ctx = canvasRef.current!.getContext("2d")!;
             const p = pos(e);
-            ctx.strokeStyle = "#b03a2e";
-            ctx.fillStyle = "#b03a2e";
+            trail.current = [];
+            remember(p);
+            ctx.strokeStyle = RED;
+            ctx.fillStyle = RED;
             ctx.lineWidth = 14;
             ctx.lineCap = "round";
             ctx.lineJoin = "round";
@@ -123,14 +203,17 @@ export function StrokePractice({ kanji }: { kanji: Kanji }) {
             ctx.fill();
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
-            setStrokes((s) => s + 1);
-            setResult(null);
           }}
           onPointerMove={(e) => {
             if (activePointer.current !== e.pointerId) return;
-            const ctx = canvasRef.current!.getContext("2d", { willReadFrequently: true })!;
-            const p = pos(e);
-            ctx.lineTo(p.x, p.y);
+            const ctx = canvasRef.current!.getContext("2d")!;
+            const events = e.nativeEvent.getCoalescedEvents?.() ?? [];
+            for (const event of events.length ? events : [e.nativeEvent]) {
+              const r = canvasRef.current!.getBoundingClientRect();
+              const p = { x: ((event.clientX - r.left) / r.width) * SIZE, y: ((event.clientY - r.top) / r.height) * SIZE };
+              remember(p);
+              ctx.lineTo(p.x, p.y);
+            }
             ctx.stroke();
           }}
           onPointerUp={endStroke}
@@ -146,30 +229,28 @@ export function StrokePractice({ kanji }: { kanji: Kanji }) {
       <div className="mt-2 text-sm sm:mt-3">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <span className="text-muted-foreground">
-            Your strokes: <b key={strokes} className={`tabular-nums text-foreground${strokes > 0 ? " hud-pop-left" : ""}`}>{strokes}</b>
+            Strokes: <b key={done} className={`tabular-nums text-foreground${done > 0 ? " hud-pop-left" : ""}`}>{done}</b> / {total}
           </span>
-          <span className="text-muted-foreground">Guide: {kanji.strokes} {kanji.strokes === 1 ? "stroke" : "strokes"}</span>
+          <span className="text-muted-foreground">
+            Order slips: <b className={`tabular-nums ${slips ? "text-primary" : "text-foreground"}`}>{slips}</b>
+          </span>
         </div>
         <p
           id={instructionsId}
-          role={result ? "status" : undefined}
-          className={`mt-1 flex min-h-10 items-center text-xs leading-5 ${result ? `font-bold ${result.pass ? "text-success" : "text-primary"}` : "text-muted-foreground"}`}
+          role="status"
+          className={`mt-1 flex min-h-10 items-center text-xs leading-5 ${feedback?.tone === "good" ? "font-bold text-success" : feedback?.tone === "bad" ? "font-bold text-primary" : "text-muted-foreground"}`}
         >
-          {result
-            ? result.pass
-              ? `Stamped! About ${result.pct}% coverage.`
-              : `About ${result.pct}% coverage. Trace more of the guide and stay on the lines.`
-            : "Swipe outside the square to scroll."}
+          {status}
         </p>
         <div className="mt-2 grid grid-cols-2 gap-2 sm:mt-3">
           <button type="button" onClick={reset} className="min-h-11 rounded-lg border border-border bg-surface px-4 py-2.5 font-bold shadow-e1 transition-colors hover:bg-secondary active:bg-secondary">
             Clear
           </button>
-          <button type="button" onClick={check} disabled={strokes === 0} className="min-h-11 rounded-lg bg-primary px-4 py-2.5 font-bold text-primary-foreground shadow-e1 transition-colors hover:bg-primary-hover active:bg-primary-hover disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none">
-            Check
+          <button type="button" onClick={watch} className="min-h-11 rounded-lg bg-primary px-4 py-2.5 font-bold text-primary-foreground shadow-e1 transition-colors hover:bg-primary-hover active:bg-primary-hover">
+            Watch order
           </button>
         </div>
       </div>
-    </div>
+    </>
   );
 }

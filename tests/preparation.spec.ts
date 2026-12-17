@@ -22,8 +22,8 @@ test("requires every word and both recall checks without grading preparation", a
   await expect(list.getByRole("status")).toHaveText("2 / 5 words viewed");
   await list.getByRole("button").first().click();
   await expect(page.getByLabel("Trace 一", { exact: true })).toBeVisible();
-  await expect(page.locator('canvas[aria-hidden="true"]')).toHaveCSS("opacity", "0.2");
-  await expect(page.getByRole("button", { name: "Check", exact: true })).toBeDisabled();
+  await expect(page.getByTestId("stroke-guide").locator("path")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Watch order", exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await expect(page.getByRole("button", { name: "Practice writing this kanji" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "I’ve studied this word" })).toHaveCount(0);

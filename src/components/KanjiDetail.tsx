@@ -1,6 +1,7 @@
 import type { Kanji } from "@/data/n5/types";
 import type { CardProgress } from "@/lib/srs";
 import { vocabKana } from "@/lib/words";
+import { StrokeOrderTile } from "./StrokeOrder";
 import { WordRuby } from "./WordRuby";
 
 const MASTERY_LABEL = ["Unseen", "Learning", "Reviewing", "Mastered"];
@@ -15,9 +16,7 @@ export function KanjiDetail({ kanji, progress }: { kanji: Kanji; progress?: Card
   return (
     <div className="rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5">
       <div className="flex items-start gap-3 sm:gap-5">
-        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg border-2 border-primary/70 bg-paper font-serif text-5xl font-bold shadow-inner sm:h-24 sm:w-24 sm:text-6xl">
-          {kanji.c}
-        </div>
+        <StrokeOrderTile kanji={kanji} className="h-20 w-20 rounded-lg border-2 border-primary/70 bg-paper font-serif text-5xl font-bold shadow-inner sm:h-24 sm:w-24 sm:text-6xl" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-serif text-lg font-bold sm:text-xl">{kanji.m}</h3>

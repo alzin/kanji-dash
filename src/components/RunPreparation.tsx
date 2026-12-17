@@ -111,7 +111,7 @@ export function RunPreparation({ questions, title, onStart, learnOnly: learnOnly
                 <p className="mt-2">{word.kanji.mn}</p>
               </div>
               <div className="mt-6">
-                <p className="mb-3 text-xs leading-relaxed text-muted-foreground">Trace {word.kanji.c}, then say the whole word: {vocabKana(word.vocab)}. This checks guide coverage, not stroke order. Writing is optional; you can also use paper.</p>
+                <p className="mb-3 text-xs leading-relaxed text-muted-foreground">Trace {word.kanji.c}, then say the whole word: {vocabKana(word.vocab)}. Each stroke is checked for order and direction; tap Watch order to see it first. Writing is optional; you can also use paper.</p>
                 <StrokePractice key={word.kanji.c} kanji={word.kanji} />
               </div>
             </section>
