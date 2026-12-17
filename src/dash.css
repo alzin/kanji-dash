@@ -1,44 +1,25 @@
 .dash-session {
-  --background: #173c32;
-  --foreground: #f0e6c7;
-  --paper: #173c32;
-  --ink: #102b26;
-  --card: #244837;
-  --card-foreground: #f0e6c7;
-  --surface: #2d523e;
-  --surface-sunken: #1b382d;
-  --muted-foreground: #b6c6a7;
-  --primary: #e3c382;
-  --primary-foreground: #21382b;
-  --primary-hover: #f0d797;
-  --secondary: #36583f;
-  --secondary-foreground: #eee6c8;
-  --border: #8c9d6e66;
-  --accent: #b7cbb4;
-  --accent-foreground: #183329;
-  --success: #b5d6a3;
-  --success-foreground: #16342a;
   min-height: 100dvh;
-  color: #f0e6c7;
-  background: #173c32;
+  color: var(--foreground);
+  background: var(--background);
 }
 .dash-session .bg-paper {
-  background: #173c32;
+  background: var(--washi);
 }
 .dash-session .text-paper {
-  color: #f0e6c7;
+  color: var(--ink);
 }
 .dash-session .lesson-backdrop {
   backdrop-filter: none;
-  background: #09231deb;
+  background: color-mix(in srgb, var(--washi) 92%, transparent);
 }
 .dash-game {
   position: relative;
   width: 100%;
   height: 100%;
   min-height: 320px;
-  color: #f1e7c7;
-  background: #193f33;
+  color: var(--ink);
+  background: var(--washi);
   overflow: hidden;
   font-family: "Zen Kaku Gothic New", sans-serif;
 }
@@ -57,7 +38,7 @@
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(#102c278c, transparent 27%, transparent 85%, #102c27e6),
+    linear-gradient(color-mix(in srgb, var(--washi) 92%, transparent), color-mix(in srgb, var(--washi) 60%, transparent) 16%, transparent 30%, transparent 82%, color-mix(in srgb, var(--washi) 92%, transparent)),
     radial-gradient(ellipse at 52% 47%, transparent 40%, #0d292c70 100%);
 }
 .dash-hud {
@@ -75,7 +56,7 @@
   font:
     29px "Shippori Mincho B1",
     serif;
-  color: #f2dbac;
+  color: var(--ink);
   margin: 5px 0 3px;
 }
 .dash-name .forest-eyebrow {
@@ -84,10 +65,10 @@
 }
 .dash-subtitle {
   font-size: 11px;
-  color: #c6d0b3;
+  color: var(--ink-soft);
 }
 .dash-subtitle b {
-  color: #e9d198;
+  color: var(--gold-text);
   font-weight: 500;
 }
 .dash-totals {
@@ -95,8 +76,8 @@
   align-items: center;
   gap: 26px;
   padding: 9px 14px;
-  background: #133b2fab;
-  border: 1px solid #bfd09630;
+  background: color-mix(in srgb, var(--washi) 67%, transparent);
+  border: 1px solid color-mix(in srgb, var(--line) 19%, transparent);
   border-radius: 12px;
 }
 .dash-hearts {
@@ -105,15 +86,15 @@
 }
 .dash-hearts i {
   font-style: normal;
-  color: #5c7960;
+  color: var(--ink);
   font-size: 23px;
 }
 .dash-hearts i.lit {
-  color: #eac987;
-  text-shadow: 0 0 14px #eac98733;
+  color: var(--gold-text);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--washi) 20%, transparent);
 }
 .dash-combo {
-  color: #f0dca3;
+  color: var(--gold-text);
   font:
     22px "Shippori Mincho B1",
     serif;
@@ -127,7 +108,7 @@
   display: block;
   font-size: 10px;
   letter-spacing: 0.15em;
-  color: #b9caac;
+  color: var(--ink-soft);
 }
 .dash-question {
   position: absolute;
@@ -139,36 +120,36 @@
   justify-content: center;
   align-items: center;
   gap: 7px;
-  border: 1px solid #c5c78b55;
+  border: 1px solid color-mix(in srgb, var(--gold) 33%, transparent);
   border-radius: 12px 12px 4px 4px;
-  background: linear-gradient(125deg, #355640f5, #183c31f5);
+  background: linear-gradient(125deg, color-mix(in srgb, var(--card) 96%, transparent), color-mix(in srgb, var(--washi) 96%, transparent));
   box-shadow:
     inset 0 1px #fff1,
-    0 12px 30px #0a242744;
+    0 12px 30px color-mix(in srgb, var(--ink) 8%, transparent);
   text-align: center;
   padding: 10px 14px;
 }
 .dash-question .forest-eyebrow {
   font-size: 11px;
   letter-spacing: 0.15em;
-  color: #c3d0ac;
+  color: var(--ink-soft);
 }
 .dash-prompt {
   font:
     700 clamp(24px, 3vw, 42px)/1.2 "Shippori Mincho B1",
     serif;
-  color: #f7e7b6;
+  color: var(--ink);
 }
 .dash-prompt rt {
   font-size: 0.35em;
-  color: #c6d3b4;
+  color: var(--ink-soft);
 }
 .dash-timer {
   width: 100%;
   height: 3px;
   flex-shrink: 0;
   overflow: hidden;
-  background: #c6c89724;
+  background: color-mix(in srgb, var(--jade) 14%, transparent);
   border-radius: 2px;
   margin-top: 2px;
 }
@@ -176,7 +157,7 @@
   height: 100%;
   width: 100%;
   transform-origin: left;
-  background: #e5c781;
+  background: var(--jade);
 }
 .dash-lane-choices {
   position: absolute;
@@ -196,26 +177,26 @@
   max-height: 90%;
   width: 100%;
   padding: 10px 13px;
-  border: 1px solid #bbbd8e66;
+  border: 1px solid color-mix(in srgb, var(--line) 40%, transparent);
   border-radius: 5px 13px 13px 5px;
-  background: #1c4538f5;
-  color: #eee4bd;
+  background: color-mix(in srgb, var(--washi) 96%, transparent);
+  color: var(--ink);
   box-shadow:
-    0 5px #122f2c80,
-    inset 0 1px #d6d6a922;
+    0 5px color-mix(in srgb, var(--ink) 15%, transparent),
+    inset 0 1px color-mix(in srgb, var(--ink) 4%, transparent);
   text-align: center;
   cursor: pointer;
 }
 .dash-lane-choices button[aria-pressed="true"] {
-  background: #dbc280;
-  border-color: #f5dfa0;
-  color: #213e2d;
+  background: var(--jade);
+  border-color: var(--gold);
+  color: var(--on-jade);
   box-shadow:
-    0 5px #172f2880,
-    0 0 22px #ebd59530;
+    0 5px color-mix(in srgb, var(--ink) 15%, transparent),
+    0 0 22px color-mix(in srgb, var(--ink) 6%, transparent);
 }
 .dash-lane-choices button.dash-guided {
-  outline: 3px solid #f4dc9b;
+  outline: 3px solid var(--gold);
   outline-offset: 4px;
 }
 .dash-lane-choices kbd {
@@ -235,7 +216,7 @@
 }
 .dash-lane-choices button:focus-visible,
 .dash-controls button:focus-visible {
-  outline: 2px solid #ffebb5;
+  outline: 2px solid var(--line);
   outline-offset: 3px;
 }
 .dash-route {
@@ -248,20 +229,20 @@
   gap: 10px;
   width: min(380px, 48%);
   font-size: 10px;
-  color: #c1cba6;
+  color: var(--ink-soft);
   letter-spacing: 0.12em;
   pointer-events: none;
 }
 .dash-route > i {
   flex: 1;
   height: 3px;
-  background: #d1d2a52b;
+  background: color-mix(in srgb, var(--jade) 17%, transparent);
   border-radius: 3px;
 }
 .dash-route b {
   display: block;
   height: 100%;
-  background: #e9d193;
+  background: var(--jade);
   transition: width 0.3s;
 }
 .dash-controls {
@@ -281,11 +262,11 @@
 }
 .dash-pause-button,
 .dash-guide-button {
-  border: 1px solid #a8bd8466;
+  border: 1px solid color-mix(in srgb, var(--line) 40%, transparent);
   border-radius: 10px;
   padding: 8px 14px;
-  color: #ead8a7;
-  background: #14392fe6;
+  color: var(--gold-text);
+  background: color-mix(in srgb, var(--washi) 90%, transparent);
 }
 .dash-guide-button {
   font-size: 11px;
@@ -297,12 +278,12 @@
 .dash-control-hint {
   flex: 1;
   font-size: 12px;
-  color: #e6d5a6;
+  color: var(--gold-text);
 }
 .dash-control-hint small {
   display: block;
   font-size: 10px;
-  color: #bccaae;
+  color: var(--ink-soft);
   margin-top: 3px;
 }
 .dash-loading {
@@ -313,8 +294,8 @@
   justify-content: center;
   align-items: center;
   gap: 20px;
-  background: #173b31;
-  color: #e5d4a4;
+  background: var(--washi);
+  color: var(--gold-text);
   z-index: 20;
 }
 .dash-loading > span {
@@ -344,8 +325,8 @@
   height: min(840px, calc(100dvh - 40px));
   max-height: none;
   overflow: hidden;
-  border: 1px solid #adc09355;
-  background: #183e32;
+  border: 1px solid color-mix(in srgb, var(--line) 33%, transparent);
+  background: var(--washi);
 }
 .forest-dash-dialog:has(.dash-intro) {
   width: min(540px, calc(100vw - 24px));
@@ -361,10 +342,10 @@
   font:
     32px "Shippori Mincho B1",
     serif;
-  color: #f3e4b9;
+  color: var(--ink);
 }
 .dash-intro p {
-  color: #bfd0b2;
+  color: var(--ink-soft);
   font-size: 14px;
   line-height: 1.85;
   margin: 18px 0;
@@ -375,7 +356,7 @@
   padding-left: 22px;
   font-size: 13px;
   line-height: 1.9;
-  color: #d3d9bb;
+  color: var(--ink-soft);
   margin: 20px 0;
 }
 .dash-intro-lantern {
@@ -384,12 +365,12 @@
   width: 80px;
   height: 95px;
   margin: 20px auto;
-  background: #d6b774;
-  color: #2b4430;
+  background: var(--jade);
+  color: var(--on-jade);
   font: 49px serif;
-  border: 4px double #f5df9b;
+  border: 4px double var(--gold);
   border-radius: 16px 16px 22px 22px;
-  box-shadow: 0 0 50px #e8c77a22;
+  box-shadow: 0 0 50px color-mix(in srgb, var(--ink) 4%, transparent);
 }
 .dash-intro .dash-fine {
   font-size: 11px;
@@ -496,7 +477,7 @@
   }
   .forest-dash-dialog:has(.dash-intro) {
     border-radius: 12px;
-    border: 1px solid #adc09355;
+    border: 1px solid color-mix(in srgb, var(--line) 33%, transparent);
   }
   .dash-intro {
     padding: 25px 22px;

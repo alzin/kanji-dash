@@ -2,7 +2,7 @@
   position: relative;
   min-height: 100dvh;
   color: var(--foreground);
-  background: #183831;
+  background: var(--washi);
   isolation: isolate;
 }
 .game-screen::before {
@@ -12,11 +12,11 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(circle at 12% 22%, #f4e8cc0c 0 1px, transparent 2px) 0 0 / 180px 180px,
-    radial-gradient(circle at 40% 82%, #e9c58012 0 1.5px, transparent 2.5px) 0 0 / 320px 320px,
-    radial-gradient(ellipse at 50% -10%, #3b5e4a66, transparent 60%),
-    radial-gradient(ellipse at 85% 110%, #e9c58014, transparent 55%),
-    linear-gradient(160deg, #142f29, #1d4034 48%, #132b26);
+    radial-gradient(circle at 12% 22%, color-mix(in srgb, var(--jade-hover) 5%, transparent) 0 1px, transparent 2px) 0 0 / 180px 180px,
+    radial-gradient(circle at 40% 82%, color-mix(in srgb, var(--jade) 7%, transparent) 0 1.5px, transparent 2.5px) 0 0 / 320px 320px,
+    radial-gradient(ellipse at 50% -10%, color-mix(in srgb, var(--card) 40%, transparent), transparent 60%),
+    radial-gradient(ellipse at 85% 110%, color-mix(in srgb, var(--jade) 8%, transparent), transparent 55%),
+    linear-gradient(160deg, var(--washi), var(--washi) 48%, var(--washi));
 }
 .game-screen-main { position: relative; }
 
@@ -30,11 +30,11 @@
   gap: 12px;
   min-height: 64px;
   padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
-  border-bottom: 1px solid #e6d49c26;
-  background: #15302ae6;
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 15%, transparent);
+  background: color-mix(in srgb, var(--washi) 90%, transparent);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  color: #f4e8cc;
+  color: var(--ink);
 }
 .game-hud-left, .game-hud-right { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .game-hud-right { gap: 6px; }
@@ -44,19 +44,19 @@
   gap: 8px;
   min-height: 44px;
   padding: 0 14px 0 11px;
-  border: 1px solid #e6d49c40;
+  border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
   border-radius: 9px;
-  background: #1f4236cc;
-  color: #f4e8cc;
+  background: color-mix(in srgb, var(--washi) 80%, transparent);
+  color: var(--ink);
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.04em;
   text-decoration: none;
   transition: background 160ms ease, border-color 160ms ease;
 }
-.game-hud-button svg { width: 19px; height: 19px; color: #e9c580; }
-.game-hud-button:hover { background: #2c5243; border-color: #e9c58080; }
-.game-hud-title { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: #e9c580; }
+.game-hud-button svg { width: 19px; height: 19px; color: var(--gold-text); }
+.game-hud-button:hover { background: var(--card); border-color: color-mix(in srgb, var(--gold) 50%, transparent); }
+.game-hud-title { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-text); }
 .game-hud-title > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .game-hud-title .forest-seal { width: 34px; height: 38px; font-size: 20px; }
 .game-hud-title .brand-mark { width: 38px; height: 38px; }
@@ -66,14 +66,14 @@
   gap: 5px;
   min-height: 36px;
   padding: 0 10px;
-  border: 1px solid #e6d49c2e;
+  border: 1px solid color-mix(in srgb, var(--gold) 18%, transparent);
   border-radius: 999px;
-  background: #0f27218c;
-  color: #f4e8cc;
+  background: color-mix(in srgb, var(--washi) 55%, transparent);
+  color: var(--ink);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
-.game-chip svg { width: 16px; height: 16px; color: #e9c580; }
+.game-chip svg { width: 16px; height: 16px; color: var(--gold-text); }
 .game-chip b { font-weight: 800; }
 .game-round-button {
   display: inline-flex;
@@ -82,20 +82,20 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  border: 1px solid #e6d49c40;
+  border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
   border-radius: 999px;
-  background: #15302ad9;
-  color: #f4e8cc;
-  box-shadow: 0 4px 14px #0a1f1a55;
+  background: color-mix(in srgb, var(--washi) 85%, transparent);
+  color: var(--ink);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--ink) 10%, transparent);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
 }
-.game-round-button:hover { background: #2c5243; }
+.game-round-button:hover { background: var(--card); }
 .game-round-button:disabled { opacity: 0.4; }
 .game-hud .game-round-button { box-shadow: none; }
-.game-hud a:focus-visible, .game-hud button:focus-visible { outline: 2px solid #ffe1a1; outline-offset: 3px; }
+.game-hud a:focus-visible, .game-hud button:focus-visible { outline: 2px solid var(--line); outline-offset: 3px; }
 
-.ink-sheet { background: #f4ecd8; }
+.ink-sheet { background: var(--card); }
 
 @media (max-width: 520px) {
   .game-hud { gap: 8px; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
@@ -111,23 +111,23 @@
 }
 
 .hub-splash .brand-mark-splash { width: 88px; height: 88px; }
-.hub-splash .forest-loading h1 { margin: 0; font: 600 22px/1.3 "Shippori Mincho B1", serif; color: #f4e8cc; text-align: center; }
-.hub-splash-links { display: flex; gap: 18px; font-size: 12px; color: #c6ceaf; }
+.hub-splash .forest-loading h1 { margin: 0; font: 600 22px/1.3 "Shippori Mincho B1", serif; color: var(--ink); text-align: center; }
+.hub-splash-links { display: flex; gap: 18px; font-size: 12px; color: var(--ink-soft); }
 .hub-splash-links a { text-decoration: underline; text-underline-offset: 3px; }
 
 .hub-wordmark { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
 .hub-chips { display: flex; align-items: center; gap: 6px; margin-right: 4px; }
-.hub-chips .game-chip { background: #183b32c8; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.hub-chips .game-chip { background: color-mix(in srgb, var(--washi) 78%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .hub-button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
   padding: 0 14px 0 12px;
-  border: 1px solid #e6d49c40;
+  border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
   border-radius: 9px;
-  background: #183b32d0;
-  color: #f4e8cc;
+  background: color-mix(in srgb, var(--washi) 82%, transparent);
+  color: var(--ink);
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.03em;
@@ -136,11 +136,12 @@
   backdrop-filter: blur(6px);
   transition: background 160ms ease, border-color 160ms ease;
 }
-.hub-button svg { width: 19px; height: 19px; color: #e9c580; }
-.hub-hud .music-toggle { background: #183b32d0; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.hub-hud .music-toggle svg { color: #e9c580; }
-.hub-hud .music-toggle[aria-pressed="true"] svg { color: #b6c6a7; }
-.hub-button:hover, .hub-button[aria-expanded="true"] { background: #2c5243; border-color: #e9c58080; }
+.hub-button svg { width: 19px; height: 19px; color: var(--gold-text); }
+.hub-button span, .hub-account button span { white-space: nowrap; }
+.hub-hud .music-toggle { background: color-mix(in srgb, var(--washi) 82%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.hub-hud .music-toggle svg { color: var(--gold-text); }
+.hub-hud .music-toggle[aria-pressed="true"] svg { color: var(--ink-soft); }
+.hub-button:hover, .hub-button[aria-expanded="true"] { background: var(--card); border-color: color-mix(in srgb, var(--gold) 50%, transparent); }
 
 .hub-toast {
   position: absolute;
@@ -154,9 +155,9 @@
 @keyframes hub-toast-in { from { opacity: 0; translate: -50% -12px; } }
 @keyframes hub-toast-drop { from { opacity: 0; translate: 0 -12px; } }
 
-.world-trail { display: grid; gap: 10px; margin: 6px 0 14px; padding: 12px 14px; border: 1px solid #e9c58040; border-radius: 10px; background: #f2dfb20d; }
-.world-panel .world-trail p { margin: 2px 0 0; color: #f4e8cc; font-size: 13px; }
-.world-trail p b { font-family: "Shippori Mincho B1", serif; color: #f2d9a4; margin-right: 4px; }
+.world-trail { display: grid; gap: 10px; margin: 6px 0 14px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--card) 5%, transparent); }
+.world-panel .world-trail p { margin: 2px 0 0; color: var(--ink); font-size: 13px; }
+.world-trail p b { font-family: "Shippori Mincho B1", serif; color: var(--gold-text); margin-right: 4px; }
 .world-trail .forest-primary { width: 100%; }
 .world-secondary {
   display: flex;
@@ -165,14 +166,14 @@
   gap: 12px;
   min-height: 46px;
   padding: 0 18px;
-  border: 1px solid #e9c58066;
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
   border-radius: 7px;
-  color: #f4e8cc;
+  color: var(--ink);
   font-size: 13px;
   font-weight: 800;
   text-decoration: none;
 }
-.world-secondary:hover { background: #f2dfb214; }
+.world-secondary:hover { background: color-mix(in srgb, var(--jade-hover) 8%, transparent); }
 
 .game-drawer {
   inset-block: 0;
@@ -189,7 +190,7 @@
   overflow: hidden;
   animation: drawer-in 320ms cubic-bezier(.2, .8, .2, 1) both;
 }
-.game-drawer::backdrop { background: #0b242c66; backdrop-filter: blur(2px); }
+.game-drawer::backdrop { background: color-mix(in srgb, var(--washi) 40%, transparent); backdrop-filter: blur(2px); }
 @keyframes drawer-in { from { translate: -40px 0; opacity: 0; } }
 .game-drawer-inner {
   height: 100%;
@@ -197,7 +198,7 @@
   overscroll-behavior: contain;
   padding: 0 24px max(24px, env(safe-area-inset-bottom));
   scrollbar-width: thin;
-  scrollbar-color: #7c8962 transparent;
+  scrollbar-color: var(--ink-soft) transparent;
 }
 .game-drawer-top {
   position: sticky;
@@ -205,29 +206,28 @@
   z-index: 2;
   margin: 0 -24px;
   padding: max(16px, env(safe-area-inset-top)) 24px 8px;
-  background: linear-gradient(#25443af7 75%, #25443a00);
+  background: linear-gradient(color-mix(in srgb, var(--card) 97%, transparent) 75%, color-mix(in srgb, var(--card) 0%, transparent));
 }
 .game-drawer .game-drawer-title { margin: 2px 0 12px; }
-.game-drawer .game-drawer-lead { color: #c3cdb7; font-size: 13px; line-height: 1.7; margin: 0 0 4px; }
+.game-drawer .game-drawer-lead { color: var(--ink-soft); font-size: 13px; line-height: 1.7; margin: 0 0 4px; }
 .game-drawer .forest-close { font-size: 26px; min-width: 44px; height: 44px; }
-.journey-drawer { width: min(640px, 100vw); }
-.journey-drawer .journey { --paper: #213f35; }
 
-.camp-rank { padding: 16px; border: 1px solid #e6d49c33; border-radius: 12px; background: #0f27214d; }
+.camp-rank { padding: 16px; border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--washi) 30%, transparent); }
 .camp-rank-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-.camp-rank-mark { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #e9c58066; border-radius: 50%; color: #f2d9a4; font: 22px "Shippori Mincho B1", serif; background: #e9c58014; }
-.camp-rank small { display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.18em; color: #e9c580; }
-.camp-rank strong { font: 600 20px/1.3 "Shippori Mincho B1", serif; color: #f4e8cc; }
-.camp-xp { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; font-size: 11px; color: #b6c6a7; }
-.camp-xp b { color: #f4e8cc; font-variant-numeric: tabular-nums; }
-.camp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 0; }
-.camp-stats div { padding: 8px 6px; border-radius: 8px; background: #f2dfb20a; text-align: center; }
-.camp-stats dt { font-size: 11px; letter-spacing: 0.08em; color: #b6c6a7; }
-.camp-stats dd { margin: 2px 0 0; font-size: 20px; font-weight: 800; color: #f4e8cc; font-variant-numeric: tabular-nums; }
+.camp-rank-mark { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); border-radius: 50%; color: var(--gold-text); font: 22px "Shippori Mincho B1", serif; background: color-mix(in srgb, var(--jade) 8%, transparent); }
+.camp-rank small { display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.18em; color: var(--gold-text); }
+.camp-rank strong { font: 600 20px/1.3 "Shippori Mincho B1", serif; color: var(--ink); }
+.camp-xp { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; font-size: 11px; color: var(--ink-soft); }
+.camp-xp b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.camp-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 14px 0 0; }
+.camp-stats div { padding: 8px 6px; border-radius: 8px; background: color-mix(in srgb, var(--card) 4%, transparent); text-align: center; }
+.camp-stats dt { font-size: 11px; letter-spacing: 0.08em; color: var(--ink-soft); }
+.camp-stats dd { margin: 2px 0 0; font-size: 20px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.camp-stats dd small { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
 .camp-section { margin-top: 22px; }
 .camp-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-.camp-section-head h3 { font: 600 17px "Shippori Mincho B1", serif; color: #f4e8cc; }
-.camp-section-head b { color: #e9c580; font-size: 13px; }
+.camp-section-head h3 { font: 600 17px "Shippori Mincho B1", serif; color: var(--ink); }
+.camp-section-head b { color: var(--gold-text); font-size: 13px; }
 .camp-quests, .camp-modes { display: grid; gap: 8px; }
 .camp-quest, .camp-mode {
   display: flex;
@@ -235,38 +235,38 @@
   gap: 12px;
   min-height: 56px;
   padding: 10px 14px;
-  border: 1px solid #e6d49c26;
+  border: 1px solid color-mix(in srgb, var(--gold) 15%, transparent);
   border-radius: 10px;
-  background: #f2dfb20a;
-  color: #f4e8cc;
+  background: color-mix(in srgb, var(--card) 4%, transparent);
+  color: var(--ink);
   text-decoration: none;
   transition: background 160ms ease, border-color 160ms ease;
 }
-.camp-quest:hover, .camp-mode:hover { background: #f2dfb216; border-color: #e9c58066; }
+.camp-quest:hover, .camp-mode:hover { background: color-mix(in srgb, var(--jade-hover) 9%, transparent); border-color: color-mix(in srgb, var(--gold) 40%, transparent); }
 .camp-quest > span:nth-child(2), .camp-mode > span:last-child { flex: 1; min-width: 0; }
 .camp-quest strong, .camp-mode strong { display: block; font-size: 14px; }
-.camp-quest small, .camp-mode small { display: block; margin-top: 2px; font-size: 12px; color: #b6c6a7; }
-.camp-quest > span:last-child { color: #e9c580; font-size: 18px; }
-.camp-quest-check { display: grid; place-items: center; flex-shrink: 0; width: 24px; height: 24px; border: 1.5px solid #e9c58080; border-radius: 50%; color: #243e32; font-size: 13px; font-weight: 900; }
-.camp-quest[data-done] .camp-quest-check { background: #e9c580; border-color: #e9c580; }
-.camp-quest[data-done] strong { text-decoration: line-through; text-decoration-color: #e9c58099; }
+.camp-quest small, .camp-mode small { display: block; margin-top: 2px; font-size: 12px; color: var(--ink-soft); }
+.camp-quest > span:last-child { color: var(--gold-text); font-size: 18px; }
+.camp-quest-check { display: grid; place-items: center; flex-shrink: 0; width: 24px; height: 24px; border: 1.5px solid color-mix(in srgb, var(--gold) 50%, transparent); border-radius: 50%; color: var(--ink); font-size: 13px; font-weight: 900; }
+.camp-quest[data-done] .camp-quest-check { background: var(--jade); border-color: var(--gold); }
+.camp-quest[data-done] strong { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--gold-text) 60%, transparent); }
 .camp-modes { grid-template-columns: 1fr 1fr; }
 .camp-mode { align-items: flex-start; }
-.camp-mode-glyph { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; border-radius: 8px; background: #e9c5801f; color: #f2d9a4; font: 20px "Shippori Mincho B1", serif; }
-.camp-levels { display: flex; gap: 4px; padding: 4px; border: 1px solid #e6d49c26; border-radius: 10px; background: #0f27214d; }
-.camp-levels button { flex: 1; min-height: 44px; border-radius: 7px; color: #b6c6a7; font-weight: 800; font-size: 14px; }
-.camp-levels button[aria-pressed="true"] { background: #e9c580; color: #243e32; }
-.camp-levels button:not([aria-pressed="true"]):hover { background: #f2dfb214; color: #f4e8cc; }
-.game-drawer .camp-fine { display: block; margin: 10px 0 8px; color: #b6c6a7; font-size: 12px; line-height: 1.6; }
-.game-drawer .camp-count { margin: 0 0 6px; color: #f4e8cc; font-size: 13px; }
+.camp-mode-glyph { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; border-radius: 8px; background: color-mix(in srgb, var(--jade) 12%, transparent); color: var(--gold-text); font: 20px "Shippori Mincho B1", serif; }
+.camp-levels { display: flex; gap: 4px; padding: 4px; border: 1px solid color-mix(in srgb, var(--gold) 15%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--washi) 30%, transparent); }
+.camp-levels button { flex: 1; min-height: 44px; border-radius: 7px; color: var(--ink-soft); font-weight: 800; font-size: 14px; }
+.camp-levels button[aria-pressed="true"] { background: var(--jade); color: var(--on-jade); }
+.camp-levels button:not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--jade-hover) 8%, transparent); color: var(--on-jade); }
+.game-drawer .camp-fine { display: block; margin: 10px 0 8px; color: var(--ink-soft); font-size: 12px; line-height: 1.6; }
+.game-drawer .camp-count { margin: 0 0 6px; color: var(--ink); font-size: 13px; }
 .camp-settings { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 10px; }
-.camp-settings .music-toggle { color: #f4e8cc; }
+.camp-settings .music-toggle { color: var(--ink); }
 .game-drawer .camp-title-link { display: inline-flex; align-items: center; gap: 6px; margin: 14px 0 0; min-height: 44px; }
-.camp-drawer footer { margin: 18px -24px 0; border-color: #e6d49c26; }
+.camp-drawer footer { margin: 18px -24px 0; border-color: color-mix(in srgb, var(--gold) 15%, transparent); }
 
 .hub-title {
-  --f-cream: #f4e8cc;
-  --f-gold: #e9c580;
+  --f-cream: var(--ink);
+  --f-gold: var(--gold-text);
   position: fixed;
   inset: 0;
   width: 100vw;
@@ -279,8 +279,8 @@
   overflow: auto;
   color: var(--f-cream);
   background:
-    linear-gradient(90deg, #142f2ef2 0%, #183a30d9 34%, #17382b55 72%, #17382b22),
-    linear-gradient(180deg, #102d2c99, transparent 30%, transparent 75%, #0b272dcc);
+    linear-gradient(90deg, color-mix(in srgb, var(--washi) 95%, transparent) 0%, color-mix(in srgb, var(--washi) 85%, transparent) 34%, color-mix(in srgb, var(--washi) 33%, transparent) 72%, color-mix(in srgb, var(--washi) 13%, transparent)),
+    linear-gradient(180deg, color-mix(in srgb, var(--washi) 60%, transparent), transparent 30%, transparent 75%, color-mix(in srgb, var(--washi) 80%, transparent));
   font-family: "Zen Kaku Gothic New", sans-serif;
   animation: title-in 600ms ease both;
 }
@@ -300,55 +300,55 @@
 .hub-title-brand { margin-bottom: auto; padding-bottom: 32px; }
 .hub-title-eyebrow { display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: 0.27em; }
 .hub-title h1 { font: 500 clamp(38px, 4.6vw, 68px) / 1.2 "Shippori Mincho B1", serif; letter-spacing: -0.065em; margin: 22px 0; }
-.hub-title h1 em { font-style: normal; color: #e6c891; }
-.hub-title-inner > p { max-width: 460px; margin: 0 0 18px; color: #c9d0b7; font-size: 15px; line-height: 1.9; }
+.hub-title h1 em { font-style: normal; color: var(--gold-text); }
+.hub-title-inner > p { max-width: 460px; margin: 0 0 18px; color: var(--ink-soft); font-size: 15px; line-height: 1.9; }
 .hub-title-levels { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
-.hub-title-levels > div { display: flex; align-items: baseline; gap: 6px; padding: 6px 11px; border: 1px solid #e6c89140; border-radius: 999px; background: #183b3266; }
-.hub-title-levels dt { color: #e9c580; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; }
-.hub-title-levels dd { margin: 0; color: #d9dcc9; font-size: 12px; }
-.hub-title-inner > .hub-title-levels-note { margin: 8px 0 22px; color: #9fab93; font-size: 11px; line-height: 1.5; }
-.hub-title-founder { max-width: 460px; margin: 0 0 30px; padding-left: 14px; border-left: 2px solid #e6c89166; }
-.hub-title-founder blockquote { margin: 0; color: #eadfc2; font: 400 14px/1.75 "Shippori Mincho B1", serif; }
-.hub-title-founder figcaption { margin-top: 6px; color: #9fab93; font-size: 11px; letter-spacing: 0.08em; }
+.hub-title-levels > div { display: flex; align-items: baseline; gap: 6px; padding: 6px 11px; border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--washi) 40%, transparent); }
+.hub-title-levels dt { color: var(--gold-text); font-size: 12px; font-weight: 800; letter-spacing: 0.06em; }
+.hub-title-levels dd { margin: 0; color: var(--ink); font-size: 12px; }
+.hub-title-inner > .hub-title-levels-note { margin: 8px 0 22px; color: var(--ink-soft); font-size: 11px; line-height: 1.5; }
+.hub-title-founder { max-width: 460px; margin: 0 0 30px; padding-left: 14px; border-left: 2px solid color-mix(in srgb, var(--gold) 40%, transparent); }
+.hub-title-founder blockquote { margin: 0; color: var(--ink); font: 400 14px/1.75 "Shippori Mincho B1", serif; }
+.hub-title-founder figcaption { margin-top: 6px; color: var(--ink-soft); font-size: 11px; letter-spacing: 0.08em; }
 .hub-title-start { min-width: min(300px, 100%); padding: 16px 23px; font-size: 15px; }
 .hub-title .forest-title-note { flex-wrap: wrap; margin-top: 18px; font-size: 10px; letter-spacing: 0.1em; }
-.hub-title-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: auto; padding-top: 36px; font-size: 12px; color: #b2c0a3; }
-.hub-title-footer button { min-height: 44px; padding: 0 14px; border: 1px solid #d1c39566; border-radius: 6px; background: #18362d99; color: #ead9ae; font-weight: 700; }
+.hub-title-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: auto; padding-top: 36px; font-size: 12px; color: var(--ink-soft); }
+.hub-title-footer button { min-height: 44px; padding: 0 14px; border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); border-radius: 6px; background: color-mix(in srgb, var(--washi) 60%, transparent); color: var(--ink); font-weight: 700; }
 .hub-title-footer span { display: flex; gap: 18px; }
 .hub-title-footer a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
 .hub-title-social { display: flex; flex-wrap: wrap; flex-basis: 100%; align-items: center; gap: 14px; margin-top: -4px; }
-.hub-title-social small { white-space: nowrap; font-size: 10px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: #c9a96a; }
-.hub-title-social small::after { content: ""; display: inline-block; width: 22px; height: 1px; margin-left: 14px; vertical-align: middle; background: #d1c39555; }
+.hub-title-social small { white-space: nowrap; font-size: 10px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold-text); }
+.hub-title-social small::after { content: ""; display: inline-block; width: 22px; height: 1px; margin-left: 14px; vertical-align: middle; background: color-mix(in srgb, var(--jade) 33%, transparent); }
 .hub-title-social ul { display: flex; gap: 2px; margin: 0 0 0 -5px; padding: 0; list-style: none; }
-.hub-title-footer .hub-title-social a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; text-decoration: none; color: #c9c09c; }
-.hub-title-social a::before { content: ""; grid-area: 1 / 1; width: 34px; height: 34px; border: 1px solid #d1c39540; border-radius: 999px; background: #18362d80; transition: border-color 160ms ease, background-color 160ms ease; }
+.hub-title-footer .hub-title-social a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; text-decoration: none; color: var(--ink-soft); }
+.hub-title-social a::before { content: ""; grid-area: 1 / 1; width: 34px; height: 34px; border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--washi) 50%, transparent); transition: border-color 160ms ease, background-color 160ms ease; }
 .hub-title-social svg { grid-area: 1 / 1; position: relative; width: 15px; height: 15px; transition: color 160ms ease; }
-.hub-title-social a:hover { color: #ffe1a1; }
-.hub-title-social a:hover::before { border-color: #e6c891aa; background: #1f4437cc; }
-.hub-title-caption { position: absolute; right: 8%; bottom: 16%; text-align: center; pointer-events: none; text-shadow: 0 2px 14px #15352a; }
-.hub-title-caption span { display: block; font: 26px "Shippori Mincho B1", serif; letter-spacing: 0.3em; color: #e8d7ac; }
-.hub-title-caption small { display: block; margin-top: 12px; font-size: 10px; letter-spacing: 0.08em; color: #c0cdac; }
-.hub-title button:focus-visible, .hub-title a:focus-visible, .game-drawer button:focus-visible, .game-drawer a:focus-visible { outline: 2px solid #ffe1a1; outline-offset: 3px; }
+.hub-title-social a:hover { color: var(--ink); }
+.hub-title-social a:hover::before { border-color: color-mix(in srgb, var(--gold) 67%, transparent); background: color-mix(in srgb, var(--washi) 80%, transparent); }
+.hub-title-caption { position: absolute; right: 8%; bottom: 16%; text-align: center; pointer-events: none; text-shadow: 0 2px 14px var(--washi); }
+.hub-title-caption span { display: block; font: 26px "Shippori Mincho B1", serif; letter-spacing: 0.3em; color: var(--gold-text); }
+.hub-title-caption small { display: block; margin-top: 12px; font-size: 10px; letter-spacing: 0.08em; color: var(--ink-soft); }
+.hub-title button:focus-visible, .hub-title a:focus-visible, .game-drawer button:focus-visible, .game-drawer a:focus-visible { outline: 2px solid var(--line); outline-offset: 3px; }
 
 .forest-icon-button.forest-hud-label { display: inline-flex; align-items: center; gap: 7px; width: auto; padding: 0 13px 0 10px; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; }
-.forest-hud-label svg { width: 19px; height: 19px; color: #e9c580; }
+.forest-hud-label svg { width: 19px; height: 19px; color: var(--gold-text); }
 .forest-hud .forest-wordmark { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
 .forest-result-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; }
 .forest-result-links .forest-text-button { margin: 16px 0 0; }
 .forest-position { pointer-events: none; }
 
-.hub-account { display: inline-flex; align-items: center; min-height: 36px; padding: 0 4px; border: 1px solid #e6d49c2e; border-radius: 999px; background: #183b32c8; color: #f4e8cc; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.hub-account { display: inline-flex; align-items: center; min-height: 36px; padding: 0 4px; border: 1px solid color-mix(in srgb, var(--gold) 18%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--washi) 78%, transparent); color: var(--ink); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .hub-account:empty { display: none; }
 @media (max-width: 700px) {
   .hub-wordmark > span:last-child { display: none; }
   .hub-chips { gap: 4px; margin-right: 0; }
   .hub-chips .game-chip { min-height: 32px; padding: 0 7px; font-size: 12px; }
-  .hub-account { min-height: 32px; }
-  .hub-button { flex-direction: column; justify-content: center; gap: 2px; min-width: 56px; min-height: 48px; padding: 4px 8px; font-size: 11px; letter-spacing: 0.02em; }
+  .hub-account { min-height: 32px; border-radius: 9px; }
+  .hub-account button { flex-direction: column; justify-content: center; gap: 1px; min-height: 44px; padding: 2px 6px; font-size: 10px; line-height: 1.1; }
+  .hub-button { flex-direction: column; justify-content: center; gap: 2px; min-width: 52px; min-height: 48px; padding: 4px 6px; font-size: 11px; letter-spacing: 0.02em; }
   .hub-button svg { width: 18px; height: 18px; }
-  .hub-hud .music-toggle { position: absolute; top: calc(100% + 8px); right: 0; }
   .world-game .hub-toast { position: static; align-self: center; max-width: 100%; translate: none; animation-name: hub-toast-drop; }
-  .game-drawer, .journey-drawer {
+  .game-drawer {
     inset: auto 0 0 0;
     width: 100vw;
     height: auto;
@@ -357,12 +357,10 @@
     border-radius: 18px 18px 0 0;
     animation-name: sheet-in;
   }
-  .journey-drawer { height: 92dvh; max-height: 92dvh; }
   .game-drawer-inner { max-height: 90dvh; padding-left: 18px; padding-right: 18px; }
-  .journey-drawer .game-drawer-inner { max-height: 92dvh; }
   .game-drawer-top { margin: 0 -18px; padding: 14px 18px 8px; }
   .camp-drawer footer { margin-left: -18px; margin-right: -18px; }
-  .hub-title { background: linear-gradient(180deg, #102d2c88, #183a30cc 38%, #142f2ef5 70%); }
+  .hub-title { background: linear-gradient(180deg, color-mix(in srgb, var(--washi) 53%, transparent), color-mix(in srgb, var(--washi) 80%, transparent) 38%, color-mix(in srgb, var(--washi) 96%, transparent) 70%); }
   .hub-title-inner { justify-content: flex-end; padding-left: 24px; }
   .hub-title-brand { padding-bottom: 24px; }
   .hub-title h1 { font-size: clamp(34px, 10vw, 44px); margin: 16px 0; }
@@ -384,9 +382,9 @@
   .game-drawer, .hub-title, .hub-toast { animation: none; }
   .hub-title-social a::before, .hub-title-social svg { transition: none; }
 }
-.forest-hud-glyph { font: 600 17px "Shippori Mincho B1", serif; color: #e9c580; }
-.forest-leave { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 12px; border: 1px solid #e9c58066; border-radius: 7px; color: #f4e8cc; font-size: 13px; font-weight: 700; text-decoration: none; }
-.forest-leave:hover { background: #f2dfb214; }
+.forest-hud-glyph { font: 600 17px "Shippori Mincho B1", serif; color: var(--gold-text); }
+.forest-leave { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 12px; border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); border-radius: 7px; color: var(--ink); font-size: 13px; font-weight: 700; text-decoration: none; }
+.forest-leave:hover { background: color-mix(in srgb, var(--jade-hover) 8%, transparent); }
 @media (max-width: 480px) {
   .forest-hud .forest-hud-label > span:last-child { display: none; }
   .forest-hud .forest-hud-label:first-child > span:last-child { display: inline; }
@@ -443,4 +441,9 @@
     animation-name: hub-toast-in;
   }
   .world-game .forest-bottom { bottom: max(8px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 380px) {
+  .hub-hud .brand-mark { width: 36px; height: 36px; }
+  .hub-chips .game-chip { padding: 0 5px; gap: 3px; }
+  .hub-button { min-width: 46px; padding: 4px 4px; }
 }

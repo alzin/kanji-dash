@@ -15,7 +15,7 @@ test("every screen keeps a clear, thumb-sized way back to the map at 320px", asy
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("./", { waitUntil: "domcontentloaded" });
   await expect(page.locator("canvas[data-ready]")).toBeVisible();
-  for (const name of ["Camp", "Journey log"]) {
+  for (const name of ["Camp"]) {
     const box = await page.getByRole("button", { name, exact: true }).boundingBox();
     expect(box!.width).toBeGreaterThanOrEqual(44);
     expect(box!.height).toBeGreaterThanOrEqual(44);
@@ -32,11 +32,6 @@ test("every screen keeps a clear, thumb-sized way back to the map at 320px", asy
   await page.keyboard.press("Escape");
   await expect(camp).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Journey log", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "The N5 Road", exact: true })).toBeVisible();
-  await expectNoHorizontalOverflow(page);
-  await page.goBack();
-  await expect(page.getByRole("dialog", { name: "Journey log" })).toHaveCount(0);
 
   for (const [path, heading] of [["practice", "Stroke Dojo"], ["collection", "Kanji Collection"]] as const) {
     await page.goto(path, { waitUntil: "domcontentloaded" });

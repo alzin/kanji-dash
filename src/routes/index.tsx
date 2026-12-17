@@ -13,7 +13,7 @@ export const Route = createFileRoute("/")({
   validateSearch: (s: Record<string, unknown>): HubSearch => {
     const stop = stopOf(s["stop"]);
     return {
-      ...(s["panel"] === "camp" || s["panel"] === "journey" ? { panel: s["panel"] } : {}),
+      ...(s["panel"] === "camp" ? { panel: s["panel"] } : {}),
       ...(stop !== undefined ? { stop } : {}),
       ...(s["title"] === true || s["title"] === "true" || s["title"] === 1 || s["title"] === "1" ? { title: true as const } : {}),
     };

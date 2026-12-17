@@ -1,3 +1,4 @@
+import { AppIcon } from "@/components/AppIcon";
 import { CHECKPOINT_STEPS } from "@/lib/checkpoint-steps";
 
 export function CheckpointRail({ done, current, className = "" }: { done: number; current: number | "seal" | null; className?: string }) {
@@ -15,7 +16,7 @@ export function CheckpointRail({ done, current, className = "" }: { done: number
         </li>
       ))}
       <li className="checkpoint-rail-seal" data-state={current === "seal" ? "current" : "todo"} aria-current={current === "seal" ? "step" : undefined}>
-        <span aria-hidden="true">印</span>
+        <AppIcon name="seal" width={14} height={14} />
         <span className="sr-only">Typed seal</span>
       </li>
     </ol>

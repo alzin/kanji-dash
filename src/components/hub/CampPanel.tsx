@@ -5,8 +5,9 @@ import { InstallApp } from "@/components/InstallApp";
 import { MusicToggle } from "@/components/MusicToggle";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SoundToggle } from "@/components/SoundToggle";
-import { LEVELS, kanjiOfLevel } from "@/data";
+import { JOURNEY_STOPS, LEVELS, kanjiOfLevel } from "@/data";
 import { explorerRank } from "@/lib/expedition";
+import { journeySeals } from "@/lib/journey";
 import { dueCount, learningLevel, levelMasteryPct, selectLevel, streakCount, useSave } from "@/lib/srs";
 import { localDay, stackOf } from "@/lib/stack-progress";
 import { setTravelAnonymously, useTravellers } from "@/lib/travellers";
@@ -80,6 +81,7 @@ export function CampPanel({ onClose, onShowTitle }: { onClose: () => void; onSho
           <div><dt>Day streak</dt><dd data-testid="stat-streak">{streakCount(save)}</dd></div>
           <div><dt>Mon</dt><dd data-testid="stat-mon">{save.coins}</dd></div>
           <div><dt>Sessions</dt><dd data-testid="stat-runs">{save.runsCompleted}</dd></div>
+          <div><dt>Seals</dt><dd data-testid="stat-seals" aria-label={`${journeySeals(save)} of ${JOURNEY_STOPS.length} checkpoints earned`}>{journeySeals(save)}<small>/{JOURNEY_STOPS.length}</small></dd></div>
         </dl>
       </section>
 

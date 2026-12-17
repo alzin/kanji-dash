@@ -34,8 +34,8 @@ export function AccountStatus() {
         </span>
       ) : (
         <button type="button" onClick={openAccountPrompt} disabled={account.phase === "checking"} aria-label="Save your progress" className={`${chipClass} text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-50`}>
-          <AppIcon name="cloud" className="h-4 w-4" />
-          <span className="hidden sm:inline">Save progress</span>
+          <AppIcon name="user" className="h-4 w-4" />
+          <span>Sign in</span>
         </button>
       )}
     </>
