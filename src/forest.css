@@ -34,10 +34,11 @@
   background:
     linear-gradient(
       180deg,
-      #0c272aa6,
-      transparent 30%,
-      transparent 70%,
-      #0b222c99
+      color-mix(in srgb, var(--washi) 94%, transparent),
+      color-mix(in srgb, var(--washi) 80%, transparent) 26%,
+      transparent 44%,
+      transparent 74%,
+      color-mix(in srgb, var(--washi) 70%, transparent)
     ),
     radial-gradient(ellipse at center, transparent 35%, #132c3455 100%);
 }
