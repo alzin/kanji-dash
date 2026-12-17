@@ -2,12 +2,13 @@ import { expect, test, type Page } from "@playwright/test";
 import { kanjiOfLevel, kanjiOfChapter, LEVEL_CHAPTERS } from "../src/data";
 import { completePreparation } from "./helpers/preparation";
 import { silenceSavePrompt } from "./helpers/savePrompt";
+import { skipTitle } from "./helpers/hub";
 
 test.beforeEach(({ page }) => silenceSavePrompt(page));
 
 async function unlockN4(page: Page, reviews = false) {
   await page.addInitScript(({ reviews }) => {
-    Math.random = () => 0.999;
+    if (location.search.includes("gate=")) Math.random = () => 0.999;
     if (sessionStorage.getItem("kanji-dash-guest-v1")) return;
     sessionStorage.setItem("kanji-dash-guest-v1", JSON.stringify({
       selectedLevel: "N4", clearedChapters: [1, 2, 3, 4, 5, 6], gatesCleared: 6,
@@ -18,18 +19,20 @@ async function unlockN4(page: Page, reviews = false) {
 }
 
 test("N4 starts immediately while later checkpoints still require region progress", async ({ page }) => {
-  await page.goto("map", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("button", { name: "Save your progress" })).toBeEnabled();
-  await page.getByRole("button", { name: /^N4 / }).click();
-  await expect(page.getByRole("heading", { name: "The N4 Road", exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Prepare checkpoint" })).toHaveCount(1);
+  await skipTitle(page);
+  await page.goto("./", { waitUntil: "domcontentloaded" });
+  const picker = page.getByRole("combobox", { name: "Road" });
+  await expect(picker).toBeEnabled();
+  await picker.selectOption("N4");
+  await expect(page.locator("canvas[data-ready]")).toHaveAttribute("data-road", "N4");
+  await expect(picker.getByRole("option", { name: "N4 · 0/36 seals" })).toHaveCount(1);
   await page.goto("run?mode=runner&gate=26", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: "This N4 checkpoint is locked" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Learn before you run" })).toHaveCount(0);
-  const save = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kanji-dash-guest-v1")!));
-  expect(save.progress).toEqual({});
-  expect(save.coins).toBe(0);
-  expect(save.clearedChapters).toEqual([]);
+  const save = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kanji-dash-guest-v1") ?? "{}"));
+  expect(save.progress ?? {}).toEqual({});
+  expect(save.coins ?? 0).toBe(0);
+  expect(save.clearedChapters ?? []).toEqual([]);
 });
 
 test("the selected road persists across home, searchable collection, dojo, and optional adventure study", async ({ page }) => {
@@ -54,6 +57,8 @@ test("the selected road persists across home, searchable collection, dojo, and o
   await expect(page.getByLabel("Trace 本", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.goto("run?mode=runner", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "Pause adventure" }).click();
+  await page.getByRole("button", { name: "Leave this adventure" }).click();
   await expect(page.getByRole("main", { name: "Firefly Rescue" })).toBeVisible();
   await expect(page.getByText("22 word gates · about 2 minutes · N4", { exact: true })).toBeVisible();
   const before = await page.evaluate(() => sessionStorage.getItem("kanji-dash-guest-v1"));
@@ -82,22 +87,19 @@ test("an N4 checkpoint prepares, grades, stamps its own seal and only rewards th
     if (run === 0) await page.reload({ waitUntil: "domcontentloaded" });
   }
   await page.getByRole("button", { name: "Back to the map", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Show the N4 road, 1 of 36 seals" })).toBeVisible();
-  await page.goto("map", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("heading", { name: "The N4 Road", exact: true })).toBeVisible();
-  await expect(page.getByText("1 / 36 earned", { exact: true })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Road" }).getByRole("option", { name: "N4 · 1/36 seals" })).toHaveCount(1);
   await page.goto("run?mode=runner&gate=8", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: "This N4 checkpoint is locked" })).toBeVisible();
 });
 
 test("the N5 seal opens the N4 road without resetting either level", async ({ page }) => {
   await unlockN4(page);
-  await page.goto("map", { waitUntil: "domcontentloaded" });
-  await page.getByRole("button", { name: /^N5 / }).click();
-  await expect(page.getByText("JLPT N5 kanji seal earned!", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Start the N4 road →", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "The N4 Road", exact: true })).toBeVisible();
+  await skipTitle(page);
+  await page.goto("./", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "You are on the N4 road", exact: true })).toBeVisible();
+  const picker = page.getByRole("combobox", { name: "Road" });
+  await expect(picker).toHaveValue("N4");
+  await expect(picker.getByRole("option", { name: "N5 · 19/19 seals" })).toHaveCount(1);
+  await expect(picker.getByRole("option", { name: "N4 · 0/36 seals" })).toHaveCount(1);
   await expect(page.getByRole("link", { name: "Prepare checkpoint" })).toHaveCount(1);
-  await expect(page.getByRole("list", { name: "N4 checkpoints" }).locator(':scope > li[data-state="open"]')).toHaveCount(6);
-  await expect(page.getByText("0 / 36 earned", { exact: true })).toBeVisible();
 });

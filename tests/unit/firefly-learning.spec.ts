@@ -43,7 +43,6 @@ test("a first adventure introduces each new word, then brings it back spaced and
   const gates = play(ledger);
   expect(gates).toHaveLength(GATES_PER_ADVENTURE);
   expect(gates[0]!.mode).toBe("intro");
-  expect(gates[0]!.slow).toBe(true);
   for (let i = 1; i < gates.length; i++) expect(gates[i]!.kanji.c, `gate ${i}`).not.toBe(gates[i - 1]!.kanji.c);
   const fresh = ledger.deck.cards.map((card) => card.kanji.c);
   expect(fresh).toHaveLength(4);
@@ -54,14 +53,12 @@ test("a first adventure introduces each new word, then brings it back spaced and
     const asks = mine.slice(1);
     expect(asks.length, kanji).toBeGreaterThanOrEqual(3);
     expect(asks[0]!.mode).toBe("reading");
-    expect(asks[0]!.slow).toBe(true);
     expect(asks[0]!.index - mine[0]!.index).toBeGreaterThanOrEqual(2);
     expect(asks.every((gate) => gate.vocab.w === mine[0]!.vocab.w)).toBe(true);
   }
   expect(gates.some((gate) => gate.mode === "listen")).toBe(true);
   for (const gate of gates) {
-    if (gate.mode === "intro") { expect(new Set(gate.labels)).toEqual(new Set([gate.vocab.w])); continue; }
-    const right = gate.mode === "reading" ? gate.kana : gate.vocab.w;
+    const right = gate.mode === "listen" ? gate.vocab.w : gate.kana;
     expect(new Set(gate.labels).size).toBe(3);
     expect(gate.labels[gate.answer]).toBe(right);
     if (gate.mode === "listen") {

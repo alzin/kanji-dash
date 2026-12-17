@@ -7,14 +7,8 @@ export async function skipTitle(page: Page) {
 }
 
 export const campPanel = (page: Page) => page.getByRole("dialog", { name: "Your camp" });
-export const journeyLog = (page: Page) => page.getByRole("dialog", { name: "Journey log" });
 
 export async function openCamp(page: Page) {
   await page.goto("./?panel=camp", { waitUntil: "domcontentloaded" });
   await expect(campPanel(page)).toBeVisible();
-}
-
-export async function openJourneyLog(page: Page) {
-  await page.goto("./?panel=journey", { waitUntil: "domcontentloaded" });
-  await expect(journeyLog(page)).toBeVisible();
 }

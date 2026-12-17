@@ -185,7 +185,6 @@ test("signed-in Firefly resumes after unchanged focus refresh but invalidates a 
   const api = await mockApi(page, userA, { save: cloudSave, version: 7 });
   await page.goto("run?mode=runner");
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("kanji-dash-account-v1:user-a") || "null")?.version)).toBe(7);
-  await page.getByRole("button", { name: "Light the lantern" }).click();
   await expect(page.locator(".ff-canvas canvas")).toHaveAttribute("data-ready", "true");
   await page.evaluate(() => window.dispatchEvent(new Event("blur")));
   const pause = page.getByRole("dialog", { name: "Adventure paused" });

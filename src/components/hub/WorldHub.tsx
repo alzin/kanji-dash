@@ -8,23 +8,20 @@ import { ResourceChips } from "@/components/GameScreen";
 import { WorldCanvas } from "@/components/game/world/WorldCanvas";
 import type { WorldBridge, WorldView } from "@/components/game/world/WorldScene";
 import { nodeOfRegion, worldLayout } from "@/components/game/world/layout";
-import { areaForLevel } from "@/components/game/forest/areas";
 import { openAccountPrompt, useAccount } from "@/lib/account";
 import { useTravellerFeed, useTravellers, type Traveller } from "@/lib/travellers";
 import { diffFx, readFx, rememberFx } from "@/lib/celebrations";
 import { CHECKPOINT_STEPS } from "@/lib/checkpoint-steps";
 import { isNewTraveller, rememberTitleSeen, titleSeen } from "@/lib/hub";
 import { journeyHere, journeySeals, roadSeals, stopState } from "@/lib/journey";
-import { chapterMasteryPct, getCard, getSnapshot, learningLevel, useSave, type SaveData } from "@/lib/srs";
+import { chapterMasteryPct, getCard, getSnapshot, useSave, type SaveData } from "@/lib/srs";
 import { isAudioRunning, play, unlock } from "@/lib/sfx";
 import { localDay } from "@/lib/stack-progress";
 import { CampPanel } from "./CampPanel";
-import { JourneyLogPanel } from "./JourneyLogPanel";
 import { TitleCard } from "./TitleCard";
 import { BrandMark } from "@/components/BrandMark";
-import { MusicToggle } from "@/components/MusicToggle";
 
-export type HubPanel = "camp" | "journey";
+export type HubPanel = "camp";
 export type HubSearch = { panel?: HubPanel; stop?: number; title?: true };
 
 function viewOf(save: SaveData): WorldView {
@@ -130,9 +127,9 @@ export function WorldHub({ search }: { search: HubSearch }) {
   const showTitleAgain = () => void navigate({ search: ({ panel: _panel, ...rest }) => ({ ...rest, title: true as const }), replace: true });
 
   const overlay = showTitle ? "title" : panel ?? (selected !== null ? "stop" : null);
-  bridge.blocked = overlay === "title" || overlay === "camp" || overlay === "journey" || account.prompt;
+  bridge.blocked = overlay === "title" || overlay === "camp" || account.prompt;
   bridge.selected = overlay === "stop" ? selected : null;
-  const covered = overlay === "title" || overlay === "camp" || overlay === "journey";
+  const covered = overlay === "title" || overlay === "camp";
   useEffect(() => {
     if (!ready) return;
     bridge.sleep?.(covered);
@@ -153,17 +150,10 @@ export function WorldHub({ search }: { search: HubSearch }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [stopOpen]);
 
-  const showOnMap = (ch: number | undefined) => {
-    const node = ch === undefined ? view.here : nodeOfRegion(ch)?.index;
-    closePanel();
-    if (node === undefined) return;
-    setTimeout(() => bridge.walkTo?.(node), 60);
-  };
 
   const here = nodes[view.here]!;
   const hereRoad = here.road;
   const node = selected === null ? undefined : nodes[selected];
-  const newTraveller = isNewTraveller(save);
 
   return (
     <main className="forest-game world-game" data-testid="world-map" data-overlay={overlay ?? "none"} onPointerDown={() => unlock()}>
@@ -179,18 +169,13 @@ export function WorldHub({ search }: { search: HubSearch }) {
       <header className="forest-hud hub-hud">
         <button type="button" className="forest-wordmark hub-wordmark" onClick={showTitleAgain} aria-label="Kanji Dash title screen">
           <BrandMark />
-          <span>KANJI DASH<small>THE SPIRIT TRAIL</small></span>
+          <span>KANJI DASH</span>
         </button>
         <div className="forest-hud-right">
           <span className="hub-chips"><ResourceChips /><span className="hub-account"><AccountStatus /></span></span>
-          <MusicToggle compact />
           <button type="button" className="hub-button" onClick={() => openPanel("camp")} aria-haspopup="dialog" aria-expanded={panel === "camp"}>
-            <AppIcon name="home" />
+            <AppIcon name="tent" />
             <span>Camp</span>
-          </button>
-          <button type="button" className="hub-button" onClick={() => openPanel("journey")} aria-haspopup="dialog" aria-expanded={panel === "journey"}>
-            <AppIcon name="map" />
-            <span>Journey log</span>
           </button>
         </div>
       </header>
@@ -208,11 +193,18 @@ export function WorldHub({ search }: { search: HubSearch }) {
         <Crowd travellers={crowd.travellers} seals={seals} signedIn={!!account.user} />
         <div className="world-actions">
           <button className="forest-track" disabled={!ready} onClick={() => bridge.recenter?.()}>
-            You are here <span aria-hidden="true">◆</span>
+            You are here <AppIcon name="locate" />
           </button>
-          <Link className="forest-track" to="/run" search={{ mode: "expedition" }}>
-            Walk today’s trail <span aria-hidden="true">↗</span>
-          </Link>
+          <label className="world-road-picker">
+            <span className="sr-only">Road</span>
+            <select value={road} disabled={!ready} onChange={(event) => bridge.showRoad?.(event.target.value as RoadId)}>
+              {[...ROADS].reverse().map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.id} · {r.level ? `${roadSeals(save, r)}/${r.regions.length} seals` : "coming soon"}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
       </section>
 
@@ -230,7 +222,7 @@ export function WorldHub({ search }: { search: HubSearch }) {
       </div>
 
       {overlay === "stop" && node ? (
-        <StopPanel key={node.index} panelRef={stopPanel} index={node.index} save={save} here={node.index === view.here} newTraveller={newTraveller}
+        <StopPanel key={node.index} panelRef={stopPanel} index={node.index} save={save} here={node.index === view.here}
           onStep={(direction) => bridge.step?.(direction)} onClose={() => setSelected(null)} />
       ) : overlay === null && (
         <div className="forest-bottom">
@@ -241,7 +233,6 @@ export function WorldHub({ search }: { search: HubSearch }) {
       )}
 
       {overlay === "camp" && <CampPanel onClose={closePanel} onShowTitle={showTitleAgain} />}
-      {overlay === "journey" && <JourneyLogPanel newSeals={arrival.seals} onClose={closePanel} onShowOnMap={showOnMap} />}
       {overlay === "title" && <TitleCard onStart={startJourney} />}
     </main>
   );
@@ -269,19 +260,50 @@ function Crowd({ travellers, seals, signedIn }: { travellers: readonly Traveller
   );
 }
 
-function StopPanel({ panelRef, index, save, here, newTraveller, onStep, onClose }: {
-  panelRef: RefObject<HTMLElement | null>; index: number; save: SaveData; here: boolean; newTraveller: boolean;
+function StopPanel({ panelRef, index, save, here, onStep, onClose }: {
+  panelRef: RefObject<HTMLElement | null>; index: number; save: SaveData; here: boolean;
   onStep: (direction: 1 | -1) => void; onClose: () => void;
 }) {
   const { nodes } = worldLayout();
   const node = nodes[index]!;
   const total = CHECKPOINT_STEPS.length;
+  const [expanded, setExpanded] = useState(false);
+  const swipe = useRef<number | null>(null);
+  const swiped = useRef(false);
+  const grabber = (
+    <button
+      type="button"
+      className="world-grabber"
+      aria-expanded={expanded}
+      aria-label={expanded ? "Show less" : "Show checkpoint details"}
+      onClick={() => {
+        if (swiped.current) swiped.current = false;
+        else setExpanded((open) => !open);
+      }}
+      onPointerDown={(event) => {
+        swipe.current = event.clientY;
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }}
+      onPointerUp={(event) => {
+        const start = swipe.current;
+        swipe.current = null;
+        if (start === null) return;
+        const moved = event.clientY - start;
+        if (moved < -24) setExpanded(true);
+        else if (moved > 24) {
+          if (expanded) setExpanded(false);
+          else onClose();
+        } else return;
+        swiped.current = true;
+      }}
+    />
+  );
   const header = (
     <div className="forest-dialog-top">
       <span className="forest-eyebrow">
         {here ? "YOU ARE HERE · " : ""}{node.road.id} · {node.ch !== undefined ? `REGION ${node.regionIndex + 1} OF ${node.road.regions.length}` : "UNCHARTED"}
       </span>
-      <button className="forest-close" onClick={onClose} aria-label="Close checkpoint">×</button>
+      <button className="forest-close" onClick={onClose} aria-label="Close checkpoint"><AppIcon name="close" /></button>
     </div>
   );
   const steps = (canStart: boolean) => (
@@ -297,7 +319,8 @@ function StopPanel({ panelRef, index, save, here, newTraveller, onStep, onClose 
   );
   if (node.ch === undefined)
     return (
-      <section ref={panelRef} className="world-panel" aria-label="Uncharted stop">
+      <section ref={panelRef} className="world-panel" aria-label="Uncharted stop" data-expanded={expanded || undefined}>
+        {grabber}
         {header}
         <h2>The road north is still being surveyed.</h2>
         <p>N1’s checkpoints will continue the journey from the last N2 seal, all the way to the summit.</p>
@@ -311,21 +334,9 @@ function StopPanel({ panelRef, index, save, here, newTraveller, onStep, onClose 
   const pct = chapterMasteryPct(save, ch);
   const mastered = kanji.filter((k) => getCard(save, k.c).mastery === 3).length;
   const previous = node.road.regions[node.regionIndex - 1];
-  const area = areaForLevel(learningLevel(save));
-  const trailFirst = here && newTraveller;
-  const trail = here && (
-    <div className="world-trail" data-primary={trailFirst || undefined}>
-      <div>
-        <span className="forest-eyebrow">TODAY’S TRAIL</span>
-        <p><b lang="ja">{area.name.jp}</b> {area.name.en.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase())} · about 5 minutes</p>
-      </div>
-      <Link className={trailFirst ? "forest-primary" : "world-trail-link"} to="/run" search={{ mode: "expedition" }} data-sfx="tap">
-        Walk today’s trail <span aria-hidden="true">{trailFirst ? "→" : "↗"}</span>
-      </Link>
-    </div>
-  );
   return (
-    <section ref={panelRef} className="world-panel" aria-label={`${name.name} checkpoint`} data-state={state.status}>
+    <section ref={panelRef} className="world-panel" aria-label={`${name.name} checkpoint`} data-state={state.status} data-expanded={expanded || undefined}>
+      {grabber}
       {header}
       <h2>{name.name} <small lang="ja">{name.jp}</small></h2>
       <p className="world-kanji" lang="ja">
@@ -335,11 +346,10 @@ function StopPanel({ panelRef, index, save, here, newTraveller, onStep, onClose 
       <div className="world-meter" role="progressbar" aria-label={`${name.name} mastery`} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
         <span style={{ width: `${pct}%` }} />
       </div>
-      <p className="world-fine">{pct}% progress · {mastered}/{kanji.length} mastered</p>
-      {trailFirst && trail}
+      <p className="world-fine world-progress">{pct}% progress · {mastered}/{kanji.length} mastered</p>
       {state.status === "open" && <CheckpointRail done={state.steps} current={state.steps < total ? state.steps : "seal"} className="mt-3" />}
       {state.status === "open" && (
-        <Link className={trailFirst ? "world-secondary" : "forest-primary"} to="/run" search={{ gate: ch }}>
+        <Link className="forest-primary" to="/run" search={{ gate: ch }}>
           {state.steps === 0 ? "Prepare checkpoint" : state.steps < total ? `Continue · ${CHECKPOINT_STEPS[state.steps]!.label}` : "Earn your seal"}
           <span aria-hidden="true">→</span>
         </Link>
@@ -351,9 +361,9 @@ function StopPanel({ panelRef, index, save, here, newTraveller, onStep, onClose 
         </p>
       )}
       {state.status === "locked" && previous !== undefined && (
-        <p className="world-fine">Opens when you clear {CHAPTER_NAMES[previous]!.name}, or reach 55% mastery progress there.</p>
+        <p className="world-fine world-locked">Opens when you clear {CHAPTER_NAMES[previous]!.name}, or reach 55% mastery progress there.</p>
       )}
-      {steps(state.status === "open" || trailFirst)}
+      {steps(state.status === "open")}
     </section>
   );
 }

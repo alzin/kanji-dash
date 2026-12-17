@@ -11,7 +11,7 @@ export const Route = createFileRoute("/practice")({
   head: () => ({
     meta: [
       { title: "Stroke Dojo · Kanji Dash" },
-      { name: "description", content: "Trace kanji stroke by stroke over a guide glyph and get instant coverage feedback." },
+      { name: "description", content: "Watch each kanji's stroke order, then write it stroke by stroke with instant order and direction feedback." },
       { property: "og:title", content: "Stroke Dojo · Kanji Dash" },
       { property: "og:description", content: "Trace kanji over the guide and stamp your practice." },
     ],
@@ -56,7 +56,7 @@ function PracticePage() {
 
         <div className="mt-8 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 className="font-serif text-xl font-bold">Free writing practice</h2>
-          <p className="text-sm text-muted-foreground">Trace the guide. Aim for 70% coverage.</p>
+          <p className="text-sm text-muted-foreground">Write each stroke in order. Tap the kanji card to replay it.</p>
         </div>
 
         <div className="mt-4 grid items-start gap-4 sm:gap-6 md:grid-cols-2">

@@ -13,7 +13,8 @@ export function TitleCard({ onStart }: { onStart: () => void }) {
   useEffect(() => {
     const dialog = ref.current;
     if (dialog && !dialog.open) dialog.showModal();
-    start.current?.focus();
+    start.current?.focus({ preventScroll: true });
+    if (dialog) dialog.scrollTop = 0;
     return () => dialog?.close();
   }, []);
   return (
@@ -29,16 +30,15 @@ export function TitleCard({ onStart }: { onStart: () => void }) {
       <div className="hub-title-inner">
         <div className="forest-wordmark hub-title-brand">
           <BrandMark />
-          <span>KANJI DASH<small>A JAPANESE LEARNING ADVENTURE</small></span>
+          <span>KANJI DASH</span>
         </div>
-        <span className="forest-eyebrow hub-title-eyebrow">THE SPIRIT TRAIL</span>
         <h1 id="hub-title-heading">
           Learn kanji
           <br />
           <em>by playing.</em>
         </h1>
         <p>
-          Kanji Dash turns kanji study into a short daily game. Run the forest trail, stack falling words, and earn a seal for each region you clear.
+          Kanji Dash turns kanji study into a short daily game. Flip through new words, stack them as they fall, and earn a seal for each region you clear.
         </p>
         <dl className="hub-title-levels">
           {LEVELS.map((level) => (

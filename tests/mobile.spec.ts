@@ -15,7 +15,7 @@ test("every screen keeps a clear, thumb-sized way back to the map at 320px", asy
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("./", { waitUntil: "domcontentloaded" });
   await expect(page.locator("canvas[data-ready]")).toBeVisible();
-  for (const name of ["Camp", "Journey log"]) {
+  for (const name of ["Camp"]) {
     const box = await page.getByRole("button", { name, exact: true }).boundingBox();
     expect(box!.width).toBeGreaterThanOrEqual(44);
     expect(box!.height).toBeGreaterThanOrEqual(44);
@@ -32,11 +32,6 @@ test("every screen keeps a clear, thumb-sized way back to the map at 320px", asy
   await page.keyboard.press("Escape");
   await expect(camp).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Journey log", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "The N5 Road", exact: true })).toBeVisible();
-  await expectNoHorizontalOverflow(page);
-  await page.goBack();
-  await expect(page.getByRole("dialog", { name: "Journey log" })).toHaveCount(0);
 
   for (const [path, heading] of [["practice", "Stroke Dojo"], ["collection", "Kanji Collection"]] as const) {
     await page.goto(path, { waitUntil: "domcontentloaded" });
@@ -62,7 +57,7 @@ for (const [width, height] of [[320, 568], [375, 667], [375, 812], [667, 375], [
     await page.goto("./", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("region", { name: "The First Five checkpoint" })).toBeVisible();
     await expect(page.getByTestId("world-crowd")).toBeVisible();
-    for (const control of await page.locator(".world-actions .forest-track, .world-roads button, .world-panel .forest-close").all()) {
+    for (const control of await page.locator(".world-actions .forest-track, .world-road-picker select, .world-roads button, .world-panel .forest-close").filter({ visible: true }).all()) {
       const b = (await control.boundingBox())!;
       expect(b.height).toBeGreaterThanOrEqual(40);
       expect(b.width).toBeGreaterThanOrEqual(44);
@@ -82,6 +77,34 @@ for (const [width, height] of [[320, 568], [375, 667], [375, 812], [667, 375], [
     await expectNoHorizontalOverflow(page);
   });
 }
+
+test("a new traveller sees the brand and Start playing on the first screen of a small phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("./", { waitUntil: "domcontentloaded" });
+  const start = page.getByRole("button", { name: "Start playing" });
+  await expect(start).toBeFocused();
+  await expect(start).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("heading", { name: "Learn kanji by playing." })).toBeInViewport({ ratio: 1 });
+  await expectNoHorizontalOverflow(page);
+});
+
+test("the phone map offers the checkpoint in a peek sheet that expands and closes", async ({ page }) => {
+  await skipTitle(page);
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto("./", { waitUntil: "domcontentloaded" });
+  const sheet = page.getByRole("region", { name: "The First Five checkpoint" });
+  await expect(sheet).toBeVisible();
+  await expect(page.getByRole("link", { name: "Walk today’s trail" })).toHaveCount(0);
+  await expect(sheet.getByRole("link", { name: "Prepare checkpoint" })).toBeInViewport({ ratio: 1 });
+  await expect(sheet.getByRole("progressbar")).toBeHidden();
+  await sheet.getByRole("button", { name: "Show checkpoint details" }).click();
+  await expect(sheet.getByRole("progressbar")).toBeVisible();
+  await sheet.getByRole("button", { name: "Show less" }).click();
+  await expect(sheet.getByRole("progressbar")).toBeHidden();
+  await sheet.getByRole("button", { name: "Close checkpoint" }).click();
+  await expect(sheet).toHaveCount(0);
+  await expectNoHorizontalOverflow(page);
+});
 
 test("leaves the run canvas and pause control unobstructed on a small phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
@@ -135,29 +158,49 @@ test("fits the tracing pad and its controls on a 320px phone", async ({ page }) 
   await page.goto("practice", { waitUntil: "domcontentloaded" });
   const pad = page.getByLabel("Trace 一", { exact: true });
   await expect(pad).toBeVisible();
-  await expect.poll(() => page.locator('main canvas[aria-hidden="true"]').evaluate((element) => {
-    const canvas = element as HTMLCanvasElement;
-    const pixels = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
-    return pixels.some((value, index) => index % 4 === 3 && value > 0);
-  })).toBe(true);
+  await expect(page.getByTestId("stroke-guide").locator("path")).toHaveCount(1);
   const bounds = await pad.boundingBox();
   expect(Math.abs(bounds!.width - bounds!.height)).toBeLessThanOrEqual(1);
   expect(bounds!.x).toBeGreaterThanOrEqual(0);
   expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(320);
   await expectNoHorizontalOverflow(page);
 
-  for (const name of ["Clear", "Check", "Previous kanji", "Next kanji"]) {
+  for (const name of ["Clear", "Watch order", "Previous kanji", "Next kanji"]) {
     const bounds = await page.getByRole("button", { name, exact: true }).boundingBox();
     expect(bounds!.height).toBeGreaterThanOrEqual(44);
   }
   await expect(page.getByRole("button", { name: "Previous kanji", exact: true })).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Check", exact: true })).toBeDisabled();
-  await pad.tap();
-  await expect(page.getByText("Your strokes:")).toHaveText("Your strokes: 1");
-  await expect(page.getByRole("button", { name: "Check", exact: true })).toBeEnabled();
+  const feedback = page.locator(`[id="${await pad.getAttribute("aria-describedby")}"]`);
+  const progress = page.locator("span", { hasText: /^Strokes: \d+ \/ \d+$/ });
+  const slips = page.getByText(/^Order slips:/);
+  const draw = async (from: readonly [number, number], to: readonly [number, number]) => {
+    await pad.scrollIntoViewIfNeeded();
+    const box = (await pad.boundingBox())!;
+    const at = (x: number, y: number) => [box.x + (x / 109) * box.width, box.y + (y / 109) * box.height] as const;
+    await page.mouse.move(...at(...from));
+    await page.mouse.down();
+    await page.mouse.move(...at(...to), { steps: 12 });
+    await page.mouse.up();
+  };
+
+  await draw([95, 50], [12, 54]);
+  await expect(slips).toHaveText("Order slips: 1");
+  await expect(progress).toHaveText("Strokes: 0 / 1");
+  await expect(feedback).toHaveText("Right place, wrong way. Draw stroke 1 left to right.");
+  await draw([12, 54], [95, 50]);
+  await expect(progress).toHaveText("Strokes: 1 / 1");
+  await expect(feedback).toContainText("Clear and try for the stamp");
   await page.getByRole("button", { name: "Clear", exact: true }).click();
-  await expect(page.getByText("Your strokes:")).toHaveText("Your strokes: 0");
-  await expect(page.getByRole("button", { name: "Check", exact: true })).toBeDisabled();
+  await expect(progress).toHaveText("Strokes: 0 / 1");
+  await expect(slips).toHaveText("Order slips: 0");
+  await draw([12, 54], [95, 50]);
+  await expect(feedback).toHaveText("Stamped! 1 of 1 strokes right first time.");
+
+  await page.getByRole("button", { name: "Watch order", exact: true }).click();
+  await expect(feedback).toHaveText("Watch the 1 stroke in order, then write.");
+  const tile = page.getByRole("button", { name: "Play the stroke order of 一, 1 stroke" });
+  await tile.click();
+  await expect(tile.locator("path")).toHaveCount(1);
   await page.getByRole("button", { name: "Next kanji", exact: true }).click();
   await expect(page.getByLabel("Trace 二", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Previous kanji", exact: true })).toBeEnabled();

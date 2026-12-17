@@ -38,14 +38,13 @@ async function finishSheet(page: Page) {
   await silenceSavePrompt(page);
   await page.goto("run", { waitUntil: "domcontentloaded" });
   const learn = page.getByRole("heading", { name: /^Meet (your new|this region’s) words$/ });
-  await expect(learn.or(page.getByTestId("stack-start"))).toBeVisible();
+  await expect(learn.or(page.getByTestId("stack-game"))).toBeVisible();
   if (await learn.isVisible()) {
     const words = page.getByRole("region", { name: "Words in this run" }).getByRole("button");
     for (let i = 0; i < await words.count(); i++) await words.nth(i).click();
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
     await page.getByRole("button", { name: "Start stacking" }).click();
-  }
-  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
-  await page.getByTestId("stack-start").click();
+  } else await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
   await expect.poll(async () => { await page.clock.runFor(100); return page.locator(".river-canvas canvas[data-ready]").count(); }).toBe(1);
   await clearRiver(page);
   await expect(page.getByTestId("stack-results")).toBeVisible();

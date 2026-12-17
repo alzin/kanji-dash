@@ -1,5 +1,4 @@
 import { RunResults } from "@/components/RunResults";
-import { ForestAdventure } from "@/components/ForestAdventure";
 import { LessonFlash } from "@/components/LessonFlash";
 import { StackSession, type StackMode } from "@/components/StackSession";
 import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
@@ -19,19 +18,19 @@ import {
 import { CHAPTER_NAMES, LEVEL_CHAPTERS, kanjiOfChapter, levelOfChapter } from "@/data";
 
 export const Route = createFileRoute("/run")({
-  validateSearch: (s: Record<string, unknown>): { gate?: number | undefined; mode?: "runner" | "stack" | "expedition"; practice?: StackMode } => {
+  validateSearch: (s: Record<string, unknown>): { gate?: number | undefined; mode?: "runner" | "stack"; practice?: StackMode } => {
     const g = s["gate"];
     const n = typeof g === "number" ? g : typeof g === "string" && /^\d+$/.test(g) ? parseInt(g) : NaN;
-    const mode = s["mode"] === "runner" ? "runner" as const : s["mode"] === "stack" ? "stack" as const : s["mode"] === "expedition" ? "expedition" as const : undefined;
+    const mode = s["mode"] === "runner" ? "runner" as const : s["mode"] === "stack" ? "stack" as const : undefined;
     const practice: StackMode | undefined = s["practice"] === "fluency" || s["practice"] === "marathon" ? s["practice"] : undefined;
     return { gate: levelOfChapter(n) ? n : undefined, ...(mode ? { mode } : {}), ...(practice ? { practice } : {}) };
   },
   head: () => ({
     meta: [
       { title: "Play · Kanji Dash" },
-      { name: "description", content: "Explore the Spirit Trail, weave words in Tsumiji, or carry light through Lantern Dash." },
+      { name: "description", content: "Learn kanji by playing: flip through new words, stack them in Tsumiji and free spirits in Firefly Rescue." },
       { property: "og:title", content: "Play · Kanji Dash" },
-      { property: "og:description", content: "Learn kanji through forest expeditions, word puzzles, and running adventures." },
+      { property: "og:description", content: "Learn kanji by playing: flip through new words, stack them in Tsumiji and free spirits in Firefly Rescue." },
     ],
   }),
   component: RunPage,
@@ -49,7 +48,6 @@ function RunPage() {
       </div>
     </div>
   );
-  if (mode === "expedition" && gate === undefined) return <ForestAdventure />;
   if (mode === "runner") return gate === undefined ? <FireflyAdventure /> : <RunSession key={gate} gate={gate} />;
   if (gate !== undefined) return <CheckpointSession key={gate} gate={gate} />;
   return <StackSession key={practice ?? "daily"} kind={practice ?? "daily"} />;

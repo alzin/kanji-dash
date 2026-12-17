@@ -38,10 +38,11 @@ function installProbe() {
   } });
 }
 const probe = (page: Page) => page.evaluate(() => (window as any).__musicProbe as { contexts: number; starts: number; active: number; max: number; gains: number[]; silent: number });
+const ready = (page: Page) => expect(page.getByRole("button", { name: "Pause adventure" })).toBeEnabled();
 async function start(page: Page) {
-  await page.goto("run?mode=expedition");
-  await expect(page.getByRole("button", { name: "Follow the trail" })).toBeEnabled();
-  await page.getByRole("button", { name: "Follow the trail" }).click();
+  await page.goto("run?mode=runner");
+  await ready(page);
+  await page.locator(".ff-canvas").click();
 }
 const pause = (page: Page) => page.getByRole("button", { name: "Pause adventure" }).click();
 const resume = (page: Page) => page.getByRole("button", { name: "Back to the trail" }).click();
@@ -60,16 +61,10 @@ test("the soundtrack plays from the landing page without opening a game", async 
   expect((await probe(page)).max).toBeLessThanOrEqual(32);
 });
 
-test("music carries into the trail, ducks for Japanese, and survives pause without extra contexts", async ({ page }) => {
+test("music carries into Firefly Rescue and survives pause without extra contexts", async ({ page }) => {
   test.skip(!await page.evaluate(() => "AudioContext" in window || "webkitAudioContext" in window), "Windows Playwright WebKit has no Web Audio implementation; graceful fallback is tested separately.");
-  await page.goto("run?mode=expedition");
-  await expect(page.getByRole("button", { name: "Follow the trail" })).toBeEnabled();
-  await page.getByRole("button", { name: "Open field notes" }).click();
+  await start(page);
   await expect.poll(async () => (await probe(page)).starts).toBeGreaterThan(0);
-  await expect.poll(async () => (await probe(page)).gains.at(-1)).toBe(.045);
-  await page.evaluate(() => (window as any).__lastSpeech.onend());
-  await expect.poll(async () => (await probe(page)).gains.at(-1)).toBe(.3);
-  await page.getByRole("button", { name: "Ready for the trail" }).click();
   await pause(page);
   await expect.poll(async () => (await probe(page)).active).toBe(0);
   const paused = (await probe(page)).starts;
@@ -79,7 +74,7 @@ test("music carries into the trail, ducks for Japanese, and survives pause witho
   expect((await probe(page)).contexts).toBe(1); expect((await probe(page)).silent).toBe(0);
   expect((await probe(page)).max).toBeLessThanOrEqual(32);
   await pause(page);
-  await page.getByRole("link", { name: "Leave unfinished adventure" }).click();
+  await page.getByRole("button", { name: "Leave this adventure" }).click();
   const left = (await probe(page)).starts;
   await expect.poll(async () => (await probe(page)).starts).toBeGreaterThan(left + 10);
   expect((await probe(page)).contexts).toBe(1);
@@ -94,7 +89,7 @@ test("music mute persists separately from effects and master mute silences both"
   expect(await page.evaluate(() => localStorage.getItem("kanji-dash-music"))).toBe("off");
   await resume(page); await expect.poll(async () => (await probe(page)).active).toBe(0);
   await page.reload();
-  await expect(page.getByRole("button", { name: "Follow the trail" })).toBeEnabled();
+  await ready(page);
   await pause(page);
   await expect(page.getByRole("button", { name: "Enable background music" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Enable background music" }).click();
@@ -117,12 +112,12 @@ test("a hidden page stops the soundtrack and waits for the player to resume", as
   await resume(page); await expect.poll(async () => (await probe(page)).active).toBeGreaterThan(0);
 });
 
-test("an unsupported audio device still offers a playable trail and saved music controls", async ({ page }) => {
+test("an unsupported audio device still offers a playable adventure and saved music controls", async ({ page }) => {
   await page.addInitScript(() => { delete (window as any).AudioContext; delete (window as any).webkitAudioContext; });
   const errors: string[] = []; page.on("pageerror", e => errors.push(e.message));
-  await start(page); await expect(page.locator("canvas[data-player-x]")).toBeVisible();
+  await start(page); await expect(page.locator(".ff-canvas canvas[data-ready]")).toBeVisible();
   await pause(page); await page.getByRole("button", { name: "Mute background music" }).click();
-  await page.reload(); await expect(page.getByRole("button", { name: "Follow the trail" })).toBeEnabled();
+  await page.reload(); await ready(page);
   await pause(page); await expect(page.getByRole("button", { name: "Enable background music" })).toHaveAttribute("aria-pressed", "true");
   expect(errors).toEqual([]);
 });

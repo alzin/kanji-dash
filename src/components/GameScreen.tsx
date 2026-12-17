@@ -6,7 +6,7 @@ import { BrandMark } from "@/components/BrandMark";
 import { SoundToggle } from "@/components/SoundToggle";
 import { streakCount, useSave } from "@/lib/srs";
 
-export type MapTarget = { stop?: number; panel?: "camp" | "journey" };
+export type MapTarget = { stop?: number; panel?: "camp" };
 
 export function ResourceChips() {
   const save = useSave();

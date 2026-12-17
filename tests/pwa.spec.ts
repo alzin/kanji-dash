@@ -89,7 +89,7 @@ test("opens every game screen offline after visiting only home", async ({ page, 
     if (browserName === "chromium") await context.setOffline(true);
 
     for (const [path, heading] of [
-      ["/map", "The N5 Road"],
+      ["/map", "You are on the N5 road"],
       ["/practice", "Stroke Dojo"],
       ["/collection", "Kanji Collection"],
     ]) {
@@ -108,7 +108,6 @@ test("opens every game screen offline after visiting only home", async ({ page, 
 
     await page.clock.resume();
     await page.goto(`${origin}/run?mode=runner`, { waitUntil: "domcontentloaded" });
-    await page.getByRole("button", { name: "Light the lantern" }).click();
     await expect(page.locator(".ff-canvas canvas[data-ready]")).toBeVisible();
     await page.getByRole("button", { name: "Pause adventure", exact: true }).click();
     await expect(page.getByRole("dialog", { name: "Adventure paused" })).toBeVisible();
@@ -120,7 +119,7 @@ test("opens every game screen offline after visiting only home", async ({ page, 
       ...save, selectedLevel: "N4", gatesCleared: 6, clearedChapters: [1, 2, 3, 4, 5, 6],
     })), savedProgress);
     await page.goto(`${origin}/map`, { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { name: "The N4 Road", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "You are on the N4 road", exact: true })).toBeVisible();
     await page.goto(`${origin}/collection`, { waitUntil: "domcontentloaded" });
     await page.getByRole("searchbox").fill("わたし");
     await expect(page.getByRole("button", { name: "私 — I; private · Unseen", exact: true })).toBeVisible();
@@ -134,17 +133,10 @@ test("opens every game screen offline after visiting only home", async ({ page, 
     const stackWords = page.getByRole("region", { name: "Words in this run" }).getByRole("button");
     for (let i = 0; i < await stackWords.count(); i++) await stackWords.nth(i).click();
     await page.getByRole("button", { name: "Start stacking" }).click();
-    await page.getByTestId("stack-start").click();
     await expect(page.getByTestId("stack-game")).toBeVisible();
     await expect(page.locator(".river-canvas canvas[data-ready]")).toBeVisible();
     await page.getByRole("button", { name: "Pause game", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Take a breather." })).toBeVisible();
-    const trailResponse = await page.goto(`${origin}/run?mode=expedition`, { waitUntil: "domcontentloaded" });
-    expect(trailResponse?.fromServiceWorker()).toBe(true);
-    await expect(page.getByRole("heading", { name: "Light the inn’s paper lantern" })).toBeVisible();
-    await expect(page.locator("canvas[data-player-x]")).toBeVisible();
-    await page.getByRole("button", { name: "Open field notes" }).click();
-    await expect(page.getByRole("dialog", { name: "Field notes" })).toBeVisible();
     expect(errors).toEqual([]);
   } finally {
     await stopServer();
@@ -192,8 +184,8 @@ test("keeps a pending install prompt across game navigation", async ({ page }) =
   await page.goto("camp", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("button", { name: "Install app", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Journey log", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "The N5 Road", exact: true })).toBeVisible();
+  await page.getByRole("combobox", { name: "Road" }).selectOption("N4");
+  await expect(page.getByRole("combobox", { name: "Road" })).toHaveValue("N4");
   await page.evaluate(() => {
     const event = new Event("beforeinstallprompt", { cancelable: true });
     let calls = 0;

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { allKanji, kanjiOfChapter } from "../src/data/n5";
-import { CHAPTER_COUNT, LEVEL_CHAPTERS } from "../src/data";
+import { CHAPTER_COUNT } from "../src/data";
+import { skipTitle } from "./helpers/hub";
 
 type Progress = { mastery: number; ivl: number; ease: number; due: number; correct: number; wrong: number };
 
@@ -32,19 +33,14 @@ test("keeps due reviews, partial mastery, and exact checkpoint seals consistent 
   await expect(page.getByTestId("mastery-summary")).toBeVisible();
   await expect(page.getByTestId("stat-runs")).toHaveText("4");
 
-  await page.goto("map", { waitUntil: "domcontentloaded" });
-  await expect(page.getByText("1 / 19 earned", { exact: true })).toBeVisible();
-  const regions = page.getByRole("list", { name: "N5 checkpoints" }).locator(":scope > li");
-  await expect(regions.nth(0).getByRole("progressbar")).toHaveAttribute("aria-valuenow", "67");
-  await expect(regions.nth(0).getByText("67% progress · 0/5 mastered", { exact: true })).toBeVisible();
-  await expect(regions.nth(0).getByText("Sealed", { exact: true })).toHaveCount(0);
-  const sealed = regions.nth(LEVEL_CHAPTERS.N5.indexOf(3));
-  await expect(sealed.getByText("Sealed", { exact: true })).toBeVisible();
-  await regions.nth(1).getByRole("button").click();
-  await expect(regions.nth(1).getByRole("link", { name: "Prepare checkpoint" })).toBeVisible();
-  await sealed.getByRole("button").click();
-  await expect(sealed.getByText("Seal stamped", { exact: true })).toBeVisible();
-  await expect(page.getByText("JLPT N5 kanji seal earned!", { exact: true })).toHaveCount(0);
+  await skipTitle(page);
+  await page.goto("./", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("combobox", { name: "Road" }).getByRole("option", { name: "N5 · 1/19 seals" })).toHaveCount(1);
+  const first = page.getByRole("region", { name: "The First Five checkpoint" });
+  await first.getByRole("button", { name: "Show checkpoint details" }).click();
+  await expect(first.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "67");
+  await expect(first.getByText("印 Seal stamped")).toHaveCount(0);
+  await expect(first.getByRole("link", { name: "Prepare checkpoint" })).toBeVisible();
 
   await page.goto("collection", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("status")).toHaveText(`${allKanji.length} kanji · All regions`);
@@ -70,8 +66,8 @@ test("offers a replayable adventure when all eligible kanji are waiting for thei
   await page.goto("camp", { waitUntil: "domcontentloaded" });
   await expect(page.getByText("No reviews due right now.", { exact: true })).toBeVisible();
   await page.goto("run?mode=runner", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("main", { name: "Firefly Rescue" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Light the lantern" })).toBeEnabled();
+  await expect(page.getByTestId("firefly-adventure")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pause adventure" })).toBeEnabled();
   await expect(page.getByRole("heading", { name: "Ready for your checkpoint" })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -81,8 +77,8 @@ test("ignores checkpoint numbers outside the integer chapter range", async ({ pa
   page.on("pageerror", (error) => errors.push(error.message));
   for (const gate of ["1.5", "0", String(CHAPTER_COUNT + 1), "-1"]) {
     await page.goto(`run?mode=runner&gate=${gate}`, { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("main", { name: "Firefly Rescue" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Light the lantern" })).toBeEnabled();
+    await expect(page.getByTestId("firefly-adventure")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Pause adventure" })).toBeEnabled();
   }
   expect(errors).toEqual([]);
 });

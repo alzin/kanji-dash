@@ -16,11 +16,13 @@ test.beforeEach(async ({ page }) => {
     Object.defineProperty(window, "speechSynthesis", { configurable: true, value: {
       getVoices: () => [{ lang: "en-US", name: "English" }, { lang: "ja-JP", name: "Japanese" }],
       speak: (u: SpeechSynthesisUtterance) => {
+        if (!u.text.trim()) return;
         log.push({ text: u.text, lang: u.lang, voice: u.voice?.name ?? "" });
         if (document.querySelector('[aria-label="Kanji runner game"]')) (window as any).__runSpeechLog.push(u.text);
       },
       cancel: () => { (window as any).__speechCancels++; },
     } });
+    (window as any).__random = Math.random;
     Math.random = () => 0.999;
   });
 });
@@ -96,23 +98,29 @@ test("a word without a clip is read by the device voice, without asking for the 
 });
 
 test("Firefly optional word study speaks only on request and retains manual pronunciation", async ({ page }) => {
+  await page.addInitScript(() => { Math.random = (window as any).__random; });
   await page.goto("run?mode=runner");
+  await page.getByRole("button", { name: "Pause adventure" }).click();
+  await page.getByRole("button", { name: "Leave this adventure" }).click();
   await page.getByRole("button", { name: /Meet the words first/ }).click();
   const study = page.getByRole("dialog", { name: "Words along the trail" });
   await expect(study).toBeVisible();
   const pronunciation = study.getByRole("button", { name: "Replay Japanese pronunciation" }).first();
   await expect(pronunciation).toBeEnabled();
-  expect(await page.evaluate(() => (window as any).__speechLog.length)).toBe(0);
+  const spoken = () => page.evaluate(() => (window as any).__speechLog.length as number);
+  const before = await spoken();
+  await page.waitForTimeout(500);
+  expect(await spoken()).toBe(before);
   await pronunciation.click();
-  await expect.poll(() => page.evaluate(() => (window as any).__speechLog.length)).toBe(1);
-  expect(await page.evaluate(() => (window as any).__speechLog[0].lang)).toBe("ja-JP");
+  await expect.poll(spoken).toBe(before + 1);
+  expect(await page.evaluate(() => (window as any).__speechLog.at(-1).lang)).toBe("ja-JP");
   await study.getByRole("button", { name: "Mute Japanese voice", exact: true }).first().click();
   await expect(pronunciation).toBeDisabled();
   await study.getByRole("button", { name: "Unmute Japanese voice", exact: true }).first().click();
   await expect(pronunciation).toBeEnabled();
-  expect(await page.evaluate(() => (window as any).__speechLog.length)).toBe(1);
+  expect(await spoken()).toBe(before + 1);
   await pronunciation.click();
-  await expect.poll(() => page.evaluate(() => (window as any).__speechLog.length)).toBe(2);
+  await expect.poll(spoken).toBe(before + 2);
 });
 
 test("run speaks active gates and cancels speech on pause", async ({ page }) => {

@@ -3,13 +3,13 @@ import { silenceSavePrompt } from "./helpers/savePrompt";
 
 test.beforeEach(({ page }) => silenceSavePrompt(page));
 
-for (const route of ["camp", "map", "collection", "practice"] as const) {
+for (const route of ["camp", "collection", "practice"] as const) {
   test(`a new learner can switch N4/N3/N2 on ${route} and keep the selection after reload`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(route, { waitUntil: "domcontentloaded" });
-    if (route === "camp" || route === "map") await expect(page.getByRole("dialog", { name: route === "camp" ? "Your camp" : "Journey log" })).toBeVisible();
+    if (route === "camp") await expect(page.getByRole("dialog", { name: "Your camp" })).toBeVisible();
     else await expect(page.getByRole("button", { name: "Save your progress" })).toBeEnabled();
     for (const [level, count, first] of [["N4", 189, "本"], ["N3", 341, "夫"], ["N2", 355, "幼"]] as const) {
       const tab = page.getByRole("button", { name: new RegExp(`^${level} `) });
@@ -19,9 +19,6 @@ for (const route of ["camp", "map", "collection", "practice"] as const) {
       if (route === "camp") {
         await expect(page.getByTestId("mastery-summary")).toHaveText(`0/${count} mastered · 0% mastery progress`);
         await expect(page.getByText(`Start at any level. Your next adventure uses ${level}.`)).toBeVisible();
-      } else if (route === "map") {
-        await expect(page.getByRole("heading", { name: `The ${level} Road`, exact: true })).toBeVisible();
-        await expect(page.getByRole("link", { name: "Prepare checkpoint" })).toHaveCount(1);
       } else if (route === "collection") {
         await expect(page.getByRole("status")).toHaveText(`${count} kanji · All regions`);
       } else {

@@ -36,13 +36,10 @@ export async function clearRiver(page: Page) {
     }
     const col = riverWinningColumn(s);
     expect(col).toBeGreaterThanOrEqual(0);
-    const column = page.getByTestId(`stack-column-${col}`);
-    const drop = page.getByRole("button", { name: "Drop", exact: false });
-    await expect(column).toBeVisible();
-    await expect(column).toBeEnabled();
-    await column.press("Enter");
+    const drop = page.getByTestId("stack-drop");
     await expect(drop).toBeEnabled();
-    await drop.press("Enter");
+    await page.keyboard.press(String(col + 1));
+    await drop.click();
     await expect
       .poll(async () => (await riverState(page))?.feedbackId ?? -1)
       .not.toBe(s.feedbackId);

@@ -1,27 +1,22 @@
-import { SPIRITS, TRAILS, gateTimesOf, type GateMode, type RunnerDifficulty, type SpiritId, type TrailId } from "../../../lib/firefly-catalog";
-import { HAZARD_PATTERNS } from "./patterns";
-export { HAZARD_PATTERNS } from "./patterns";
+import { SPIRITS, gateTimesOf, type GateMode, type RunnerDifficulty, type SpiritId } from "../../../lib/firefly-catalog";
 
 export const FIXED_STEP = 1 / 120;
-export const EVENT_WARNING_SECONDS = 2.6;
 export const STAGE_SECONDS = 30;
 export const LANE_CHANGE_SECONDS = 0.15;
 export const GATE_SIGHT: Record<RunnerDifficulty, number> = { standard: 3.4, relaxed: 3.6 };
-export const GATE_CLEARANCE = 0.8;
-export const INTRO_SLOW = 0.6;
 export const PACE: Record<RunnerDifficulty, { start: number; end: number; streak: number }> = {
   standard: { start: 1.1, end: 1.35, streak: 0.1 },
-  relaxed: { start: 0.8, end: 0.95, streak: 0.04 },
+  relaxed: { start: 0.85, end: 0.85, streak: 0 },
 };
 const PACE_EASE_RATE = 1.5;
 const EPSILON = 1e-8;
 
 export type { GateMode };
-export type GateContent = { labels: [string, string, string]; answer: 0 | 1 | 2; card: string; word: string; mode: GateMode; slow: boolean };
-export type GateResult = { id: number; gate: number; lane: number; correct: boolean; card: string; word: string; mode: GateMode; charged: boolean };
+export type GateContent = { labels: [string, string, string]; answer: 0 | 1 | 2; card: string; word: string; mode: GateMode };
+export type GateResult = { id: number; gate: number; lane: number; correct: boolean; card: string; word: string; mode: GateMode };
 export type FireflyEntity = {
   id: number;
-  kind: "hazard" | "firefly" | "cage" | "gate";
+  kind: "firefly" | "cage" | "gate";
   lane: number;
   time: number;
   resolved: boolean;
@@ -32,11 +27,11 @@ export type FireflyEntity = {
 };
 export type FireflyCue = {
   serial: number;
-  kind: "firefly" | "rescue" | "hit" | "shield" | "burst" | "gate" | "miss" | "fork" | "delivery" | "lost";
+  kind: "firefly" | "rescue" | "hit" | "gate" | "delivery" | "lost";
   spirit?: SpiritId;
 };
 export type FireflyState = {
-  phase: "running" | "fork" | "delivery" | "lost";
+  phase: "running" | "delivery" | "lost";
   stage: 0 | 1 | 2;
   elapsed: number;
   stageTime: number;
@@ -44,19 +39,11 @@ export type FireflyState = {
   playerLane: number;
   hearts: number;
   maxHearts: number;
-  charges: number;
-  maxCharges: number;
-  burstRemaining: number;
   immunityRemaining: number;
-  recharge: number;
   chain: number;
   score: number;
   fireflies: number;
   rescued: SpiritId[];
-  shield: boolean;
-  magnet: boolean;
-  burstDuration: number;
-  trails: TrailId[];
   events: FireflyEntity[];
   lastEvent?: FireflyCue;
   difficulty: RunnerDifficulty;
@@ -111,29 +98,10 @@ function addEvent(s: FireflyState, kind: FireflyEntity["kind"], lane: number, ti
 
 function buildStage(s: FireflyState): void {
   const start = s.stage * STAGE_SECONDS;
-  const trail = s.trails[s.stage - 1];
-  const risky = trail === "bramble" || trail === "moonpath";
   const gates = gateTimesOf(s.stage);
   for (const time of gates) addEvent(s, "gate", 1, start + time, undefined, s.nextGate++);
   const gaps = gates.slice(0, -1).map((time, i) => [time, gates[i + 1]!] as const);
-  const cageGaps = s.stage === 2 ? [0, 3, ...(risky ? [4] : [])] : [0, 4, ...(risky ? [6] : [])];
-  let arrivals: number[] = [];
-  gaps.forEach(([from, to], i) => {
-    if (cageGaps.includes(i)) return;
-    if (s.stage > 0) arrivals.push(from + 1.1, from + 2.5);
-    else if ((from + to) / 2 >= 8) arrivals.push((from + to) / 2);
-  });
-  if (trail === "bridge") arrivals = arrivals.filter((_, i) => i % 2 === 0);
-  const patterns = shuffled(s, HAZARD_PATTERNS);
-  const mirror = random(s) < 0.5;
-  arrivals.forEach((time, i) => {
-    const pattern = patterns[Math.floor(i / 3) % patterns.length]!;
-    let lanes = [...pattern.rows[i % pattern.rows.length]!];
-    if ((s.stage === 0 && i < 2) || (trail === "grove" && i % 3 === 0)) lanes = lanes.slice(0, 1);
-    if (risky && i % 3 === 1 && lanes.length === 1) lanes.push((lanes[0]! + 1) % 3);
-    for (const lane of lanes) addEvent(s, "hazard", mirror ? 2 - lane : lane, start + time);
-  });
-
+  const cageGaps = s.stage === 2 ? [0, 3] : [0, 4];
   const spirits = shuffled(s, SPIRITS.filter((spirit) => spirit.stage === s.stage).map((spirit) => spirit.id));
   spirits.sort((a, b) => Number(s.collected.includes(a)) - Number(s.collected.includes(b)));
   cageGaps.forEach((gap, i) => {
@@ -145,26 +113,20 @@ function buildStage(s: FireflyState): void {
 
   const lastPickup = s.stage === 2 ? 23.3 : 28.7;
   let lane = 1;
-  const spacing = trail === "grove" ? 0.48 : 0.8;
-  for (let time = 2.8; time < lastPickup; time += spacing) {
+  for (let time = 2.8; time < lastPickup; time += 0.8) {
     if (Math.floor(time * 10) % 4 === 0) lane = Math.floor(random(s) * 3);
     if (gates.some((gate) => Math.abs(gate - time) < 0.5)) continue;
-    const nearbyHazards = s.events.filter((e) => e.kind === "hazard" && Math.abs(e.time - start - time) < 0.55);
-    if (nearbyHazards.some((e) => e.lane === lane)) {
-      lane = [0, 1, 2].find((candidate) => !nearbyHazards.some((e) => e.lane === candidate)) ?? lane;
-    }
     addEvent(s, "firefly", lane, start + time);
   }
   s.events.sort((a, b) => a.time - b.time || a.id - b.id);
 }
 
 export function createFireflyState(options: { seed: number; difficulty: RunnerDifficulty; collected: SpiritId[] }): FireflyState {
-  const maxHearts = options.difficulty === "relaxed" ? 5 : 3;
+  const maxHearts = 3;
   const s: FireflyState = {
     phase: "running", stage: 0, elapsed: 0, stageTime: 0, lane: 1, playerLane: 1,
-    hearts: maxHearts, maxHearts, charges: 1, maxCharges: 2, burstRemaining: 0,
-    immunityRemaining: 0, recharge: 0, chain: 0, score: 0, fireflies: 0, rescued: [],
-    shield: false, magnet: false, burstDuration: 1, trails: [], events: [],
+    hearts: maxHearts, maxHearts,
+    immunityRemaining: 0, chain: 0, score: 0, fireflies: 0, rescued: [], events: [],
     difficulty: options.difficulty, collected: [...options.collected],
     sight: GATE_SIGHT[options.difficulty], awaitingGate: null, gateResults: [], gatesResolved: 0, gatesCorrect: 0, gateStreak: 0,
     pace: PACE[options.difficulty].start,
@@ -178,20 +140,6 @@ export function chooseLane(s: FireflyState, lane: number): boolean {
   if (s.phase !== "running" || !Number.isFinite(lane)) return false;
   s.lane = Math.max(0, Math.min(2, Math.round(lane)));
   return true;
-}
-
-export function burst(s: FireflyState): boolean {
-  if (s.phase !== "running" || s.charges <= 0 || s.burstRemaining > EPSILON) return false;
-  s.charges--;
-  s.burstRemaining = s.burstDuration;
-  cue(s, "burst");
-  return true;
-}
-
-export function grantCharge(s: FireflyState): void {
-  if (s.phase === "delivery" || s.phase === "lost") return;
-  s.charges = Math.min(s.maxCharges, s.charges + 1);
-  if (s.charges === s.maxCharges) s.recharge = 0;
 }
 
 export function assignGate(s: FireflyState, id: number, content: GateContent): boolean {
@@ -210,42 +158,32 @@ export function takeGateResults(s: FireflyState): GateResult[] {
   return results;
 }
 
-export function chooseTrail(s: FireflyState, trail: TrailId): boolean {
-  if (s.phase !== "fork" || !Object.hasOwn(TRAILS, trail) || TRAILS[trail].stage !== s.stage + 1) return false;
-  s.trails.push(trail);
-  if (trail === "grove") s.magnet = true;
-  if (trail === "bramble") s.burstDuration = 1.5;
-  if (trail === "bridge") s.shield = true;
-  if (trail === "moonpath") { s.maxCharges = 3; grantCharge(s); }
-  s.stage = (s.stage + 1) as 1 | 2;
-  s.stageTime = 0;
-  s.phase = "running";
-  s.accumulator = 0;
-  buildStage(s);
-  return true;
+function loseHeart(s: FireflyState): void {
+  s.immunityRemaining = 1.5;
+  s.hearts--;
+  s.chain = 0;
+  cue(s, "hit");
+  if (s.hearts > 0) return;
+  s.hearts = 0;
+  s.phase = "lost";
+  cue(s, "lost");
 }
 
 function resolveGate(s: FireflyState, event: FireflyEntity, content: GateContent): void {
-  const lane = s.lane, intro = content.mode === "intro";
-  const correct = intro || lane === content.answer;
-  let charged = false;
+  const lane = s.lane, correct = lane === content.answer;
   event.chosen = lane;
   s.gatesResolved++;
-  if (intro) {
-    s.score += 25;
-    cue(s, "gate");
-  } else if (correct) {
-    s.gatesCorrect++;
-    s.score += 50 * multiplierOf(s.chain);
-    s.chain++;
-    if (++s.gateStreak % 3 === 0) { grantCharge(s); charged = true; }
-    cue(s, "gate");
-  } else {
-    s.chain = 0;
+  s.gateResults.push({ id: event.id, gate: event.gate ?? 0, lane, correct, card: content.card, word: content.word, mode: content.mode });
+  if (!correct) {
     s.gateStreak = 0;
-    cue(s, "miss");
+    loseHeart(s);
+    return;
   }
-  s.gateResults.push({ id: event.id, gate: event.gate ?? 0, lane, correct, card: content.card, word: content.word, mode: content.mode, charged });
+  s.gatesCorrect++;
+  s.score += content.mode === "intro" ? 25 : 50 * multiplierOf(s.chain);
+  s.chain++;
+  s.gateStreak++;
+  cue(s, "gate");
 }
 
 function resolveArrivals(s: FireflyState): void {
@@ -255,34 +193,18 @@ function resolveArrivals(s: FireflyState): void {
     const distance = Math.abs(s.playerLane - event.lane);
     if (event.kind === "gate") {
       if (event.content) resolveGate(s, event, event.content);
+      if (s.phase !== "running") return;
+    } else if (distance > 0.45) {
+      continue;
     } else if (event.kind === "firefly") {
-      if (distance > (s.magnet ? 1.15 : 0.45)) continue;
       s.score += 10 * multiplierOf(s.chain);
       s.chain++;
       s.fireflies++;
       cue(s, "firefly");
-    } else if (event.kind === "cage") {
-      if (distance > 0.45 || s.burstRemaining <= EPSILON || !event.spirit) continue;
+    } else if (event.spirit) {
       s.rescued.push(event.spirit);
       s.score += 250;
       cue(s, "rescue", event.spirit);
-    } else {
-      if (distance > 0.45 || s.burstRemaining > EPSILON || s.immunityRemaining > EPSILON) continue;
-      s.immunityRemaining = 1.5;
-      if (s.shield) {
-        s.shield = false;
-        cue(s, "shield");
-      } else {
-        s.hearts--;
-        s.chain = 0;
-        cue(s, "hit");
-        if (s.hearts <= 0) {
-          s.hearts = 0;
-          s.phase = "lost";
-          cue(s, "lost");
-          return;
-        }
-      }
     }
   }
 }
@@ -297,31 +219,23 @@ function pendingGate(s: FireflyState): FireflyEntity | undefined {
 }
 
 function tick(s: FireflyState): void {
-  const slow = s.events.some((e) => inSight(s, e) && e.content?.slow);
   s.pace += (targetPace(s) - s.pace) * Math.min(1, FIXED_STEP * PACE_EASE_RATE);
-  const dt = FIXED_STEP * s.pace * (slow ? INTRO_SLOW : 1);
+  const dt = FIXED_STEP * s.pace;
   const stageEnd = (s.stage + 1) * STAGE_SECONDS;
   const step = Math.min(dt, Math.max(0, stageEnd - s.elapsed));
   s.elapsed += step;
   s.stageTime = s.elapsed - s.stage * STAGE_SECONDS;
   s.playerLane += Math.sign(s.lane - s.playerLane) * Math.min(Math.abs(s.lane - s.playerLane), step / LANE_CHANGE_SECONDS);
-  s.burstRemaining = Math.max(0, s.burstRemaining - step);
   s.immunityRemaining = Math.max(0, s.immunityRemaining - step);
-  if (s.charges < s.maxCharges) {
-    s.recharge += step;
-    if (s.recharge + EPSILON >= 12) {
-      s.charges++;
-      s.recharge = s.charges === s.maxCharges ? 0 : Math.max(0, s.recharge - 12);
-    }
-  } else s.recharge = 0;
   resolveArrivals(s);
   if (s.phase !== "running") return;
   if (s.elapsed + EPSILON < stageEnd) return;
   s.elapsed = stageEnd;
   s.stageTime = STAGE_SECONDS;
   if (s.stage < 2) {
-    s.phase = "fork";
-    cue(s, "fork");
+    s.stage = (s.stage + 1) as 1 | 2;
+    s.stageTime = 0;
+    buildStage(s);
   } else {
     s.phase = "delivery";
     s.score += 500;
@@ -363,24 +277,6 @@ export function validateRoute(events: readonly FireflyEntity[], stageStart = 0):
   if (gates.length && gates[0]! - stageStart < longestSight + FIXED_STEP) return false;
   if (gates.some((time, i) => i > 0 && time - gates[i - 1]! < longestSight - EPSILON)) return false;
   const near = (time: number, clearance: number) => gates.some((gate) => Math.abs(gate - time) < clearance - EPSILON);
-  const rows = new Map<number, Set<number>>();
-  for (const event of events) {
-    if (!inStage(event)) continue;
-    if (event.kind === "cage" && near(event.time, 1)) return false;
-    if (event.kind === "firefly" && near(event.time, 0.45)) return false;
-    if (event.kind !== "hazard") continue;
-    if (event.time - stageStart < EVENT_WARNING_SECONDS || near(event.time, GATE_CLEARANCE)) return false;
-    const lanes = rows.get(event.time) ?? new Set<number>();
-    lanes.add(event.lane);
-    rows.set(event.time, lanes);
-  }
-  let previous = stageStart;
-  let reachable = [0, 1, 2];
-  for (const [time, blocked] of [...rows.entries()].sort(([a], [b]) => a - b)) {
-    if (time - previous < 1.4 - EPSILON) return false;
-    reachable = [0, 1, 2].filter((lane) => !blocked.has(lane) && reachable.some((from) => Math.abs(lane - from) * LANE_CHANGE_SECONDS <= time - previous));
-    if (reachable.length === 0) return false;
-    previous = time;
-  }
-  return true;
+  return events.filter(inStage).every((event) =>
+    event.kind === "gate" || !near(event.time, event.kind === "cage" ? 1 : 0.45));
 }

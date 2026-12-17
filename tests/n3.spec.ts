@@ -2,12 +2,13 @@ import { expect, test, type Page } from "@playwright/test";
 import { CURRICULUM_VERSION, LEVEL_CHAPTERS } from "../src/data";
 import { completePreparation } from "./helpers/preparation";
 import { silenceSavePrompt } from "./helpers/savePrompt";
+import { skipTitle } from "./helpers/hub";
 
 test.beforeEach(({ page }) => silenceSavePrompt(page));
 
 async function unlockN3(page: Page) {
   await page.addInitScript(({ version, seals }) => {
-    Math.random = () => 0.999;
+    if (location.search.includes("gate=")) Math.random = () => 0.999;
     if (sessionStorage.getItem("kanji-dash-guest-v1")) return;
     sessionStorage.setItem("kanji-dash-guest-v1", JSON.stringify({ curriculumVersion: version,
       selectedLevel: "N3", clearedChapters: seals, gatesCleared: seals.length, unlockedChapters: [],
@@ -16,36 +17,30 @@ async function unlockN3(page: Page) {
 }
 
 test("N3 starts immediately while later runner and stack checkpoints stay locked", async ({ page }) => {
-  await page.goto("map", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("button", { name: "Save your progress" })).toBeEnabled();
-  await page.getByRole("button", { name: /^N3 / }).click();
-  await expect(page.getByRole("heading", { name: "The N3 Road", exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Prepare checkpoint" })).toHaveCount(1);
+  await skipTitle(page);
+  await page.goto("./", { waitUntil: "domcontentloaded" });
+  const picker = page.getByRole("combobox", { name: "Road" });
+  await expect(picker).toBeEnabled();
+  await picker.selectOption("N3");
+  await expect(page.locator("canvas[data-ready]")).toHaveAttribute("data-road", "N3");
+  await expect(picker.getByRole("option", { name: /^N3 · 0\/\d+ seals$/ })).toHaveCount(1);
   for (const mode of ["runner", "stack"]) {
     await page.goto(`run?mode=${mode}&gate=57`, { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "This N3 checkpoint is locked" })).toBeVisible();
   }
-  expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem("kanji-dash-guest-v1")!).coins)).toBe(0);
+  expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem("kanji-dash-guest-v1") ?? "{}").coins ?? 0)).toBe(0);
 });
 
 test("N4 completion opens N3 and its selection persists through collection, dojo and home", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await unlockN3(page);
-  await page.goto("map", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("button", { name: "Save your progress" })).toBeEnabled();
-  await page.getByRole("button", { name: /^N4 / }).click();
-  await expect(page.getByText("JLPT N4 kanji seal earned!", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Start the N3 road →", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "The N3 Road", exact: true })).toBeVisible();
+  await skipTitle(page);
+  await page.goto("./", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "You are on the N3 road", exact: true })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Road" })).toHaveValue("N3");
+  await expect(page.getByRole("combobox", { name: "Road" }).getByRole("option", { name: /^N4 · (\d+)\/\1 seals$/ })).toHaveCount(1);
   await expect(page.getByRole("link", { name: "Prepare checkpoint" })).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  expect(await page.locator(".journey-overview-bar").evaluate((grid) => {
-    const bounds = grid.getBoundingClientRect();
-    return [...grid.children].every((seal) => {
-      const rect = seal.getBoundingClientRect();
-      return rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1;
-    });
-  })).toBe(true);
   await page.screenshot({ path: testInfo.outputPath("n3-map.png") });
   await page.goto("collection", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("status")).toHaveText("341 kanji · All regions");

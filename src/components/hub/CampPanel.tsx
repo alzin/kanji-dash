@@ -5,8 +5,9 @@ import { InstallApp } from "@/components/InstallApp";
 import { MusicToggle } from "@/components/MusicToggle";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SoundToggle } from "@/components/SoundToggle";
-import { LEVELS, kanjiOfLevel } from "@/data";
+import { JOURNEY_STOPS, LEVELS, kanjiOfLevel } from "@/data";
 import { explorerRank } from "@/lib/expedition";
+import { journeySeals } from "@/lib/journey";
 import { dueCount, learningLevel, levelMasteryPct, selectLevel, streakCount, useSave } from "@/lib/srs";
 import { localDay, stackOf } from "@/lib/stack-progress";
 import { setTravelAnonymously, useTravellers } from "@/lib/travellers";
@@ -55,9 +56,8 @@ export function CampPanel({ onClose, onShowTitle }: { onClose: () => void; onSho
   const encountered = all.filter((k) => (save.progress[k.c]?.mastery ?? 0) > 0).length;
   const stack = stackOf(save), today = localDay();
   const quests = [
-    { title: "Walk today’s trail", detail: "About 5 minutes in the forest", done: save.streak.last === today, to: "/run", mode: "expedition" },
-    { title: "Type a reading from memory", detail: "No multiple choice", done: stack.quests.day === today && stack.quests.typed > 0, to: "/run", mode: "expedition" },
-    { title: "Trace a kanji", detail: "In the Stroke Dojo", done: stack.strokeDay === today, to: "/practice", mode: undefined },
+    { title: "Type a reading from memory", detail: "At a checkpoint seal", done: stack.quests.day === today && stack.quests.typed > 0, to: "/" },
+    { title: "Trace a kanji", detail: "In the Stroke Dojo", done: stack.strokeDay === today, to: "/practice" },
   ] as const;
   const completed = quests.filter((q) => q.done).length;
 
@@ -80,6 +80,7 @@ export function CampPanel({ onClose, onShowTitle }: { onClose: () => void; onSho
           <div><dt>Day streak</dt><dd data-testid="stat-streak">{streakCount(save)}</dd></div>
           <div><dt>Mon</dt><dd data-testid="stat-mon">{save.coins}</dd></div>
           <div><dt>Sessions</dt><dd data-testid="stat-runs">{save.runsCompleted}</dd></div>
+          <div><dt>Seals</dt><dd data-testid="stat-seals" aria-label={`${journeySeals(save)} of ${JOURNEY_STOPS.length} checkpoints earned`}>{journeySeals(save)}<small>/{JOURNEY_STOPS.length}</small></dd></div>
         </dl>
       </section>
 
@@ -90,7 +91,7 @@ export function CampPanel({ onClose, onShowTitle }: { onClose: () => void; onSho
         </div>
         <div className="camp-quests">
           {quests.map((q) => (
-            <Link key={q.title} to={q.to} search={q.mode ? { mode: q.mode } : {}} className="camp-quest" data-done={q.done || undefined}>
+            <Link key={q.title} to={q.to} className="camp-quest" data-done={q.done || undefined}>
               <span className="camp-quest-check" aria-hidden="true">{q.done ? "✓" : ""}</span>
               <span><strong>{q.title}</strong><small>{q.detail}</small></span>
               <span aria-hidden="true">›</span>

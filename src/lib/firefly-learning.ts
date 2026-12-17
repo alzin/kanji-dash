@@ -26,7 +26,6 @@ export type PlannedGate = {
   labels: [string, string, string];
   answer: 0 | 1 | 2;
   segments: PromptSegment[];
-  slow: boolean;
   resolved: boolean;
   correct?: boolean;
   graded?: boolean;
@@ -210,34 +209,27 @@ export function planGate(ledger: AdventureLedger, index: number): PlannedGate {
     : card.asks === 0 || graded || ledger.lastMiss === index - 1 || !listenable(kanji, vocab) ? "reading"
     : card.lastCorrect === false ? card.lastMode ?? "reading"
     : card.lastMode === "reading" ? "listen" : "reading";
-  const slow = intro || (card.origin === "fresh" && card.asks === 0);
   card.planned++;
   card.lastMode = mode;
   if (intro) { card.introducedAt = index; card.nextAt = index + SPACING.intro; }
   const kana = vocabKana(vocab), random = randomFrom((ledger.deck.seed ^ Math.imul(index + 1, 0x9e3779b1)) >>> 0);
-  let labels: [string, string, string], answer: 0 | 1 | 2;
-  if (mode === "intro") {
-    labels = [vocab.w, vocab.w, vocab.w];
-    answer = 1;
-  } else {
-    const word: WordCard = { kanji, vocab, kana };
-    const right = mode === "reading" ? kana : vocab.w;
-    const wrong = mode === "reading" ? readingChoices(word, random) : wordChoices(word, random, 2, [unlockedPool(ledger.deck), levelPool(ledger.deck.level)]);
-    for (const other of levelPool(ledger.deck.level)) {
-      if (wrong.length >= 2) break;
-      const label = mode === "reading" ? other.kana : other.vocab.w;
-      if (label !== right && !wrong.includes(label)) wrong.push(label);
-    }
-    labels = shuffle([right, ...wrong.slice(0, 2)], random) as [string, string, string];
-    answer = labels.indexOf(right) as 0 | 1 | 2;
+  const word: WordCard = { kanji, vocab, kana };
+  const right = mode === "listen" ? vocab.w : kana;
+  const wrong = mode !== "listen" ? readingChoices(word, random) : wordChoices(word, random, 2, [unlockedPool(ledger.deck), levelPool(ledger.deck.level)]);
+  for (const other of levelPool(ledger.deck.level)) {
+    if (wrong.length >= 2) break;
+    const label = mode !== "listen" ? other.kana : other.vocab.w;
+    if (label !== right && !wrong.includes(label)) wrong.push(label);
   }
-  const gate: PlannedGate = { index, kanji, vocab, kana, mode, labels, answer, segments: wordSegments(vocab, kanji), slow, resolved: false };
+  const labels = shuffle([right, ...wrong.slice(0, 2)], random) as [string, string, string];
+  const answer = labels.indexOf(right) as 0 | 1 | 2;
+  const gate: PlannedGate = { index, kanji, vocab, kana, mode, labels, answer, segments: wordSegments(vocab, kanji), resolved: false };
   ledger.gates.set(index, gate);
   return gate;
 }
 
 export function gateContent(gate: PlannedGate) {
-  return { labels: gate.labels, answer: gate.answer, card: gate.kanji.c, word: gate.vocab.w, mode: gate.mode, slow: gate.slow };
+  return { labels: gate.labels, answer: gate.answer, card: gate.kanji.c, word: gate.vocab.w, mode: gate.mode };
 }
 
 export function recordGate(ledger: AdventureLedger, result: { gate: number; correct: boolean }): boolean {
@@ -245,7 +237,7 @@ export function recordGate(ledger: AdventureLedger, result: { gate: number; corr
   const gate = ledger.gates.get(result.gate);
   if (!gate || gate.resolved) return false;
   const card = ledger.cards.get(gate.kanji.c)!;
-  const correct = gate.mode === "intro" || result.correct;
+  const correct = result.correct;
   gate.resolved = true;
   gate.correct = correct;
   card.lastAsked = result.gate;

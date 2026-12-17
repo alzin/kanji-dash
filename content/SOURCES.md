@@ -17,3 +17,7 @@ The runtime N3 and N2 roads use the separate dictionary-backed importer; see [N3
 ## Native review checklist
 
 For each sentence and passage, confirm natural Japanese, accurate translation, grammatical level, ruby boundaries (especially irregular readings), a single defensible blank within its candidate wave, and reasonable progression. Verb slots currently contain inflected forms; the future sentence composer must use those exact forms or explicitly teach the inflection. Record reviewer and review date before moving a draft into runtime data. Review the 12 theme passages as connected prose, not merely isolated sentences.
+
+## Stroke order
+
+Stroke order, direction and stroke shapes come from [KanjiVG](https://kanjivg.tagaini.net) by Ulrich Apel and contributors, licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). `scripts/build-strokes.ts` downloads each game kanji's KanjiVG file, flattens its stroke paths into simplified polylines and writes `src/data/strokes/*.json`. Those derived stroke files are distributed under the same CC BY-SA 3.0 licence. Rerun `npx tsx scripts/build-strokes.ts` after adding kanji; the unit tests fail if any kanji lacks stroke data or its stroke count disagrees with its card.
