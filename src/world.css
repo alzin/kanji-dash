@@ -2,21 +2,21 @@
 .forest-position {
   display: inline-block;
   margin-top: 10px;
-  color: #e9c580;
+  color: var(--gold-text);
   font-size: 11px;
   letter-spacing: .06em;
   text-decoration: none;
-  border-bottom: 1px solid #e9c58040;
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
   padding: 3px 0;
 }
 .world-position { max-width: min(380px, calc(100vw - 110px)); pointer-events: none; }
 .world-position a, .world-position button { pointer-events: auto; }
-.world-position-line { margin: 0 0 4px; color: #d7dcc4; font-size: 13px; line-height: 1.5; }
+.world-position-line { margin: 0 0 4px; color: var(--ink-soft); font-size: 13px; line-height: 1.5; }
 .world-position-line b { color: var(--f-gold); font-size: 15px; }
-.world-crowd { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin: 0 0 4px; color: #d7dcc4; font-size: 13px; line-height: 1.5; }
+.world-crowd { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin: 0 0 4px; color: var(--ink-soft); font-size: 13px; line-height: 1.5; }
 .world-crowd b { color: var(--f-gold); font-size: 15px; }
-.world-crowd i { width: 8px; height: 8px; margin-right: 2px; border-radius: 50%; background: #8fe39a; box-shadow: 0 0 6px #8fe39a; }
-.world-crowd button { min-height: 44px; margin-block: -10px; padding: 0 4px; color: #f1dfb0; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.world-crowd i { width: 8px; height: 8px; margin-right: 2px; border-radius: 50%; background: var(--sunken); box-shadow: 0 0 6px color-mix(in srgb, var(--ink) 14%, transparent); }
+.world-crowd button { min-height: 44px; margin-block: -10px; padding: 0 4px; color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .world-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .world-actions .forest-track,
 .forest-objective > .forest-track {
@@ -25,10 +25,10 @@
   gap: 8px;
   min-height: 44px;
   padding: 0 14px;
-  border: 1px solid #e6d49c40;
+  border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
   border-radius: 999px;
-  background: #183b32d0;
-  color: #f1dfb0;
+  background: color-mix(in srgb, var(--washi) 82%, transparent);
+  color: var(--ink);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: .03em;
@@ -41,8 +41,8 @@
 .world-actions .forest-track { margin: 0; }
 .forest-objective > .forest-track { display: flex; width: max-content; margin-top: 10px; }
 :is(.world-actions, .forest-objective) > .forest-track span { margin-left: 0; color: var(--f-gold); }
-.world-actions a.forest-track { border-color: #e9c58080; }
-:is(.world-actions, .forest-objective) > .forest-track:hover:not(:disabled) { background: #2c5243; border-color: #e9c580b0; }
+.world-actions a.forest-track { border-color: color-mix(in srgb, var(--gold) 50%, transparent); }
+:is(.world-actions, .forest-objective) > .forest-track:hover:not(:disabled) { background: var(--card); border-color: color-mix(in srgb, var(--gold) 69%, transparent); }
 :is(.world-actions, .forest-objective) > .forest-track:disabled { opacity: .5; cursor: default; }
 .world-top { display: contents; }
 
@@ -61,18 +61,18 @@
   gap: 1px;
   min-width: 64px;
   padding: 7px 6px;
-  border: 1px solid #e6d49c33;
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
   border-radius: 10px;
-  background: #183b32c8;
-  color: #c9d2bb;
+  background: color-mix(in srgb, var(--washi) 78%, transparent);
+  color: var(--ink-soft);
   cursor: pointer;
   backdrop-filter: blur(6px);
   transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
 }
 .world-roads button b { font-size: 14px; letter-spacing: .06em; }
 .world-roads button span { font-family: "Shippori Mincho B1", serif; font-size: 11px; }
-.world-roads button small { font-size: 11px; color: #a9b79f; font-variant-numeric: tabular-nums; }
-.world-roads button[aria-pressed="true"] { border-color: #eccb8a; background: #2a4a3ee8; color: #f7e3b4; }
+.world-roads button small { font-size: 11px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.world-roads button[aria-pressed="true"] { border-color: var(--gold); background: color-mix(in srgb, var(--card) 91%, transparent); color: var(--ink); }
 .world-roads button:disabled { cursor: default; opacity: .6; }
 
 .world-panel {
@@ -83,42 +83,42 @@
   max-height: min(78svh, 640px);
   overflow: auto;
   padding: 18px 20px 16px;
-  border: 1px solid #d7c59460;
+  border: 1px solid color-mix(in srgb, var(--gold) 38%, transparent);
   border-radius: 14px;
-  background: linear-gradient(150deg, #29483df2, #1a342cf2);
-  box-shadow: 0 24px 80px #0a1f1a80;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--card) 95%, transparent), color-mix(in srgb, var(--washi) 95%, transparent));
+  box-shadow: 0 24px 80px color-mix(in srgb, var(--ink) 15%, transparent);
   color: var(--f-cream);
   backdrop-filter: blur(10px);
   scrollbar-width: thin;
 }
 .world-panel h2 { margin: 8px 0 6px; font: 600 24px/1.3 "Shippori Mincho B1", serif; letter-spacing: -0.03em; }
-.world-panel h2 small { display: block; color: #bcc6ae; font-size: 14px; font-weight: 500; }
-.world-panel p { color: #c3cdb7; font-size: 13px; line-height: 1.7; margin: 8px 0 12px; }
-.world-panel .world-kanji { margin: 6px 0 10px; color: #f6ead0; font-family: "Shippori Mincho B1", serif; font-size: 26px; letter-spacing: .22em; }
-.world-panel .world-fine { margin: 6px 0 8px; font-size: 12px; color: #aebba4; }
-.world-meter { height: 6px; overflow: hidden; border-radius: 999px; background: #0f2722; }
-.world-meter span { display: block; height: 100%; border-radius: inherit; background: #eccb8a; }
-.world-panel .checkpoint-rail { --rail-on: #efcb7e; --rail-off: #f5e9c826; --rail-text: #a9c2b8; --rail-now: #efcb7e; margin-bottom: 14px; }
+.world-panel h2 small { display: block; color: var(--ink-soft); font-size: 14px; font-weight: 500; }
+.world-panel p { color: var(--ink-soft); font-size: 13px; line-height: 1.7; margin: 8px 0 12px; }
+.world-panel .world-kanji { margin: 6px 0 10px; color: var(--ink); font-family: "Shippori Mincho B1", serif; font-size: 26px; letter-spacing: .22em; }
+.world-panel .world-fine { margin: 6px 0 8px; font-size: 12px; color: var(--ink-soft); }
+.world-meter { height: 6px; overflow: hidden; border-radius: 999px; background: var(--washi); }
+.world-meter span { display: block; height: 100%; border-radius: inherit; background: var(--jade); }
+.world-panel .checkpoint-rail { --rail-on: var(--jade); --rail-off: var(--line); --rail-text: var(--ink-soft); --rail-now: var(--jade); margin-bottom: 14px; }
 .world-panel .forest-primary { width: 100%; text-decoration: none; }
-.world-sealed { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; color: #f0d79f !important; font-weight: 700; }
+.world-sealed { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; color: var(--gold-text) !important; font-weight: 700; }
 .world-sealed .forest-text-button { margin: 0; }
 .world-steps { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; }
 .world-steps button {
   min-height: 44px;
   padding: 0 12px;
-  border: 1px solid #e6d49c33;
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
   border-radius: 8px;
-  background: #f2dfb20d;
-  color: #d9dcc4;
+  background: color-mix(in srgb, var(--card) 5%, transparent);
+  color: var(--ink);
   font-size: 12px;
   cursor: pointer;
 }
 .world-steps button:disabled { opacity: .35; cursor: default; }
 .world-panel .world-keys { display: none; }
 @media (hover: hover) and (pointer: fine) {
-  .world-panel .world-keys { display: flex; justify-content: center; gap: 14px; margin: 12px 0 0; color: #aebba4; font-size: 11px; letter-spacing: .03em; }
+  .world-panel .world-keys { display: flex; justify-content: center; gap: 14px; margin: 12px 0 0; color: var(--ink-soft); font-size: 11px; letter-spacing: .03em; }
   .world-keys span { display: inline-flex; align-items: center; gap: 4px; }
-  .world-keys kbd { min-width: 20px; padding: 2px 5px; border: 1px solid #d2d8b545; border-radius: 4px; background: #152e29a8; color: #d9dcc4; font: inherit; font-size: 10px; text-align: center; }
+  .world-keys kbd { min-width: 20px; padding: 2px 5px; border: 1px solid color-mix(in srgb, var(--line) 27%, transparent); border-radius: 4px; background: color-mix(in srgb, var(--washi) 66%, transparent); color: var(--ink); font: inherit; font-size: 10px; text-align: center; }
 }
 
 @media (min-width: 701px) and (max-width: 1180px) {

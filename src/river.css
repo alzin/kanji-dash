@@ -1,13 +1,13 @@
 .river-session,
 .river-game {
-  --river-ink: #102d2b;
-  --river-gold: #e8c985;
-  --river-text: #eee8ce;
-  --river-muted: #a8bdab;
+  --river-ink: var(--ink);
+  --river-gold: var(--gold-text);
+  --river-text: var(--ink);
+  --river-muted: var(--ink-soft);
   color: var(--river-text);
   background:
-    radial-gradient(ellipse at 50% 35%, #38564642, transparent 65%),
-    linear-gradient(125deg, #102a28, #1f3f32 50%, #102a28);
+    radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--card) 26%, transparent), transparent 65%),
+    linear-gradient(125deg, var(--washi), var(--washi) 50%, var(--washi));
   font-family: "Zen Kaku Gothic New", sans-serif;
 }
 .river-game {
@@ -30,7 +30,7 @@
   background: repeating-linear-gradient(
     110deg,
     transparent 0 160px,
-    #91bc8420 161px,
+    color-mix(in srgb, var(--sunken) 13%, transparent) 161px,
     transparent 162px 260px
   );
   mask-image: linear-gradient(#0005, transparent 65%);
@@ -44,7 +44,7 @@
 }
 .river-game button:focus-visible,
 .river-session a:focus-visible {
-  outline: 2px solid #ffe2a0;
+  outline: 2px solid var(--line);
   outline-offset: 3px;
 }
 .river-header {
@@ -62,10 +62,10 @@
     27px "Shippori Mincho B1",
     serif;
   margin: 5px 0 0;
-  color: #f4edcf;
+  color: var(--ink);
 }
 .river-header .forest-eyebrow {
-  color: #bfcba2;
+  color: var(--ink-soft);
   font-size: 10px;
 }
 .river-header-actions {
@@ -76,12 +76,12 @@
   color: var(--river-muted);
 }
 .river-header-actions button {
-  border: 1px solid #c5d3a638;
-  background: #153b31;
+  border: 1px solid color-mix(in srgb, var(--line) 22%, transparent);
+  background: var(--washi);
   border-radius: 50%;
   width: 44px;
   height: 44px;
-  color: #e9dbb0;
+  color: var(--ink);
   font-size: 20px;
 }
 .river-layout {
@@ -104,7 +104,7 @@
 }
 .river-story h2 {
   white-space: pre-line;
-  color: #f2e8bf;
+  color: var(--ink);
   font:
     clamp(28px, 3vw, 43px) / 1.2 "Shippori Mincho B1",
     serif;
@@ -122,7 +122,7 @@
   flex-wrap: wrap;
   font-size: 10px;
   margin-top: 32px;
-  color: #8eaa97;
+  color: var(--ink-soft);
 }
 .river-route b {
   color: var(--river-gold);
@@ -137,7 +137,7 @@
   gap: 5px;
   background: linear-gradient(
     transparent 0 18%,
-    #598c8233 19% 78%,
+    color-mix(in srgb, var(--card) 20%, transparent) 19% 78%,
     transparent 80%
   );
 }
@@ -145,32 +145,32 @@
   height: 15px;
   width: 21%;
   max-width: 48px;
-  background: #485e48;
+  background: var(--card);
   transform: rotate(-8deg);
-  border: 1px solid #89906b;
-  box-shadow: 0 9px #0e2d2988;
+  border: 1px solid var(--line);
+  box-shadow: 0 9px color-mix(in srgb, var(--ink) 16%, transparent);
   z-index: 1;
 }
 .river-bridge-art i.lit {
-  background: #e8c37b;
-  border-color: #ffe3a7;
-  box-shadow: 0 0 22px #eacc8344;
+  background: var(--jade);
+  border-color: var(--line);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--ink) 8%, transparent);
 }
 .river-bridge-art span {
   position: absolute;
   font: 80px serif;
-  color: #a2bca419;
+  color: color-mix(in srgb, var(--ink-soft) 10%, transparent);
 }
 .river-progress {
   height: 4px;
-  background: #bccb9822;
+  background: color-mix(in srgb, var(--sunken) 13%, transparent);
   border-radius: 4px;
   overflow: hidden;
 }
 .river-progress > span {
   display: block;
   height: 100%;
-  background: #d5bf7b;
+  background: var(--jade);
   transition: width 0.4s;
 }
 .river-story .river-progress-label {
@@ -187,12 +187,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #c6d1b7;
+  color: var(--ink-soft);
   font-size: 12px;
   padding: 0 4px;
 }
 .river-score b {
-  color: #ebd194;
+  color: var(--gold-text);
   font-variant-numeric: tabular-nums;
 }
 .river-mobile-progress {
@@ -203,17 +203,17 @@
   height: 66px;
 }
 .river-prompt {
-  border: 1px solid #becc9d45;
+  border: 1px solid color-mix(in srgb, var(--line) 27%, transparent);
   border-radius: 12px 12px 4px 4px;
-  color: #f7e9bd;
+  color: var(--ink);
   padding: 10px;
-  background: linear-gradient(145deg, #3d5641, #243f33);
+  background: linear-gradient(145deg, var(--card), var(--washi));
   box-shadow: inset 0 1px #fff2;
   min-height: 94px;
 }
 .river-prompt > span {
   display: block;
-  color: #c3d0ad;
+  color: var(--ink-soft);
   text-transform: uppercase;
   font-size: 10px;
   letter-spacing: 0.15em;
@@ -228,20 +228,20 @@
 .river-prompt small {
   display: block;
   font-size: 10px;
-  color: #b8c8ab;
+  color: var(--ink-soft);
   min-height: 14px;
 }
 .river-board {
   flex: 1;
   min-height: 180px;
   position: relative;
-  border: 2px solid #8e976345;
+  border: 2px solid color-mix(in srgb, var(--line) 27%, transparent);
   border-radius: 6px;
   overflow: hidden;
   touch-action: none;
   box-shadow:
-    0 16px 40px #021b234d,
-    0 0 0 4px #0d292c;
+    0 16px 40px color-mix(in srgb, var(--ink) 9%, transparent),
+    0 0 0 4px color-mix(in srgb, var(--ink) 14%, transparent);
 }
 .river-canvas {
   position: absolute;
@@ -255,8 +255,8 @@
 .river-loading {
   position: absolute;
   inset: 0;
-  background: #15352e;
-  color: #e7d9ae;
+  background: var(--washi);
+  color: var(--gold-text);
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -267,7 +267,7 @@
 .river-loading button {
   min-height: 44px;
   padding: 8px 16px;
-  border: 1px solid #b3be91;
+  border: 1px solid var(--line);
   border-radius: 8px;
 }
 .river-columns {
@@ -279,31 +279,31 @@
 .river-columns button {
   min-width: 0;
   min-height: 44px;
-  border: 1px solid #84966d66;
+  border: 1px solid color-mix(in srgb, var(--line) 40%, transparent);
   border-radius: 5px 5px 10px 10px;
-  color: #d3c89e;
-  background: #2b4936;
+  color: var(--gold-text);
+  background: var(--card);
   font: 14px serif;
-  box-shadow: inset 0 1px #d8d09a22;
+  box-shadow: inset 0 1px color-mix(in srgb, var(--ink) 4%, transparent);
 }
 .river-columns button:hover {
-  background: #466348;
+  background: var(--card);
 }
 .river-columns button:active {
-  background: #b2a46b;
-  color: #16362b;
+  background: var(--jade);
+  color: var(--on-jade);
 }
 .river-feedback {
   font-size: 11px;
   line-height: 1.5;
   min-height: 32px;
   text-align: center;
-  color: #b7c5a8;
+  color: var(--ink-soft);
   display: grid;
   place-items: center;
 }
 .river-miss {
-  color: #ffd29c;
+  color: var(--ink);
 }
 .river-controls {
   display: flex;
@@ -312,12 +312,12 @@
   gap: 6px;
 }
 .river-controls > button {
-  border: 1px solid #84966d66;
+  border: 1px solid color-mix(in srgb, var(--line) 40%, transparent);
   min-height: 44px;
   border-radius: 8px;
   padding: 8px 12px;
-  background: #1b3a31;
-  color: #d7d2b0;
+  background: var(--washi);
+  color: var(--gold-text);
   font-size: 11px;
 }
 .river-controls > button span {
@@ -330,13 +330,13 @@
   white-space: nowrap;
 }
 .river-controls > .river-drop {
-  background: #d7bd7c;
-  color: #243a2d;
+  background: var(--jade);
+  color: var(--on-jade);
   font-weight: 700;
   min-width: 85px;
 }
 .river-controls button[aria-pressed="true"] {
-  border-color: #b9bf93;
+  border-color: var(--line);
 }
 .river-aki {
   display: grid;
@@ -345,14 +345,14 @@
   height: 76px;
   margin-bottom: 23px;
   font: 38px serif;
-  color: #efcd8e;
-  background: #58734838;
-  border: 1px solid #a7b68244;
+  color: var(--gold-text);
+  background: color-mix(in srgb, var(--card) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--line) 27%, transparent);
   border-radius: 40% 40% 50% 50%;
 }
 .river-companion .forest-eyebrow {
   font-size: 10px;
-  color: #d4c98e;
+  color: var(--gold-text);
 }
 .river-companion > p {
   margin: 16px 0;
@@ -364,29 +364,29 @@
   margin: 30px 0;
 }
 .river-next > span:not(:first-child) {
-  border-bottom: 1px solid #b0c19529;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 16%, transparent);
   padding: 8px 0;
   font:
     19px "Shippori Mincho B1",
     serif;
-  color: #d8dbbb;
+  color: var(--gold-text);
 }
 .river-calm {
   display: block;
   width: 100%;
   min-height: 48px;
   text-align: left;
-  border: 1px solid #b1c68b44;
+  border: 1px solid color-mix(in srgb, var(--line) 27%, transparent);
   border-radius: 8px;
   padding: 10px 12px;
   font-size: 12px;
-  color: #e2d4a8;
+  color: var(--gold-text);
   margin: 18px 0;
-  background: #31533c55;
+  background: color-mix(in srgb, var(--card) 33%, transparent);
 }
 .river-calm small {
   display: block;
-  color: #a7bd9e;
+  color: var(--ink-soft);
   font-size: 10px;
   margin-top: 3px;
 }
@@ -394,11 +394,11 @@
 .river-fine {
   font-size: 11px;
   line-height: 1.8;
-  color: #a6b79e;
+  color: var(--ink-soft);
 }
 .river-companion .river-keyboard {
   font-size: 10px;
-  color: #8ca78e;
+  color: var(--ink-soft);
   line-height: 2;
   margin-top: 26px;
 }
@@ -408,7 +408,7 @@
   padding: 0;
   overflow: hidden;
   max-height: calc(100dvh - 32px);
-  background: #16372e;
+  background: var(--washi);
 }
 .forest-crossing-dialog:has(.river-intro) {
   width: min(530px, calc(100vw - 24px));
@@ -432,12 +432,12 @@
   line-height: 1.85;
   font-size: 14px;
   margin: 18px 0;
-  color: #beccb2;
+  color: var(--ink-soft);
 }
 .river-intro-seal {
   display: block;
   font: 65px serif;
-  color: #d6bd7b;
+  color: var(--gold-text);
   margin: 20px 0;
 }
 .river-intro .forest-primary {
@@ -451,9 +451,9 @@
   margin: 20px 0;
 }
 .river-example span {
-  background: #36583f;
-  border: 1px solid #a9b17a77;
-  color: #eee0b0;
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--line) 47%, transparent);
+  color: var(--ink);
   border-radius: 8px;
   padding: 14px 20px;
   font:
@@ -461,14 +461,14 @@
     serif;
 }
 .river-example i {
-  color: #cebb7e;
+  color: var(--gold-text);
 }
 .river-help ol {
   margin: 20px 0;
   padding-left: 24px;
   list-style: decimal;
   line-height: 1.9;
-  color: #c7d0b7;
+  color: var(--ink-soft);
   font-size: 13px;
 }
 .river-help .forest-primary,
@@ -481,32 +481,32 @@
 }
 .river-session .stack-page {
   position: relative;
-  color: #e8e0c2;
+  color: var(--ink);
   background: transparent;
 }
 .river-session .stack-page .text-muted-foreground {
-  color: #afc2a6;
+  color: var(--ink-soft);
 }
 .river-session .stack-page .bg-card {
-  background: #284c39;
+  background: var(--card);
 }
 .river-session .stack-page .bg-secondary {
-  background: #37553d;
+  background: var(--card);
 }
 .river-session .stack-page .text-primary {
-  color: #ebca84;
+  color: var(--gold-text);
 }
-.river-session .stack-page .text-success { color: #b5d5a8; }
-.river-session .stack-page .text-accent { color: #b5cadd; }
+.river-session .stack-page .text-success { color: var(--ink-soft); }
+.river-session .stack-page .text-accent { color: var(--ink-soft); }
 .river-session .stack-page .bg-primary {
-  background: #ddc07b;
-  color: #223b2c;
+  background: var(--jade);
+  color: var(--on-jade);
 }
 .river-session .stack-page .border-border {
-  border-color: #97aa7655;
+  border-color: color-mix(in srgb, var(--line) 33%, transparent);
 }
 .river-session .stack-page input {
-  color: #f5e8bd;
+  color: var(--ink);
 }
 @media (max-width: 1000px) {
   .river-layout {
@@ -585,7 +585,7 @@
     max-height: none;
   }
   .forest-crossing-dialog:has(.river-intro) {
-    border: 1px solid #adbc7844;
+    border: 1px solid color-mix(in srgb, var(--line) 27%, transparent);
     border-radius: 12px;
     max-height: calc(100dvh - 24px);
     overflow-y: auto;

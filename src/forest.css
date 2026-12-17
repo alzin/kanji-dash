@@ -1,15 +1,15 @@
 .forest-game,
 .forest-title {
-  --f-cream: #f4e8cc;
-  --f-muted: #bdc7ad;
-  --f-gold: #e9c580;
-  --f-dark: #182f2a;
+  --f-cream: var(--ink);
+  --f-muted: var(--ink-soft);
+  --f-gold: var(--gold-text);
+  --f-dark: var(--washi);
   position: relative;
   width: 100%;
   height: 100svh;
   min-height: 420px;
   overflow: hidden;
-  background: #27483d;
+  background: var(--card);
   color: var(--f-cream);
   font-family: "Zen Kaku Gothic New", sans-serif;
   isolation: isolate;
@@ -67,7 +67,7 @@
   font-size: 10px;
   letter-spacing: 0.16em;
   font-weight: 500;
-  color: #c4cdb9;
+  color: var(--ink-soft);
   margin-top: 4px;
 }
 .forest-seal {
@@ -75,18 +75,18 @@
   place-items: center;
   width: 42px;
   height: 46px;
-  color: #edd5a7;
-  border: 1px solid #d9be8166;
+  color: var(--gold-text);
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
   font-family: serif;
   font-size: 25px;
   border-radius: 3px 3px 15px 3px;
-  background: #1c383033;
+  background: color-mix(in srgb, var(--washi) 20%, transparent);
 }
 .brand-mark {
   flex: none;
   width: 48px;
   height: 48px;
-  filter: drop-shadow(0 2px 6px #0b1d1766);
+  filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--ink) 12%, transparent));
 }
 .forest-hud-right {
   display: flex;
@@ -98,15 +98,15 @@
   place-items: center;
   min-width: 44px;
   height: 44px;
-  border: 1px solid #e6d49c33;
-  background: #183b32b8;
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  background: color-mix(in srgb, var(--washi) 72%, transparent);
   color: var(--f-cream);
   border-radius: 8px;
   font-size: 22px;
   cursor: pointer;
 }
 .forest-icon-button:hover {
-  background: #385444;
+  background: var(--card);
 }
 .forest-motes {
   margin-right: 12px;
@@ -126,7 +126,7 @@
   position: absolute;
   top: 120px;
   left: 42px;
-  text-shadow: 0 2px 8px #122d29;
+  text-shadow: 0 2px 8px var(--washi);
 }
 .forest-eyebrow {
   font-size: 10px;
@@ -152,7 +152,7 @@
   display: flex;
   gap: 18px;
   font-size: 12px;
-  color: #b1c0aa;
+  color: var(--ink-soft);
 }
 .forest-seals span {
   display: flex;
@@ -165,17 +165,17 @@
   line-height: 20px;
 }
 .forest-seals .active {
-  color: #f5dcaa;
+  color: var(--ink);
 }
 .forest-seals .done {
-  color: #b9dcaf;
+  color: var(--ink-soft);
 }
 .forest-track {
   font-size: 11px;
   letter-spacing: 0.04em;
   margin-top: 14px;
-  color: #e5d4a7;
-  border-bottom: 1px solid #c8ba893f;
+  color: var(--gold-text);
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
   padding: 5px 0;
   cursor: pointer;
 }
@@ -191,7 +191,7 @@
   right: 42px;
   top: 135px;
   text-align: center;
-  color: #e4dabda8;
+  color: color-mix(in srgb, var(--ink) 66%, transparent);
   pointer-events: none;
 }
 .forest-location > span {
@@ -214,7 +214,7 @@
   width: 1px;
   height: 36px;
   margin: 16px auto;
-  background: linear-gradient(#d5c08799, transparent);
+  background: linear-gradient(color-mix(in srgb, var(--jade) 60%, transparent), transparent);
 }
 .forest-bottom {
   position: absolute;
@@ -235,11 +235,11 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  background: #15352ee8;
-  border: 1px solid #d5c19140;
+  background: color-mix(in srgb, var(--washi) 91%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
   border-radius: 14px;
   padding: 10px 48px 12px 0;
-  box-shadow: 0 10px 50px #07251d44;
+  box-shadow: 0 10px 50px color-mix(in srgb, var(--ink) 8%, transparent);
   max-width: 460px;
   backdrop-filter: blur(10px);
 }
@@ -257,21 +257,21 @@
 }
 .forest-guide small {
   font-size: 10px;
-  color: #a9b9a5;
+  color: var(--ink-soft);
   margin-left: 9px;
 }
 .forest-guide p {
   font-size: 13px;
   line-height: 1.65;
   margin: 6px 0 0;
-  color: #e1e5ce;
+  color: var(--ink-soft);
 }
 .forest-guide button {
   position: absolute;
   right: 2px;
   top: 2px;
   font-size: 22px;
-  color: #d5d1b5;
+  color: var(--ink-soft);
   width: 44px;
   height: 44px;
   cursor: pointer;
@@ -280,18 +280,18 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  color: #e2e5cebf;
+  color: color-mix(in srgb, var(--ink) 75%, transparent);
   font-size: 12px;
   letter-spacing: 0.04em;
 }
 .forest-controls i {
   height: 12px;
   width: 1px;
-  background: #e2e5ce55;
+  background: color-mix(in srgb, var(--card) 33%, transparent);
 }
 .forest-controls kbd {
-  background: #152e29a8;
-  border: 1px solid #d2d8b545;
+  background: color-mix(in srgb, var(--washi) 66%, transparent);
+  border: 1px solid color-mix(in srgb, var(--line) 27%, transparent);
   border-radius: 4px;
   padding: 3px 6px;
   font-family: inherit;
@@ -302,17 +302,17 @@
   justify-content: space-between;
   align-items: center;
   gap: 24px;
-  background: #eccb8a;
-  color: #243e32;
-  border: 1px solid #fae1aa;
+  background: var(--jade);
+  color: var(--on-jade);
+  border: 1px solid var(--line);
   border-radius: 7px;
   padding: 15px 22px;
   min-height: 52px;
   font-size: 14px;
   font-weight: 800;
   box-shadow:
-    0 3px 0 #a1814c,
-    0 8px 25px #102c2340;
+    0 3px 0 color-mix(in srgb, var(--ink) 14%, transparent),
+    0 8px 25px color-mix(in srgb, var(--ink) 8%, transparent);
   cursor: pointer;
   text-decoration: none;
   transition:
@@ -320,7 +320,7 @@
     transform 0.16s;
 }
 .forest-primary:hover {
-  background: #f6dca5;
+  background: var(--jade-hover);
   transform: translateY(-1px);
 }
 .forest-primary:active {
@@ -343,7 +343,7 @@
   font-family: inherit;
   display: grid;
   place-items: center;
-  border: 1px solid #28422d55;
+  border: 1px solid color-mix(in srgb, var(--line) 33%, transparent);
   border-radius: 3px;
   font-size: 10px;
   width: 23px;
@@ -351,19 +351,19 @@
 }
 .forest-toast {
   padding: 12px 22px;
-  border: 1px solid #ccb98766;
-  background: #183d34ed;
-  color: #f2dca8;
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+  background: color-mix(in srgb, var(--washi) 93%, transparent);
+  color: var(--ink);
   font-size: 13px;
   text-align: center;
   border-radius: 8px;
   max-width: 480px;
-  box-shadow: 0 8px 30px #102c2366;
+  box-shadow: 0 8px 30px color-mix(in srgb, var(--ink) 12%, transparent);
 }
 .forest-loading {
   position: absolute;
   inset: 0;
-  background: #213f35;
+  background: var(--washi);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -373,13 +373,13 @@
 }
 .forest-loading p {
   font-size: 13px;
-  color: #c6ceaf;
+  color: var(--ink-soft);
 }
 .forest-load-error {
   position: fixed;
   inset: 0;
-  background: #213f35;
-  color: #f4e8cc;
+  background: var(--washi);
+  color: var(--ink);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -395,16 +395,16 @@
   cursor: pointer;
 }
 .forest-dialog {
-  --f-cream: #f4e8cc;
-  --f-muted: #bdc7ad;
-  --f-gold: #e9c580;
+  --f-cream: var(--ink);
+  --f-muted: var(--ink-soft);
+  --f-gold: var(--gold-text);
   color: var(--f-cream);
-  background: linear-gradient(150deg, #29483d, #1a342c);
-  border: 1px solid #d7c59460;
+  background: linear-gradient(150deg, var(--card), var(--washi));
+  border: 1px solid color-mix(in srgb, var(--gold) 38%, transparent);
   border-radius: 14px;
   box-shadow:
-    0 30px 120px #071c19aa,
-    inset 0 0 0 5px #e9ce9710;
+    0 30px 120px color-mix(in srgb, var(--ink) 20%, transparent),
+    inset 0 0 0 5px color-mix(in srgb, var(--ink) 2%, transparent);
   width: min(490px, calc(100vw - 32px));
   max-height: calc(100svh - 40px);
   padding: 30px;
@@ -412,10 +412,10 @@
   overflow: auto;
   font-family: "Zen Kaku Gothic New", sans-serif;
   scrollbar-width: thin;
-  scrollbar-color: #7c8962 transparent;
+  scrollbar-color: var(--ink-soft) transparent;
 }
 .forest-dialog::backdrop {
-  background: #0b242c80;
+  background: color-mix(in srgb, var(--washi) 50%, transparent);
   backdrop-filter: blur(3px);
 }
 .forest-dialog-top {
@@ -429,9 +429,9 @@
   height: 44px;
   min-width: 44px;
   cursor: pointer;
-  color: #c7cbb0;
+  color: var(--ink-soft);
   border-radius: 5px;
-  background: #f2dfb209;
+  background: color-mix(in srgb, var(--card) 4%, transparent);
 }
 .forest-dialog h2 {
   font:
@@ -441,7 +441,7 @@
   margin: 10px 0 12px;
 }
 .forest-dialog p {
-  color: #c3cdb7;
+  color: var(--ink-soft);
   font-size: 13px;
   line-height: 1.75;
   margin: 10px 0 16px;
@@ -451,14 +451,14 @@
 }
 .forest-word-list {
   margin: 22px 0;
-  border-top: 1px solid #d8cfab26;
+  border-top: 1px solid color-mix(in srgb, var(--gold) 15%, transparent);
 }
 .forest-word-list > div {
   display: flex;
   align-items: center;
   gap: 20px;
   padding: 13px 0;
-  border-bottom: 1px solid #d8cfab26;
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 15%, transparent);
 }
 .forest-word-list strong {
   font:
@@ -471,18 +471,18 @@
 }
 .forest-word-list span {
   font-size: 15px;
-  color: #e7d8b1;
+  color: var(--ink);
 }
 .forest-word-list small {
   display: block;
   font-size: 12px;
   margin-top: 3px;
-  color: #b2c2ab;
+  color: var(--ink-soft);
 }
 .forest-word-list button {
-  color: #e0c994 !important;
-  background: #e0c99412 !important;
-  border-color: #e0c99433 !important;
+  color: var(--gold-text) !important;
+  background: color-mix(in srgb, var(--jade) 7%, transparent) !important;
+  border-color: color-mix(in srgb, var(--gold) 20%, transparent) !important;
 }
 .forest-fine {
   font-size: 11px !important;
@@ -507,7 +507,7 @@
   border-radius: 2px;
 }
 .forest-encounter-progress .complete {
-  background: #dcc084;
+  background: var(--jade);
 }
 .forest-question {
   text-align: center;
@@ -515,15 +515,15 @@
     500 62px/1.45 "Shippori Mincho B1",
     serif;
   letter-spacing: 0.06em;
-  color: #f1e4c2;
+  color: var(--ink);
   padding: 5px 0 22px;
-  text-shadow: 0 4px 20px #0c281f66;
+  text-shadow: 0 4px 20px color-mix(in srgb, var(--washi) 40%, transparent);
 }
 .forest-question.correct {
-  color: #e7d498;
+  color: var(--gold-text);
 }
 .forest-question.learning {
-  color: #d4c6a4;
+  color: var(--gold-text);
 }
 .forest-answers {
   display: grid;
@@ -533,23 +533,23 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  border: 1px solid #9cac8266;
-  background: #45604a44;
+  border: 1px solid color-mix(in srgb, var(--line) 40%, transparent);
+  background: color-mix(in srgb, var(--card) 27%, transparent);
   border-radius: 7px;
   padding: 12px 14px;
   min-height: 49px;
-  color: #eee5ca;
+  color: var(--ink);
   font-size: 16px;
   text-align: left;
   cursor: pointer;
 }
 .forest-answers button:not(:disabled):hover {
-  border-color: #e2c68c;
-  background: #a4b47426;
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--sunken) 15%, transparent);
 }
 .forest-answers kbd {
-  color: #b4bd9a;
-  border: 1px solid #b9c5a033;
+  color: var(--ink-soft);
+  border: 1px solid color-mix(in srgb, var(--line) 20%, transparent);
   display: grid;
   place-items: center;
   width: 24px;
@@ -562,8 +562,8 @@
   flex: 1;
 }
 .forest-answers .correct {
-  border-color: #a0bb77;
-  background: #7a9c4333;
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--card) 20%, transparent);
 }
 .forest-answers .wrong {
   border-color: #c79272;
@@ -579,7 +579,7 @@
 }
 .forest-hint button {
   font-size: 12px;
-  color: #c7c3a2;
+  color: var(--ink-soft);
   padding: 12px;
   cursor: pointer;
   text-decoration: underline;
@@ -587,12 +587,12 @@
 }
 .forest-hint p {
   font-size: 13px;
-  color: #ecdaad;
+  color: var(--ink);
 }
 .forest-hint small {
   display: block;
   font-size: 11px;
-  color: #b8c4a9;
+  color: var(--ink-soft);
   margin-top: 6px;
 }
 .forest-feedback {
@@ -600,7 +600,7 @@
 }
 .forest-feedback > strong {
   font-size: 14px;
-  color: #efd497;
+  color: var(--gold-text);
 }
 .forest-feedback p {
   font-size: 12px;
@@ -608,7 +608,7 @@
 }
 .forest-feedback > small {
   display: block;
-  color: #bfccaf;
+  color: var(--ink-soft);
   font-size: 12px;
   line-height: 1.6;
   margin-bottom: 14px;
@@ -622,8 +622,8 @@
   gap: 10px;
   margin-top: 20px;
   padding-top: 14px;
-  border-top: 1px solid #bac69d26;
-  color: #c6caa7;
+  border-top: 1px solid color-mix(in srgb, var(--line) 15%, transparent);
+  color: var(--ink-soft);
   font-size: 10px;
 }
 .forest-recall {
@@ -631,9 +631,9 @@
   gap: 10px;
 }
 .forest-recall input {
-  background: #162e29;
-  color: #f7e6c2;
-  border: 1px solid #bcc99a66;
+  background: var(--washi);
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--line) 40%, transparent);
   border-radius: 7px;
   padding: 13px 16px;
   min-width: 0;
@@ -642,7 +642,7 @@
   width: 100%;
 }
 .forest-recall input::placeholder {
-  color: #a6b89c;
+  color: var(--ink-soft);
   font-size: 14px;
 }
 .forest-text-button {
@@ -650,7 +650,7 @@
   margin: 20px auto 0;
   text-align: center;
   font-size: 12px;
-  color: #cbd0b6;
+  color: var(--ink-soft);
   text-decoration: underline;
   text-underline-offset: 4px;
   cursor: pointer;
@@ -670,8 +670,8 @@
   margin-top: 24px;
 }
 .forest-audio button {
-  color: #d9d8b8 !important;
-  background: #344f3f !important;
+  color: var(--gold-text) !important;
+  background: var(--card) !important;
 }
 .forest-results {
   text-align: center;
@@ -682,9 +682,9 @@
   margin: 0 auto 22px;
   width: 70px;
   height: 76px;
-  border: 2px solid #d7bc7c;
+  border: 2px solid var(--gold);
   border-radius: 6px 6px 24px 6px;
-  color: #ead19b;
+  color: var(--gold-text);
   font: 40px serif;
   transform: rotate(-6deg);
 }
@@ -693,24 +693,24 @@
   grid-template-columns: repeat(3, 1fr);
   padding: 20px 0;
   margin: 22px 0;
-  border-block: 1px solid #c9c7a233;
+  border-block: 1px solid color-mix(in srgb, var(--line) 20%, transparent);
 }
 .forest-result-stats b {
   display: block;
   font:
     34px "Shippori Mincho B1",
     serif;
-  color: #ecd09b;
+  color: var(--gold-text);
 }
 .forest-result-stats b small {
   font-size: 16px;
-  color: #a9bc9f;
+  color: var(--ink-soft);
 }
 .forest-result-stats span {
   display: block;
   margin-top: 8px;
   font-size: 10px;
-  color: #b9c7aa;
+  color: var(--ink-soft);
 }
 .forest-discoveries {
   display: flex;
@@ -725,7 +725,7 @@
 .forest-discoveries small {
   display: block;
   font: 10px sans-serif;
-  color: #bcc7ac;
+  color: var(--ink-soft);
   margin-top: 6px;
   max-width: 85px;
 }
@@ -735,13 +735,13 @@
   z-index: -1;
   pointer-events: none;
   background:
-    linear-gradient(90deg, #142f2eee 0%, #183a30cc 28%, #17382b22 68%),
+    linear-gradient(90deg, color-mix(in srgb, var(--washi) 93%, transparent) 0%, color-mix(in srgb, var(--washi) 80%, transparent) 28%, color-mix(in srgb, var(--washi) 13%, transparent) 68%),
     linear-gradient(
       180deg,
-      #102d2c88,
+      color-mix(in srgb, var(--washi) 53%, transparent),
       transparent 30%,
       transparent 75%,
-      #0b272dcc
+      color-mix(in srgb, var(--washi) 80%, transparent)
     );
 }
 .forest-title-header {
@@ -766,7 +766,7 @@
 .forest-title-copy > .forest-eyebrow i {
   width: 17px;
   height: 1px;
-  background: #dfc28a;
+  background: var(--jade);
 }
 .forest-title-copy h1 {
   font:
@@ -777,13 +777,13 @@
 }
 .forest-title-copy h1 em {
   font-style: normal;
-  color: #e6c891;
+  color: var(--gold-text);
 }
 .forest-title-copy > p {
   font-size: 15px;
   line-height: 1.95;
   letter-spacing: 0.01em;
-  color: #c9d0b7;
+  color: var(--ink-soft);
   margin: 0 0 30px;
 }
 .forest-begin {
@@ -797,20 +797,20 @@
   gap: 8px;
   font-size: 8px;
   letter-spacing: 0.14em;
-  color: #a9ba9f;
+  color: var(--ink-soft);
   margin-top: 20px;
 }
 .forest-title-note i {
   height: 2px;
   width: 2px;
-  background: #c7bd8c;
+  background: var(--jade);
   border-radius: 50%;
 }
 .forest-title-caption {
   position: absolute;
   right: 8%;
   bottom: 19%;
-  text-shadow: 0 2px 14px #15352a;
+  text-shadow: 0 2px 14px var(--washi);
   text-align: center;
   pointer-events: none;
 }
@@ -820,13 +820,13 @@
     26px "Shippori Mincho B1",
     serif;
   letter-spacing: 0.3em;
-  color: #e8d7ac;
+  color: var(--gold-text);
 }
 .forest-title-caption small {
   display: block;
   font-size: 10px;
   letter-spacing: 0.08em;
-  color: #c0cdac;
+  color: var(--ink-soft);
   margin-top: 12px;
 }
 .forest-title-footer {
@@ -838,7 +838,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  color: #b2c0a3;
+  color: var(--ink-soft);
   font-size: 8px;
   letter-spacing: 0.17em;
 }
@@ -852,9 +852,9 @@
   font-size: 10px;
 }
 .forest-title-footer button {
-  border-color: #d1c39544;
-  background: #18362d99;
-  color: #d9ca9f;
+  border-color: color-mix(in srgb, var(--gold) 27%, transparent);
+  background: color-mix(in srgb, var(--washi) 60%, transparent);
+  color: var(--gold-text);
 }
 .forest-game button:focus-visible,
 .forest-game a:focus-visible,
@@ -862,7 +862,7 @@
 .forest-title button:focus-visible,
 .forest-dialog button:focus-visible,
 .forest-dialog a:focus-visible {
-  outline: 2px solid #ffe1a1;
+  outline: 2px solid var(--line);
   outline-offset: 4px;
 }
 @media (min-width: 1500px) {
@@ -1006,8 +1006,8 @@
   }
   .forest-title-shade {
     background:
-      linear-gradient(90deg, #153630ee, #15363099 70%, #15363077),
-      linear-gradient(0deg, #132f2bcc, transparent 60%);
+      linear-gradient(90deg, color-mix(in srgb, var(--washi) 93%, transparent), color-mix(in srgb, var(--washi) 60%, transparent) 70%, color-mix(in srgb, var(--washi) 47%, transparent)),
+      linear-gradient(0deg, color-mix(in srgb, var(--washi) 80%, transparent), transparent 60%);
   }
   .forest-title-modes {
     margin-top: 26px;
@@ -1102,9 +1102,9 @@
   height: 58px;
   margin: 0 13px;
   font: 32px serif;
-  color: #e3bf80;
-  background: #304d3b;
-  border: 1px solid #afba7838;
+  color: var(--gold-text);
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--gold) 22%, transparent);
   border-radius: 8px 8px 20px 8px;
 }
 .forest-word-list > button {
@@ -1112,7 +1112,7 @@
   align-items: center;
   gap: 18px;
   padding: 12px 8px;
-  border-bottom: 1px solid #d8cfab26;
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 15%, transparent);
   width: 100%;
   text-align: left;
   cursor: pointer;
@@ -1122,22 +1122,22 @@
   flex: 1;
 }
 .forest-word-list > button[aria-pressed="true"] {
-  background: #d9c79512;
+  background: color-mix(in srgb, var(--jade) 7%, transparent);
 }
 .forest-journal-audio {
   margin: -8px 0 18px;
 }
 .forest-journal-audio button {
-  background: #314e3e;
-  color: #e2d4a9;
-  border-color: #a3b18444;
+  background: var(--card);
+  color: var(--gold-text);
+  border-color: color-mix(in srgb, var(--line) 27%, transparent);
 }
 .forest-title-account {
   letter-spacing: normal;
 }
 .forest-title-account > span:not(.sr-only),
 .forest-title-account > button {
-  color: #c6cfb6;
+  color: var(--ink-soft);
   min-height: 44px;
 }
 .forest-title-account > button {
