@@ -152,3 +152,6 @@
   .world-panel h2 { font-size: 20px; }
   .world-panel .world-kanji { font-size: 22px; }
 }
+.world-position svg, .world-trail svg, .world-panel .forest-primary svg { width: 18px; height: 18px; flex: none; }
+.forest-close svg { width: 20px; height: 20px; }
+.checkpoint-rail-seal svg { display: block; }

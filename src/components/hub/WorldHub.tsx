@@ -22,7 +22,6 @@ import { CampPanel } from "./CampPanel";
 import { JourneyLogPanel } from "./JourneyLogPanel";
 import { TitleCard } from "./TitleCard";
 import { BrandMark } from "@/components/BrandMark";
-import { MusicToggle } from "@/components/MusicToggle";
 
 export type HubPanel = "camp" | "journey";
 export type HubSearch = { panel?: HubPanel; stop?: number; title?: true };
@@ -183,13 +182,12 @@ export function WorldHub({ search }: { search: HubSearch }) {
         </button>
         <div className="forest-hud-right">
           <span className="hub-chips"><ResourceChips /><span className="hub-account"><AccountStatus /></span></span>
-          <MusicToggle compact />
           <button type="button" className="hub-button" onClick={() => openPanel("camp")} aria-haspopup="dialog" aria-expanded={panel === "camp"}>
-            <AppIcon name="home" />
+            <AppIcon name="tent" />
             <span>Camp</span>
           </button>
           <button type="button" className="hub-button" onClick={() => openPanel("journey")} aria-haspopup="dialog" aria-expanded={panel === "journey"}>
-            <AppIcon name="map" />
+            <AppIcon name="book" />
             <span>Journey log</span>
           </button>
         </div>
@@ -208,10 +206,10 @@ export function WorldHub({ search }: { search: HubSearch }) {
         <Crowd travellers={crowd.travellers} seals={seals} signedIn={!!account.user} />
         <div className="world-actions">
           <button className="forest-track" disabled={!ready} onClick={() => bridge.recenter?.()}>
-            You are here <span aria-hidden="true">◆</span>
+            You are here <AppIcon name="locate" />
           </button>
           <Link className="forest-track" to="/run" search={{ mode: "expedition" }}>
-            Walk today’s trail <span aria-hidden="true">↗</span>
+            Walk today’s trail <AppIcon name="arrow" />
           </Link>
         </div>
       </section>
@@ -281,7 +279,7 @@ function StopPanel({ panelRef, index, save, here, newTraveller, onStep, onClose 
       <span className="forest-eyebrow">
         {here ? "YOU ARE HERE · " : ""}{node.road.id} · {node.ch !== undefined ? `REGION ${node.regionIndex + 1} OF ${node.road.regions.length}` : "UNCHARTED"}
       </span>
-      <button className="forest-close" onClick={onClose} aria-label="Close checkpoint">×</button>
+      <button className="forest-close" onClick={onClose} aria-label="Close checkpoint"><AppIcon name="close" /></button>
     </div>
   );
   const steps = (canStart: boolean) => (
@@ -320,7 +318,7 @@ function StopPanel({ panelRef, index, save, here, newTraveller, onStep, onClose 
         <p><b lang="ja">{area.name.jp}</b> {area.name.en.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase())} · about 5 minutes</p>
       </div>
       <Link className={trailFirst ? "forest-primary" : "world-trail-link"} to="/run" search={{ mode: "expedition" }} data-sfx="tap">
-        Walk today’s trail <span aria-hidden="true">{trailFirst ? "→" : "↗"}</span>
+        Walk today’s trail <AppIcon name="arrow" />
       </Link>
     </div>
   );

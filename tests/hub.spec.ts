@@ -93,7 +93,7 @@ test("old camp, map and world addresses open the matching place on the map", asy
   await expect(page).toHaveURL(/\/$/);
 });
 
-test("every screen wears the game frame: night-forest ground and a labelled way back to the map", async ({ page }) => {
+test("every screen wears the game frame: washi paper ground and a labelled way back to the map", async ({ page }) => {
   for (const path of ["practice", "collection", "privacy", "run?gate=1"]) {
     await page.goto(path, { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("link", { name: "Map", exact: true })).toBeVisible();
@@ -102,6 +102,6 @@ test("every screen wears the game frame: night-forest ground and a labelled way 
       const [r, g, b] = getComputedStyle(document.querySelector(".game-screen") ?? document.body).backgroundColor.match(/[\d.]+/g)!.map(Number);
       return (r! + g! + b!) / 3;
     });
-    expect(lightness, `${path} background`).toBeLessThan(90);
+    expect(lightness, `${path} background`).toBeGreaterThan(230);
   }
 });
