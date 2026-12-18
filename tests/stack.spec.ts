@@ -27,7 +27,7 @@ export async function startSheet(page: Page, url = "run", saved?: unknown) {
 }
 
 async function returningPlayer(page: Page) {
-  await page.addInitScript(() => localStorage.setItem("kanji-dash-hints-v1", JSON.stringify(["stack-first-stone"])));
+  await page.addInitScript(() => localStorage.setItem("kanji-dash-hints-v1", JSON.stringify(["stack-first-stone", "tour-map", "tour-learn", "tour-stack", "tour-firefly", "tour-seal"])));
 }
 
 export function winningColumn(s: StackState): number {

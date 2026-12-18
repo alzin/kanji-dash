@@ -1,0 +1,145 @@
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+}
+.tour-block {
+  position: fixed;
+  pointer-events: auto;
+}
+.tour-dim {
+  position: fixed;
+  inset: 0;
+  background: rgb(18 24 34 / 0.66);
+}
+.tour-hole {
+  position: fixed;
+  border-radius: 14px;
+  box-shadow: 0 0 0 9999px rgb(18 24 34 / 0.66);
+  outline: 3px solid var(--gold);
+  outline-offset: 0;
+  transition: left 220ms ease, top 220ms ease, width 220ms ease, height 220ms ease;
+}
+.tour-hole-open {
+  box-shadow: none;
+}
+.tour-hole-action {
+  animation: tour-pulse 1.3s ease-in-out infinite;
+}
+@keyframes tour-pulse {
+  50% {
+    outline-color: color-mix(in srgb, var(--gold) 35%, transparent);
+    outline-offset: 5px;
+  }
+}
+.tour-card {
+  position: fixed;
+  pointer-events: auto;
+  padding: 18px 18px 16px;
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.32);
+  animation: tour-in 200ms ease-out;
+  transition: left 220ms ease, top 220ms ease;
+}
+@keyframes tour-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.tour-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tour-count {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+.tour-skip {
+  min-height: 36px;
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tour-title {
+  margin: 4px 0 6px;
+  font: 700 21px/1.25 "Shippori Mincho B1", serif;
+}
+.tour-body {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.tour-dots {
+  display: flex;
+  gap: 5px;
+  margin: 14px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.tour-dots li {
+  flex: 1;
+  height: 4px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.tour-dots li[data-state="done"],
+.tour-dots li[data-state="current"] {
+  background: var(--jade);
+}
+.tour-next {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 12px;
+  background: var(--jade);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+}
+.tour-next:hover {
+  background: var(--jade-hover);
+}
+.tour-next:focus-visible,
+.tour-skip:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+.tour-action {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--gold) 22%, var(--card));
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.tour-action b {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-hole,
+  .tour-card {
+    transition: none;
+    animation: none;
+  }
+}

@@ -24,6 +24,8 @@ import { vocabKana } from "@/lib/words";
 import { GameHud } from "./GameScreen";
 import { ReminderOffer } from "./DailyReminder";
 import { countOnce, type UsageEvent } from "@/lib/usage";
+import { useTour } from "@/lib/hints";
+import { Tour, type TourStep } from "./Tour";
 
 const FIRST_REGION_EVENTS: Partial<Record<View, UsageEvent>> = {
   learn: "first-learn", stack: "first-stack", rescue: "first-stack-passed", seal: "first-rescue",
@@ -187,6 +189,11 @@ function StackStep({ gate, words, done, onPassed, onContinue, onReview }: {
   </div></>;
 }
 
+const SEAL_TOUR: TourStep[] = [
+  { title: "Last step: the seal", body: `This is the final step of the checkpoint. You will see three words you just played with. Get ${SEAL_PASS} of 3 right and the region’s seal is yours.`, target: ".checkpoint-rail" },
+  { title: "Type how it is read", body: "Hiragana or romaji both work, so やま and yama count the same. Spelling the sound is what moves a word into long-term memory.", target: "[data-tour='seal-form']", action: "Type the reading and tap Check reading." },
+];
+
 function SealCheck({ questions, done, onComplete }: { questions: Question[]; done: number; onComplete: (correct: number) => void }) {
   const checks = useMemo(() => {
     const distinct = questions.filter((q, i) => questions.findIndex((other) => other.kanji.c === q.kanji.c) === i);
@@ -196,19 +203,23 @@ function SealCheck({ questions, done, onComplete }: { questions: Question[]; don
   const [feedback, setFeedback] = useState<boolean | null>(null);
   const correct = useRef(0), submitted = useRef(false), next = useRef<HTMLButtonElement>(null);
   const q = checks[index]!;
+  const tour = useTour("tour-seal", useSave());
+  const touring = tour.active && index === 0 && feedback === null;
   useEffect(() => { if (feedback !== null) next.current?.focus(); }, [feedback]);
+  useEffect(() => { if (tour.active && feedback !== null) tour.finish(); }, [tour, feedback]);
   const left = 2 - index, need = Math.max(0, SEAL_PASS - correct.current);
   const tally = need === 0 ? `${correct.current} of 3 correct · the seal is yours`
     : need > left ? `${correct.current} of 3 correct · the seal needs ${SEAL_PASS}, so try again after another Firefly Rescue`
     : `${correct.current} of 3 correct · ${need} more to earn the seal`;
-  return <div className="stack-page"><CheckpointRail done={done} current="seal" /><span className="font-serif text-5xl text-primary">関所</span><h1 className="font-serif text-3xl font-bold">Typed Seal check</h1><p className="text-sm text-muted-foreground">Reading {index + 1} of 3 · hiragana or romaji · {SEAL_PASS} correct earns the seal</p><p className="font-serif text-5xl">{q.vocab.w}</p>
+  return <div className="stack-page"><CheckpointRail done={done} current="seal" /><span className="font-serif text-5xl text-primary">関所</span><h1 className="font-serif text-3xl font-bold">Typed Seal check</h1><p className="text-sm text-muted-foreground">Reading {index + 1} of 3 · hiragana or romaji · {SEAL_PASS} correct earns the seal</p><div className="flex flex-col gap-4" data-tour="seal-form"><p className="font-serif text-5xl">{q.vocab.w}</p>
+    {touring && <Tour label="Seal tour" steps={SEAL_TOUR} index={tour.index} onNext={() => tour.next(SEAL_TOUR.length)} onSkip={tour.skip} />}
     <form className="flex flex-col gap-4" onSubmit={(e) => {
       e.preventDefault(); if (submitted.current || !value.trim()) return; submitted.current = true;
       const pass = acceptsReading(q.vocab, value);
       if (pass) { correct.current++; recordProduction(q.kanji.c); }
       setFeedback(pass);
     }}><label htmlFor="seal-reading" className="text-sm font-bold">Type the reading</label><input id="seal-reading" autoFocus autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" className="min-h-12 w-full rounded-xl border border-border bg-card px-4 py-3 text-center text-lg" placeholder="e.g. やま or yama" value={value} disabled={feedback !== null} onChange={(e) => setValue(e.target.value)} />
-      {feedback === null && <button className={primary} disabled={!value.trim()}>Check reading</button>}</form>
+      {feedback === null && <button className={primary} disabled={!value.trim()}>Check reading</button>}</form></div>
     {feedback !== null && <div className="flex flex-col gap-3">
       <div role="status" data-testid="seal-feedback" className={`flex items-start gap-3 rounded-xl p-4 text-left ${feedback ? "bg-success/10" : "bg-primary/10"}`}>
         <AppIcon name={feedback ? "check" : "alert"} className={`mt-0.5 h-5 w-5 shrink-0 ${feedback ? "text-success" : "text-primary"}`} />

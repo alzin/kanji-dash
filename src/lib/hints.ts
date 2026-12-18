@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import type { SaveData } from "./srs";
 import { hasRunnerProgress } from "./firefly-progress";
 
@@ -12,6 +12,11 @@ export const HINT_IDS = [
   "stack-full",
   "firefly-heart",
   "firefly-new-word",
+  "tour-map",
+  "tour-learn",
+  "tour-stack",
+  "tour-firefly",
+  "tour-seal",
 ] as const;
 
 export type HintId = typeof HINT_IDS[number];
@@ -75,6 +80,13 @@ export function markHint(id: HintId): void {
   write(new Set([...current, id]));
 }
 
+export const TOUR_IDS = ["tour-map", "tour-learn", "tour-stack", "tour-firefly", "tour-seal"] as const satisfies readonly HintId[];
+
+export function skipTutorial(): void {
+  const current = read();
+  write(new Set([...current, ...TOUR_IDS, "stack-first-stone"]));
+}
+
 export function resetHints(): void {
   write(new Set(), true);
 }
@@ -82,6 +94,9 @@ export function resetHints(): void {
 function knownFromSave(save: SaveData, id: HintId): boolean {
   const sealed = save.clearedChapters.length > 0;
   if (id === "map-steps") return sealed;
+  if (id === "tour-map" || id === "tour-learn") return sealed || save.runsCompleted > 0;
+  if (id === "tour-stack") return sealed || (save.stack?.sheetsCleared ?? 0) > 0;
+  if (id === "tour-firefly") return sealed || hasRunnerProgress(save);
   if (id.startsWith("stack-")) return sealed || (save.stack?.sheetsCleared ?? 0) > 0;
   if (id.startsWith("firefly-")) return sealed || hasRunnerProgress(save);
   return sealed;
@@ -90,4 +105,25 @@ function knownFromSave(save: SaveData, id: HintId): boolean {
 export function needsHint(save: SaveData, seenHints: ReadonlySet<HintId>, id: HintId): boolean {
   read();
   return !seenHints.has(id) && (replay || !knownFromSave(save, id));
+}
+
+export function useTour(id: HintId, save: SaveData, ready = true) {
+  const seenHints = useHintsSeen();
+  const [started, setStarted] = useState<boolean | null>(null);
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    if (ready && started === null) setStarted(needsHint(save, hintsSeenNow(), id));
+  }, [ready, started, save, id]);
+  const active = ready && started === true && !seenHints.has(id);
+  return {
+    active,
+    index,
+    setIndex,
+    next: (total: number) => setIndex((i) => {
+      if (i + 1 >= total) { markHint(id); return i; }
+      return i + 1;
+    }),
+    finish: () => markHint(id),
+    skip: () => skipTutorial(),
+  };
 }

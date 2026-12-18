@@ -2,7 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useAccount } from "@/lib/account";
 import { getSnapshot, useSave } from "@/lib/srs";
-import { hintsSeenNow, markHint, needsHint, useHintsSeen } from "@/lib/hints";
+import { hintsSeenNow, markHint, needsHint, useHintsSeen, useTour } from "@/lib/hints";
+import { Tour, type TourRect, type TourStep } from "../../Tour";
 import { useGameMusic } from "@/lib/music";
 import { play, unlock } from "@/lib/sfx";
 import { vocabKana } from "@/lib/words";
@@ -100,6 +101,9 @@ export function RiverStackGame({
   const teachStep = useRef(-1);
   const [coach, setCoach] = useState<Coach | null>(null);
   const taught = useRef(false);
+  const tour = useTour("tour-stack", save, ready);
+  const touring = tour.active && (teach === 0 || (teach === 1 && tour.index === 4));
+  const tourHolds = touring && tour.index !== 3;
   useEffect(() => {
     const start = needsHint(getSnapshot(), hintsSeenNow(), "stack-first-stone") ? 0 : 2;
     teachStep.current = start;
@@ -115,7 +119,7 @@ export function RiverStackGame({
     help: false,
   });
   controls.current = {
-    paused: paused || externalPause || account.prompt || help,
+    paused: paused || externalPause || account.prompt || help || tourHolds,
     guided: guided || teach === 0,
     calm: calm || teach < 2,
     help,
@@ -381,10 +385,40 @@ export function RiverStackGame({
   const partner = view.current
     ? wordText({ ...view.current, kind: view.targetKind as StackTask["kind"] })
     : "";
+  const cell = (column: number, row: number, rows = 1): TourRect | null => {
+    const state = engine.current, box = host.current?.getBoundingClientRect();
+    if (!state || !box) return null;
+    const cw = box.width / state.cols, ch = box.height / state.rows;
+    return { left: box.left + column * cw, top: box.top + row * ch, width: cw, height: ch * rows };
+  };
+  const partnerCell = () => {
+    const state = engine.current, target = state?.current?.target;
+    if (!state || target === undefined) return null;
+    for (let r = 0; r < state.rows; r++)
+      for (let c = 0; c < state.cols; c++)
+        if (state.board[r]![c]?.id === target) return { r, c };
+    return null;
+  };
+  const stackTour: TourStep[] = [
+    { target: ".river-prompt", title: "Game 2: Tsumiji", body: `This is the word you’re placing: ${view.current ? wordText(view.current) : ""}. Its meaning is shown in gold underneath.` },
+    { rect: () => { const p = engine.current?.current; return p ? cell(p.x, Math.max(0, p.y)) : null; }, title: "Your gold stone", body: "The gold stone carries that word. You steer it into a lane and drop it. This one waits for you." },
+    { rect: () => { const at = partnerCell(); return at ? cell(at.c, at.r) : null; }, title: "Find its partner", body: `Every word has a partner on the board: the same word written another way. Here it’s ${partner}, glowing gold.` },
+    { rect: () => { const at = partnerCell(), state = engine.current; return at && state ? cell(at.c, 0, state.rows) : null; }, title: "Drop it on its partner", body: "Land on top of the partner, or right beside it, and both stones clear.", action: "Tap this lane twice." },
+    { target: "[data-testid='stack-help']", title: "That’s a match!", body: "Clear most of the words before the river fills up. A miss leaves grey ink that you can wash away later. Tap ? any time for the rules.", next: "Play on my own" },
+  ];
+  useEffect(() => {
+    if (tour.active && teach === 1 && tour.index < 4) tour.setIndex(4);
+  }, [tour, teach]);
+  useEffect(() => {
+    if (teachStep.current >= 0 && teachStep.current < 2 && hintsSeen.has("stack-first-stone")) {
+      teachStep.current = 2;
+      setTeach(2);
+    }
+  }, [hintsSeen]);
   const coachText =
-    ready && teach === 0 && view.current
+    ready && !touring && teach === 0 && view.current
       ? `Its partner ${partner} is glowing. Tap that lane twice to land on it.`
-      : ready && teach === 1 && view.current
+      : ready && !touring && teach === 1 && view.current
         ? "Match! Partners can sit below or beside. Now try this one yourself."
         : coach?.text ?? "";
   return (
@@ -685,6 +719,9 @@ export function RiverStackGame({
           Leave sheet · back to the map
         </Link>
       </dialog>
+      {touring && ready && (
+        <Tour label="Tsumiji tour" steps={stackTour} index={tour.index} onNext={() => tour.next(stackTour.length)} onSkip={tour.skip} />
+      )}
       {help && (
         <RiverHelp
           forest={forest}

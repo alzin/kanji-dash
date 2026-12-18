@@ -13,7 +13,17 @@ import { useTravellerFeed, useTravellers, type Traveller } from "@/lib/traveller
 import { diffFx, readFx, rememberFx } from "@/lib/celebrations";
 import { CHECKPOINT_STEPS } from "@/lib/checkpoint-steps";
 import { isNewTraveller, rememberTitleSeen, titleSeen } from "@/lib/hub";
-import { needsHint, useHintsSeen } from "@/lib/hints";
+import { markHint, needsHint, useHintsSeen, useTour } from "@/lib/hints";
+import { Tour, type TourStep } from "@/components/Tour";
+
+const MAP_TOUR: TourStep[] = [
+  { title: "Welcome to Kanji Dash", body: "Here’s a quick tour of the map and how to play. It takes about 30 seconds.", next: "Show me" },
+  { target: "[data-tour='region']", title: "This is your first region", body: "Every stop on the road is a small set of kanji. These are the ones you’ll learn today." },
+  { target: "[data-tour='steps']", title: "Three short games, then a seal", body: "Meet the words on flashcards, stack them in Tsumiji, then run them through Firefly Rescue. Type 2 of 3 readings to stamp the region’s seal." },
+  { target: [".world-roads", ".world-road-picker"], title: "Choose your level", body: "N5 is the easiest road. Switch to N4, N3 or N2 here any time." },
+  { target: "[data-tour='camp']", title: "Camp", body: "Your stats, daily quests, settings and extra practice games live here." },
+  { target: "[data-tour='prepare']", title: "Start your first region", body: "I’ll show you each game as you reach it.", action: "Tap Prepare checkpoint." },
+];
 import { journeyHere, journeySeals, roadSeals, stopState } from "@/lib/journey";
 import { chapterMasteryPct, getCard, getSnapshot, useSave, type SaveData } from "@/lib/srs";
 import { isAudioRunning, play, unlock } from "@/lib/sfx";
@@ -154,6 +164,11 @@ export function WorldHub({ search }: { search: HubSearch }) {
 
   const here = nodes[view.here]!;
   const hereRoad = here.road;
+  const tour = useTour("tour-map", save, ready && settled);
+  const touring = tour.active && overlay === "stop" && selected === view.here;
+  const tourLast = useRef(false);
+  tourLast.current = touring && tour.index === MAP_TOUR.length - 1;
+  useEffect(() => () => { if (tourLast.current) markHint("tour-map"); }, []);
   const node = selected === null ? undefined : nodes[selected];
 
   return (
@@ -174,7 +189,7 @@ export function WorldHub({ search }: { search: HubSearch }) {
         </button>
         <div className="forest-hud-right">
           <span className="hub-chips"><ResourceChips /><span className="hub-account"><AccountStatus /></span></span>
-          <button type="button" className="hub-button" onClick={() => openPanel("camp")} aria-haspopup="dialog" aria-expanded={panel === "camp"}>
+          <button type="button" className="hub-button" data-tour="camp" onClick={() => openPanel("camp")} aria-haspopup="dialog" aria-expanded={panel === "camp"}>
             <AppIcon name="tent" />
             <span>Camp</span>
           </button>
@@ -235,6 +250,7 @@ export function WorldHub({ search }: { search: HubSearch }) {
 
       {overlay === "camp" && <CampPanel onClose={closePanel} onShowTitle={showTitleAgain} />}
       {overlay === "title" && <TitleCard onStart={startJourney} />}
+      {touring && <Tour label="Map tour" steps={MAP_TOUR} index={tour.index} onNext={() => tour.next(MAP_TOUR.length)} onSkip={tour.skip} />}
     </main>
   );
 }
@@ -338,7 +354,7 @@ function StopPanel({ panelRef, index, save, here, onStep, onClose }: {
   const mastered = kanji.filter((k) => getCard(save, k.c).mastery === 3).length;
   const previous = node.road.regions[node.regionIndex - 1];
   return (
-    <section ref={panelRef} className="world-panel" aria-label={`${name.name} checkpoint`} data-state={state.status} data-expanded={expanded || undefined}>
+    <section ref={panelRef} className="world-panel" data-tour={here ? "region" : undefined} aria-label={`${name.name} checkpoint`} data-state={state.status} data-expanded={expanded || undefined}>
       {grabber}
       {header}
       <h2>{name.name} <small lang="ja">{name.jp}</small></h2>
@@ -352,7 +368,7 @@ function StopPanel({ panelRef, index, save, here, onStep, onClose }: {
       <p className="world-fine world-progress">{pct}% progress · {mastered}/{kanji.length} mastered</p>
       {state.status === "open" && <CheckpointRail done={state.steps} current={state.steps < total ? state.steps : "seal"} className="mt-3" />}
       {state.status === "open" && state.steps === 0 && newcomer && (
-        <div className="world-howto" data-testid="world-howto">
+        <div className="world-howto" data-testid="world-howto" data-tour="steps">
           <ol>
             <li><b>1</b> Meet the words</li>
             <li><b>2</b> Stack them</li>
@@ -362,7 +378,7 @@ function StopPanel({ panelRef, index, save, here, onStep, onClose }: {
         </div>
       )}
       {state.status === "open" && (
-        <Link className="forest-primary" to="/run" search={{ gate: ch }}>
+        <Link className="forest-primary" data-tour="prepare" to="/run" search={{ gate: ch }}>
           {state.steps === 0 ? "Prepare checkpoint" : state.steps < total ? `Continue · ${CHECKPOINT_STEPS[state.steps]!.label}` : "Earn your seal"}
           <span aria-hidden="true">→</span>
         </Link>

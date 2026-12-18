@@ -5,7 +5,8 @@ import { levelOfChapter } from "@/data";
 import { useSave, getSnapshot, equipRunnerLantern, markRunnerTutorial, selectLevel } from "@/lib/srs";
 import { createAdventureDeck, createAdventureLedger, createCheckpointDeck, finishAdventure, gateContent, isAdventureLedgerCurrent, planGate, recordGate, type AdventureDeck, type AdventureLedger, type PlannedGate } from "@/lib/firefly-learning";
 import { runnerOf } from "@/lib/firefly-progress";
-import { markHint, needsHint, useHintsSeen } from "@/lib/hints";
+import { markHint, needsHint, useHintsSeen, useTour } from "@/lib/hints";
+import { Tour, type TourStep } from "../../Tour";
 import { GATES_PER_ADVENTURE, SPIRITS, STAGES, LANTERNS, type RunnerDifficulty, type SpiritId, type LanternId } from "@/lib/firefly-catalog";
 import { useGameMusic } from "@/lib/music";
 import { play, unlock } from "@/lib/sfx";
@@ -22,6 +23,13 @@ type Receipt = NonNullable<ReturnType<typeof finishAdventure>>;
 const STALL_SECONDS = 1;
 const FIRST_GATE_HOLD = 1.4;
 let seedSerial = 0;
+const FIREFLY_TOUR: TourStep[] = [
+  { title: "This is the question", body: "Each gate asks about one word. On a new word the reading is shown, so you learn it before you are tested on it.", target: ".ff-call" },
+  { title: "Three paths, three answers", body: "Each path in front of Aki carries an answer. Steer into the one that matches the question.", target: ".ff-canvas" },
+  { title: "Watch your hearts", body: "A wrong path costs a heart. Lose them all and the run ends, and you can simply try again.", target: ".ff-hearts" },
+  { title: "Now steer", body: "", target: ".ff-steer", open: true, action: "Tap ← or →, swipe, or tap a path. The run waits for you." },
+];
+const STEER_STEP = FIREFLY_TOUR.length - 1;
 const nextSeed = () => (Date.now() ^ (++seedSerial * 2654435761)) >>> 0;
 
 export function SpiritMark({ id, hidden = false }: { id: SpiritId; hidden?: boolean }) {
@@ -140,15 +148,18 @@ function FireflyRun({ ticket, onAgain, onExit, onSeal }: { ticket: Ticket; onAga
   const hintsSeen = useHintsSeen();
   const [tip, setTip] = useState("");
   const [journal, setJournal] = useState(false);
-  control.current.waitForMove = ticket.tutorial && !moved;
-  control.current.blocked = !ready || paused || account.prompt || invalid || !!receipt;
+  const [held, setHeld] = useState(false);
+  const tour = useTour("tour-firefly", save, ready);
+  const touring = tour.active && held && hud.phase === "running" && !paused && !receipt && !invalid;
+  control.current.waitForMove = (ticket.tutorial && !moved) || tour.active;
+  control.current.blocked = !ready || paused || account.prompt || invalid || !!receipt || (touring && tour.index < STEER_STEP);
   control.current.external = account.prompt || invalid;
   if (gameView.current) gameView.current.paused = control.current.blocked;
   useGameMusic(hud.phase === "running" ? "run" : "shrine", !ready || paused || account.prompt || invalid || !!receipt);
   const refresh = () => setHud(snapshot(state));
   const select = (lane: number) => {
     if (control.current.blocked) return;
-    if (chooseLane(state, lane)) { unlock(); play("laneChange"); setMoved(true); refresh(); }
+    if (chooseLane(state, lane)) { unlock(); play("laneChange"); setMoved(true); refresh(); if (touring && tour.index === STEER_STEP) tour.finish(); }
   };
   const actions = useRef({ select, togglePause: () => setPaused(p => !p) });
   actions.current = { select, togglePause: () => setPaused(p => !p) };
@@ -172,7 +183,7 @@ function FireflyRun({ ticket, onAgain, onExit, onSeal }: { ticket: Ticket; onAga
 
   useEffect(() => {
     let disposed = false, game: { destroy: (remove: boolean) => void } | undefined;
-    let lastHud = "", lastCue = 0, terminal = false, finishTimer: ReturnType<typeof setTimeout> | undefined;
+    let lastHud = "", lastCue = 0, terminal = false, heldOnce = false, finishTimer: ReturnType<typeof setTimeout> | undefined;
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     let feedback: GateResult[] = [];
     const flush = () => {
@@ -200,6 +211,7 @@ function FireflyRun({ ticket, onAgain, onExit, onSeal }: { ticket: Ticket; onAga
         view.paused = control.current.blocked;
         const first = control.current.waitForMove ? nearestGate(state) : undefined;
         const holding = !!first && first.time - state.elapsed <= FIRST_GATE_HOLD;
+        if (holding && !heldOnce) { heldOnce = true; setHeld(true); }
         if (!control.current.blocked && !holding && seconds <= STALL_SECONDS) advanceWithGates(state, seconds, provide);
         flush();
         const resolved = feedback;
@@ -313,7 +325,7 @@ function FireflyRun({ ticket, onAgain, onExit, onSeal }: { ticket: Ticket; onAga
       </section>
       <p className="sr-only" aria-live="polite">{gate ? gate.mode === "intro" ? `New word: ${gate.vocab.w}, read ${gate.kana}, meaning ${gate.vocab.m}.` : `${gate.mode === "reading" ? `How is ${gate.vocab.w} read?` : `Which word is read ${gate.kana}?`} Path 1 ${gate.labels[0]}, path 2 ${gate.labels[1]}, path 3 ${gate.labels[2]}.` : ""}</p>
       {ready && hud.phase === "running" && !receipt && <>
-        {ticket.tutorial && hud.stage === 0 && !moved && (hud.time < 3.4 || hud.gate !== null)
+        {touring ? null : ticket.tutorial && hud.stage === 0 && !moved && (hud.time < 3.4 || hud.gate !== null)
           ? <div className="ff-tutorial" role="status" data-testid="ff-first-move">{hud.gate === null ? "Swipe or use ← → to change lanes" : "Steer into the right answer: swipe, tap a path, or use ← →"}</div>
           : ticket.tutorial && hud.stage === 0 && hud.cage && !hud.rescued.length
             ? <div className="ff-tutorial" role="status">Run into the golden cage to free the spirit</div>
@@ -326,6 +338,7 @@ function FireflyRun({ ticket, onAgain, onExit, onSeal }: { ticket: Ticket; onAga
       {hud.phase === "delivery" && !receipt && <div className="ff-delivery"><span>おかえり</span><h2>Welcome home!</h2></div>}
       {!ready && <div className="ff-loading" role={failed ? "alert" : "status"}><span>灯</span><h2>{failed ? "The trail couldn’t load." : "Waking the fireflies…"}</h2>{failed && <button className="ff-primary" onClick={onExit}>Back to the map</button>}</div>}
     </div>
+    {touring && <Tour label="Firefly Rescue tour" steps={FIREFLY_TOUR} index={tour.index} onNext={() => tour.next(FIREFLY_TOUR.length)} onSkip={tour.skip} />}
     <aside className="ff-side ff-side-right" aria-hidden="true"><p>FIREFLY RESCUE</p><div>{STAGES.map((stage, i) => <span key={stage.name} className={i === hud.stage ? "active" : ""}><i>{stage.kanji}</i>{stage.name}</span>)}</div><small>MOVE ← → / 1 2 3</small></aside>
     {invalid && <Panel label="Your progress changed"><p className="ff-eyebrow">A FRESH START</p><h2>Your save changed.</h2><p>Your account or saved progress changed. Start a new adventure with the current save.</p><button className="ff-primary" onClick={onAgain}>Start a new adventure</button></Panel>}
     {!invalid && paused && !receipt && <Panel label="Adventure paused" focusPrimary onClose={() => setPaused(false)}><p className="ff-eyebrow">PAUSED</p><h2>Take a breather.</h2><p>Your run picks up right where you left it.</p><button className="ff-primary" onClick={() => setPaused(false)}>Back to the trail →</button><div className="ff-audio"><SoundToggle variant="inline" /><MusicToggle /></div><button className="ff-text-button" onClick={onExit}>Leave · back to the map</button></Panel>}
