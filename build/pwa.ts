@@ -9,6 +9,8 @@ async function listAssets(directory: string, prefix = ""): Promise<string[]> {
     if (entry.name.startsWith(".")) return [];
     const path = `${prefix}${entry.name}`;
     if (entry.isDirectory()) return listAssets(resolve(directory, entry.name), `${path}/`);
+    // Article and kanji pages are read online; keeping them out of the precache keeps installs small.
+    if (/^(?:learn|kanji)\//.test(path) || path === "sitemap.xml" || path === "llms.txt") return [];
     if (path === "sw.js" || !/\.(?:html|js|css|png|webp|svg|ico|webmanifest|woff2?)$/.test(path)) return [];
     return [path];
   }));

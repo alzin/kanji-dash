@@ -22,7 +22,9 @@
     "test:pages": "npm run build:pages && playwright test --config playwright.pages.config.ts",
     "test:forest": "npm run build && playwright test --config playwright.forest.config.ts",
     "test:firefly": "playwright test --config playwright.firefly.config.ts firefly.spec.ts",
-    "voice:generate": "tsx scripts/generate-voice.ts"
+    "voice:generate": "tsx scripts/generate-voice.ts",
+    "blog:index": "tsx scripts/blog.ts index",
+    "blog:check": "tsx scripts/blog.ts check"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.2.1",
@@ -43,9 +45,11 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.2.0",
+    "marked": "^18.4.2",
     "nitro": "3.0.260603-beta",
     "tsx": "^4.23.13",
     "typescript": "^5.8.3",
-    "vite": "8.1.5"
+    "vite": "8.1.5",
+    "yaml": "^2.9.1"
   }
 }

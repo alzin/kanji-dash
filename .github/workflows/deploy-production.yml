@@ -34,6 +34,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      - run: npm run blog:check
       - run: npm ci --prefix backend
       - run: npm run backend:build
       - run: npm run backend:test

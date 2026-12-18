@@ -1,0 +1,11 @@
+# Article authors. `author:` in an article's front matter names one of these ids.
+# Replace or add a named person once it is decided whose name goes on the articles.
+authors:
+  - id: kanji-dash
+    name: The Kanji Dash team
+    role: Makers of Kanji Dash by Nipporia
+    bio: >
+      We build Kanji Dash, a free game for learning the kanji of JLPT N5 to N2. Every reading,
+      example word and mnemonic in these guides comes from the same checked data the game
+      teaches from.
+    url: https://kanji.nipporia.com/

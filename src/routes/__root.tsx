@@ -16,6 +16,7 @@ import { boot } from "@/lib/sfx";
 import { useSiteMusic } from "@/lib/music";
 import { initializeAccount } from "@/lib/account";
 import { initializeReminders } from "@/lib/reminders";
+import { noindex } from "@/lib/blog";
 
 import appCss from "../styles.css?url";
 
@@ -104,6 +105,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      ...(noindex ? [{ name: "robots", content: "noindex, follow" }] : []),
     ],
     links: [
       { rel: "manifest", href: `${import.meta.env.BASE_URL}manifest.webmanifest` },

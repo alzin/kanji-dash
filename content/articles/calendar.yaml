@@ -1,0 +1,144 @@
+# Content calendar for the /learn articles, read and updated by the scheduled writing tasks.
+#
+# Each row is one planned page. Tasks take the first row with status "planned" whose hub is
+# already published (write hubs before their spokes), write posts/<slug>.md, then set status
+# to "published" in the same pull request. Ghaith can reorder or add rows by editing this file.
+#
+# Fields:
+#   slug       file name and URL: /learn/<slug>
+#   cluster    a slug from clusters.yaml
+#   type       hub (slug equals the cluster) or article
+#   question   the learner question the page answers
+#   searches   related searches to cover, with monthly volume where known
+#   links      pages it must link to besides its hub (siblings, other clusters)
+#   play       game region ids for the "play these kanji" block, if any
+#   week       planned week number from the start of the plan
+#   status     planned | drafted | published | refresh
+rows:
+  - slug: jlpt-n5-kanji
+    cluster: jlpt-n5-kanji
+    type: hub
+    question: Which kanji do you need for JLPT N5?
+    searches: [n5 kanji 9900, n5 kanji list 5400, jlpt n5 kanji 4400]
+    links: [/learn/how-to-learn-kanji, /learn/jlpt-n4-kanji, /learn/jlpt]
+    play: [1]
+    week: 1
+    status: published
+  - slug: how-to-learn-kanji
+    cluster: how-to-learn-kanji
+    type: hub
+    question: How do you learn kanji so they stick?
+    searches: [learn kanji 5400, practice kanji 5400, kanji for beginners 3600]
+    links: [/learn/jlpt-n5-kanji, /learn/kanji-games]
+    week: 1
+    status: planned
+  - slug: kanji-games
+    cluster: kanji-games
+    type: hub
+    question: What are the best games for learning kanji?
+    searches: [kanji game 2900, kanji for game 2900, easy kanji 480]
+    links: [/learn/how-to-learn-kanji, /learn/kanji-apps]
+    play: [1]
+    week: 1
+    status: planned
+  - slug: kanji-apps
+    cluster: kanji-apps
+    type: hub
+    question: Which kanji app or method should you use?
+    searches: [kanji flashcards 12100, wanikani 60500, remembering the kanji 110000]
+    links: [/learn/how-to-learn-kanji, /learn/kanji-games]
+    week: 2
+    status: planned
+  - slug: jlpt
+    cluster: jlpt
+    type: hub
+    question: How do you pass the JLPT?
+    searches: [jlpt n3 12100, n5 kanji test 6600, jlpt n3 test 3600]
+    links: [/learn/jlpt-n5-kanji]
+    week: 2
+    status: planned
+  - slug: how-many-kanji-in-jlpt-n5
+    cluster: jlpt-n5-kanji
+    type: article
+    question: How many kanji are in JLPT N5?
+    searches: [n5 kanji, how many kanji n5]
+    links: [/learn/how-to-learn-kanji]
+    play: [1]
+    week: 1
+    status: planned
+  - slug: best-way-to-memorize-kanji
+    cluster: how-to-learn-kanji
+    type: article
+    question: What is the best way to memorize kanji?
+    searches: [best way to memorize kanji 590, mnemonics for kanji 720, best way to learn kanji 590]
+    links: [/learn/jlpt-n5-kanji]
+    week: 1
+    status: planned
+  - slug: n5-kanji-quiz
+    cluster: jlpt-n5-kanji
+    type: article
+    question: How can I test myself on the N5 kanji?
+    searches: [n5 kanji test 6600, n5 kanji quiz]
+    links: [/learn/jlpt]
+    play: [1, 2, 3]
+    week: 2
+    status: planned
+  - slug: onyomi-vs-kunyomi
+    cluster: how-to-learn-kanji
+    type: article
+    question: What is the difference between onyomi and kunyomi?
+    searches: [onyomi vs kunyomi, practice reading kanji 4400]
+    links: [/learn/jlpt-n5-kanji]
+    week: 2
+    status: planned
+  - slug: best-kanji-games
+    cluster: kanji-games
+    type: article
+    question: Which kanji games are worth playing?
+    searches: [kanji game 2900, kanji for game 2900]
+    links: [/learn/kanji-apps]
+    play: [1]
+    week: 2
+    status: planned
+  - slug: n5-kanji-with-pictures
+    cluster: jlpt-n5-kanji
+    type: article
+    question: Is there a list of N5 kanji with pictures and mnemonics?
+    searches: [n5 kanji with pictures 880, flash card kanji n5 2900]
+    links: [/learn/best-way-to-memorize-kanji]
+    play: [2]
+    week: 3
+    status: planned
+  - slug: kanji-radicals-explained
+    cluster: how-to-learn-kanji
+    type: article
+    question: What are kanji radicals and how do they help?
+    searches: [kanji radicals 3600]
+    links: [/learn/best-way-to-memorize-kanji]
+    week: 3
+    status: planned
+  - slug: jlpt-levels-explained
+    cluster: jlpt
+    type: article
+    question: What are the JLPT levels from N5 to N1?
+    searches: [jlpt levels, jlpt n5 n4 n3 n2 n1]
+    links: [/learn/jlpt-n5-kanji]
+    week: 3
+    status: planned
+  - slug: how-many-kanji-a-day
+    cluster: how-to-learn-kanji
+    type: article
+    question: How many kanji should you learn a day?
+    searches: [how many kanji a day]
+    links: [/learn/jlpt-n5-kanji]
+    week: 4
+    status: planned
+  - slug: do-games-work-for-learning-kanji
+    cluster: kanji-games
+    type: article
+    question: Do games actually work for learning kanji?
+    searches: [kanji game, learn kanji game]
+    links: [/learn/how-to-learn-kanji]
+    play: [1]
+    week: 4
+    status: planned
