@@ -302,8 +302,8 @@ async function exerciseTravellers(pool: Pool, userId: string, otherId: string) {
   assert.ok(recent[0]!.seenAt instanceof Date);
   await travellers.report(otherId, { stop: 3, seals: 2 });
   assert.equal((await travellers.recent(new Date(0), 10)).find((t) => t.userId === otherId)?.anonymous, true, "A report without a choice keeps the anonymity chosen before.");
-  await pool.query("UPDATE traveller_positions SET seen_at = CURRENT_TIMESTAMP - interval '20 days' WHERE user_id = $1", [otherId]);
-  assert.deepEqual((await travellers.recent(new Date(Date.now() - 14 * 86_400_000), 10)).map((t) => t.userId), [userId], "Long-quiet travellers leave the map.");
+  await pool.query("UPDATE traveller_positions SET seen_at = CURRENT_TIMESTAMP - interval '40 days' WHERE user_id = $1", [otherId]);
+  assert.deepEqual((await travellers.recent(new Date(Date.now() - 30 * 86_400_000), 10)).map((t) => t.userId), [userId], "Long-quiet travellers leave the map.");
   assert.equal((await travellers.recent(new Date(0), 1)).length, 1);
   await assert.rejects(travellers.report(randomUUID(), { stop: 1, seals: 0 }), "Foreign keys reject positions for missing accounts.");
 }

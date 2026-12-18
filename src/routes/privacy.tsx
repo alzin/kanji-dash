@@ -71,7 +71,7 @@ function PrivacyPage() {
         </p>
         <p>
           You can hide your name in Camp's settings; your traveller then appears as an anonymous
-          旅人. Travellers who have not opened the map for 14 days leave it until they return, and
+          旅人. Travellers who have not opened the map for 30 days leave it until they return, and
           deleting your account removes your traveller.
         </p>
       </Section>

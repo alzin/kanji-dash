@@ -81,7 +81,7 @@ All paths are relative to the API origin. Responses containing account data use 
 | GET | `/api/reminders` | `{ publicKey: string \| null }`; null when daily reminders are not configured |
 | PUT | `/api/reminders/subscription` | `{ subscription: PushSubscriptionJSON, timeZone, hour, lastPlayedOn, streak, freezes? }`; 204. No account needed |
 | POST | `/api/reminders/unsubscribe` | `{ endpoint }`; 204 |
-| GET | `/api/travellers` | Public. `{ travellers: { id, name, stop, seals, online }[], me: { anonymous } \| null }`: up to 150 learners seen on the map in 14 days, never the caller. `name` is the first word of the display name, or null when anonymous |
+| GET | `/api/travellers` | Public. `{ travellers: { id, name, stop, seals, online }[], me: { anonymous } \| null }`: up to 150 learners seen on the map in 30 days, never the caller. `name` is the first word of the display name, or null when anonymous |
 | PUT | `/api/travellers/me` | `{ stop, seals, anonymous? }` from the open map; 204. Without `anonymous` the stored choice is kept |
 | POST | `/api/reminders/dispatch` | Hourly from Cloud Scheduler with `Authorization: Bearer REMINDER_DISPATCH_SECRET`; sends due reminders and returns counts |
 | GET | `/api/account/emails` | `{ subscribed }`, the signed-in learner's news-email setting; 401 for guests |
