@@ -31,7 +31,7 @@ rows:
     searches: [learn kanji 5400, practice kanji 5400, kanji for beginners 3600]
     links: [/learn/jlpt-n5-kanji, /learn/kanji-games]
     week: 1
-    status: planned
+    status: published
   - slug: kanji-games
     cluster: kanji-games
     type: hub

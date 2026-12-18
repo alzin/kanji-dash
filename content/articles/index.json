@@ -3,7 +3,7 @@
   "site": "https://kanji.nipporia.com",
   "counts": {
     "clusters": 9,
-    "articles": 1,
+    "articles": 2,
     "kanjiPages": 0
   },
   "clusters": [
@@ -20,7 +20,7 @@
       "url": "/learn/how-to-learn-kanji",
       "name": "How to learn kanji",
       "priority": "month 1",
-      "hubWritten": false,
+      "hubWritten": true,
       "articles": []
     },
     {
@@ -81,6 +81,67 @@
     }
   ],
   "articles": [
+    {
+      "slug": "how-to-learn-kanji",
+      "url": "/learn/how-to-learn-kanji",
+      "title": "How to Learn Kanji That Stick: A Beginner's Method",
+      "summary": "Learn kanji inside real words, break them into parts, use a picture story and review on a schedule. A method for beginners, with a JLPT-style quiz to try.",
+      "cluster": "how-to-learn-kanji",
+      "type": "hub",
+      "question": "How do you learn kanji so they stick?",
+      "keywords": [
+        "learn kanji",
+        "how to learn kanji",
+        "kanji for beginners",
+        "practice kanji",
+        "practice reading kanji",
+        "best way to learn kanji"
+      ],
+      "kanji": [
+        "休",
+        "木",
+        "人",
+        "言",
+        "語",
+        "話",
+        "読",
+        "日"
+      ],
+      "play": [
+        22,
+        5
+      ],
+      "author": "kanji-dash",
+      "published": "2026-12-18",
+      "updated": "2026-12-18",
+      "draft": false,
+      "words": 1163,
+      "quizQuestions": 4,
+      "answers": [
+        "Why do kanji feel so hard to remember?",
+        "How do you learn a new kanji in practice?",
+        "What are radicals, and do you need them?",
+        "Do mnemonics actually work for kanji?",
+        "How often should you review kanji?",
+        "How do you practise reading kanji, not just recognising them?",
+        "Where should you start?"
+      ],
+      "faq": [
+        "How long does it take to learn kanji?",
+        "Should I learn to write kanji by hand?",
+        "Should I learn kanji or vocabulary first?"
+      ],
+      "linksTo": [
+        "/kanji/言",
+        "/kanji/話",
+        "/kanji/語",
+        "/kanji/読",
+        "/learn/jlpt",
+        "/learn/jlpt-n5-kanji",
+        "/learn/kanji-apps",
+        "/learn/kanji-games"
+      ]
+    },
     {
       "slug": "jlpt-n5-kanji",
       "url": "/learn/jlpt-n5-kanji",
@@ -147,10 +208,32 @@
   ],
   "kanjiPages": [],
   "linkedFrom": {
-    "/learn/how-to-learn-kanji": [
-      "/learn/jlpt-n5-kanji"
+    "/kanji/言": [
+      "/learn/how-to-learn-kanji"
+    ],
+    "/kanji/話": [
+      "/learn/how-to-learn-kanji"
+    ],
+    "/kanji/語": [
+      "/learn/how-to-learn-kanji"
+    ],
+    "/kanji/読": [
+      "/learn/how-to-learn-kanji"
     ],
     "/learn/jlpt": [
+      "/learn/how-to-learn-kanji",
+      "/learn/jlpt-n5-kanji"
+    ],
+    "/learn/jlpt-n5-kanji": [
+      "/learn/how-to-learn-kanji"
+    ],
+    "/learn/kanji-apps": [
+      "/learn/how-to-learn-kanji"
+    ],
+    "/learn/kanji-games": [
+      "/learn/how-to-learn-kanji"
+    ],
+    "/learn/how-to-learn-kanji": [
       "/learn/jlpt-n5-kanji"
     ],
     "/learn/jlpt-n4-kanji": [
