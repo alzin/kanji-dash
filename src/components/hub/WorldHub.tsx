@@ -13,6 +13,7 @@ import { useTravellerFeed, useTravellers, type Traveller } from "@/lib/traveller
 import { diffFx, readFx, rememberFx } from "@/lib/celebrations";
 import { CHECKPOINT_STEPS } from "@/lib/checkpoint-steps";
 import { isNewTraveller, rememberTitleSeen, titleSeen } from "@/lib/hub";
+import { needsHint, useHintsSeen } from "@/lib/hints";
 import { journeyHere, journeySeals, roadSeals, stopState } from "@/lib/journey";
 import { chapterMasteryPct, getCard, getSnapshot, useSave, type SaveData } from "@/lib/srs";
 import { isAudioRunning, play, unlock } from "@/lib/sfx";
@@ -267,6 +268,7 @@ function StopPanel({ panelRef, index, save, here, onStep, onClose }: {
   const { nodes } = worldLayout();
   const node = nodes[index]!;
   const total = CHECKPOINT_STEPS.length;
+  const hintsSeen = useHintsSeen();
   const [expanded, setExpanded] = useState(false);
   const swipe = useRef<number | null>(null);
   const swiped = useRef(false);
@@ -329,6 +331,7 @@ function StopPanel({ panelRef, index, save, here, onStep, onClose }: {
     );
   const ch = node.ch;
   const state = stopState(save, ch);
+  const newcomer = needsHint(save, hintsSeen, "map-steps");
   const name = CHAPTER_NAMES[ch]!;
   const kanji = kanjiOfChapter(ch);
   const pct = chapterMasteryPct(save, ch);
@@ -348,6 +351,16 @@ function StopPanel({ panelRef, index, save, here, onStep, onClose }: {
       </div>
       <p className="world-fine world-progress">{pct}% progress · {mastered}/{kanji.length} mastered</p>
       {state.status === "open" && <CheckpointRail done={state.steps} current={state.steps < total ? state.steps : "seal"} className="mt-3" />}
+      {state.status === "open" && state.steps === 0 && newcomer && (
+        <div className="world-howto" data-testid="world-howto">
+          <ol>
+            <li><b>1</b> Meet the words</li>
+            <li><b>2</b> Stack them</li>
+            <li><b>3</b> Run the trail</li>
+          </ol>
+          <p>Then type 2 of 3 readings to earn this region’s seal. About 5 minutes.</p>
+        </div>
+      )}
       {state.status === "open" && (
         <Link className="forest-primary" to="/run" search={{ gate: ch }}>
           {state.steps === 0 ? "Prepare checkpoint" : state.steps < total ? `Continue · ${CHECKPOINT_STEPS[state.steps]!.label}` : "Earn your seal"}

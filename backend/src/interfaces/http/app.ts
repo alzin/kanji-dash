@@ -10,6 +10,7 @@ import type { ProgressService } from '../../application/progress-service.js';
 import type { ReminderService } from '../../application/reminder-service.js';
 import type { TravellerService } from '../../application/traveller-service.js';
 import type { EmailPreferenceService } from '../../application/email-preference-service.js';
+import type { UsageService } from '../../application/usage-service.js';
 import { UNSUBSCRIBE_PATH, escapeHtml, isEmailToken } from '../../domain/email.js';
 import { AppError } from '../../domain/errors.js';
 import { OAuthCookie, equalToken, secureTokens } from '../../infrastructure/auth/tokens.js';
@@ -22,11 +23,12 @@ export type AppDependencies = {
   reminders?: { service: ReminderService; publicKey: string; dispatchSecret: string } | null;
   travellers?: TravellerService | null;
   emails?: EmailPreferenceService | null;
+  usage?: UsageService | null;
   ready: () => Promise<void>;
   reportError?: (error: unknown) => void;
 };
 
-export function createApp({ config, auth, google, progress, reminders = null, travellers = null, emails = null, ready, reportError = () => {} }: AppDependencies) {
+export function createApp({ config, auth, google, progress, reminders = null, travellers = null, emails = null, usage = null, ready, reportError = () => {} }: AppDependencies) {
   const app = express();
   const secure = config.NODE_ENV === 'production';
   const sessionName = secure ? '__Host-kq_session' : 'kq_session';
@@ -159,6 +161,15 @@ export function createApp({ config, auth, google, progress, reminders = null, tr
   app.put('/api/travellers/me', travellerLimit, authenticated, csrf, async (req, res) => {
     if (!req.is('application/json')) throw new AppError('INVALID_REQUEST', 'Provide your position as JSON.', 400);
     await travellerService().report(res.locals['session'].user.id, req.body);
+    res.sendStatus(204);
+  });
+
+  const usageLimit = rateLimit({ windowMs: 15 * 60_000, limit: 60, standardHeaders: 'draft-8', legacyHeaders: false,
+    message: { error: { code: 'RATE_LIMITED', message: 'Too many requests. Please try again later.' } } });
+  app.post('/api/usage', usageLimit, async (req, res) => {
+    if (!usage) throw new AppError('USAGE_UNAVAILABLE', 'Usage counts are not available right now.', 503);
+    if (!req.is('application/json')) throw new AppError('INVALID_USAGE', 'Provide the event as JSON.', 400);
+    await usage.count(req.body);
     res.sendStatus(204);
   });
 

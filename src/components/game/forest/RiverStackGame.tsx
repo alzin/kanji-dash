@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useAccount } from "@/lib/account";
+import { getSnapshot, useSave } from "@/lib/srs";
+import { hintsSeenNow, markHint, needsHint, useHintsSeen } from "@/lib/hints";
 import { useGameMusic } from "@/lib/music";
 import { play, unlock } from "@/lib/sfx";
 import { vocabKana } from "@/lib/words";
@@ -48,7 +50,9 @@ type Snapshot = {
   phase: string;
   hint: string;
   meaning: string;
+  high: boolean;
 };
+type Coach = { text: string; at: number };
 const empty: Snapshot = {
   current: null,
   targetKind: "R",
@@ -63,6 +67,7 @@ const empty: Snapshot = {
   phase: "fall",
   hint: "",
   meaning: "",
+  high: false,
 };
 
 export function RiverStackGame({
@@ -89,6 +94,17 @@ export function RiverStackGame({
     [guided, setGuided] = useState(false);
   const [calm, setCalm] = useState(false);
   const [help, setHelp] = useState(false);
+  const save = useSave();
+  const hintsSeen = useHintsSeen();
+  const [teach, setTeach] = useState(-1);
+  const teachStep = useRef(-1);
+  const [coach, setCoach] = useState<Coach | null>(null);
+  const taught = useRef(false);
+  useEffect(() => {
+    const start = needsHint(getSnapshot(), hintsSeenNow(), "stack-first-stone") ? 0 : 2;
+    teachStep.current = start;
+    setTeach(start);
+  }, []);
   const pauseDialog = useRef<HTMLDialogElement>(null);
   const send = useRef<(action: StackInput) => void>(() => {});
   const pauseAction = useRef<(value: boolean) => void>(() => {});
@@ -100,8 +116,8 @@ export function RiverStackGame({
   });
   controls.current = {
     paused: paused || externalPause || account.prompt || help,
-    guided,
-    calm,
+    guided: guided || teach === 0,
+    calm: calm || teach < 2,
     help,
   };
   const callbacks = useRef({ onPlacement, onFinish, onPause });
@@ -166,6 +182,9 @@ export function RiverStackGame({
         phase: state.phase,
         hint,
         meaning,
+        high: state.board
+          .slice(0, Math.floor(state.rows / 3))
+          .some((row) => row.some(Boolean)),
         cleared: words.filter(
           (_, index) =>
             ![
@@ -188,6 +207,14 @@ export function RiverStackGame({
       }
     };
     const placement = (event: StackPlacement) => {
+      if (event.correct && teachStep.current >= 0 && teachStep.current < 2) {
+        teachStep.current += 1;
+        setTeach(teachStep.current);
+        if (teachStep.current === 2) {
+          taught.current = true;
+          markHint("stack-first-stone");
+        }
+      }
       callbacks.current.onPlacement({
         ...event,
         hinted: event.hinted || controls.current.guided,
@@ -330,6 +357,36 @@ export function RiverStackGame({
         : q.vocab.m;
   };
   const disabled = !ready || controls.current.paused;
+  useEffect(() => {
+    if (!ready || teach < 2) return;
+    if (coach) {
+      if (view.feedbackId !== coach.at) setCoach(null);
+      return;
+    }
+    const show = (text: string) => setCoach({ text, at: view.feedbackId });
+    if (taught.current) {
+      taught.current = false;
+      show("Well done! From now on the stones fall by themselves.");
+    } else if (view.phase === "ink" && needsHint(save, hintsSeen, "stack-ink")) {
+      markHint("stack-ink");
+      show("Ink! That word comes back. Match it later to wash the ink away.");
+    } else if (view.targetKind === "M" && view.current && needsHint(save, hintsSeen, "stack-meaning")) {
+      markHint("stack-meaning");
+      show("This time, land the word on its English meaning.");
+    } else if (view.high && needsHint(save, hintsSeen, "stack-full")) {
+      markHint("stack-full");
+      show("The river is filling up. Drop stones sooner to keep room.");
+    }
+  }, [ready, teach, coach, view, save, hintsSeen]);
+  const partner = view.current
+    ? wordText({ ...view.current, kind: view.targetKind as StackTask["kind"] })
+    : "";
+  const coachText =
+    ready && teach === 0 && view.current
+      ? `Its partner ${partner} is glowing. Tap that lane twice to land on it.`
+      : ready && teach === 1 && view.current
+        ? "Match! Partners can sit below or beside. Now try this one yourself."
+        : coach?.text ?? "";
   return (
     <section
       className={`river-game ${forest ? "river-game-encounter" : ""}`}
@@ -344,6 +401,13 @@ export function RiverStackGame({
         </div>
         <div className="river-header-actions">
           <span>{title}</span>
+          <button
+            aria-label="How to play"
+            data-testid="stack-help"
+            onClick={() => setHelp(true)}
+          >
+            ?
+          </button>
           <button
             aria-label={paused ? "Resume game" : "Pause game"}
             onClick={() => pauseAction.current(!paused)}
@@ -424,8 +488,12 @@ export function RiverStackGame({
                 {view.meaning}
               </em>
             )}
-            <small>
-              {view.hint ||
+            <small
+              className={coachText ? "river-coach" : undefined}
+              data-testid={coachText ? "stack-coach" : undefined}
+            >
+              {coachText ||
+                view.hint ||
                 (calm
                   ? "Calm water · drop when you’re ready"
                   : "Tap a lane to aim · tap it again to drop")}
@@ -672,17 +740,19 @@ function RiverHelp({
         close();
       }}
     >
-      <span className="forest-eyebrow">THE CROSSING · 積み字</span>
+      <span className="forest-eyebrow">HOW TO PLAY · 積み字</span>
       <h2>Each word has a partner.</h2>
       <p>
-        Match the golden stone to its reading, written word, or meaning. The
-        partner can be directly below or beside the landing space.
+        The gold stone is one form of a word: kanji, reading or meaning. Its
+        partner is another form of the same word, already on the board.
       </p>
       <ol>
-        <li>Tap a lane to aim the falling stone. On a keyboard, use ← →.</li>
-        <li>Tap the same lane again, swipe down, or press Drop to land it.</li>
+        <li>Find the partner. Tap its lane to aim the gold stone. On a keyboard, use ← →.</li>
+        <li>Tap the same lane again, swipe down, or press Drop.</li>
+        <li>Land on top of the partner or right beside it. Both stones clear.</li>
       </ol>
-      <p>A missed match leaves ink. Match that word later to wash it away.</p>
+      <p>A miss leaves grey ink and the word comes back. Match it later to wash the ink away.</p>
+      <p>Clear most words before the river fills to the top.</p>
       {forest && (
         <button
           className="river-calm"

@@ -23,6 +23,11 @@ import { AppIcon } from "./AppIcon";
 import { vocabKana } from "@/lib/words";
 import { GameHud } from "./GameScreen";
 import { ReminderOffer } from "./DailyReminder";
+import { countOnce, type UsageEvent } from "@/lib/usage";
+
+const FIRST_REGION_EVENTS: Partial<Record<View, UsageEvent>> = {
+  learn: "first-learn", stack: "first-stack", rescue: "first-stack-passed", seal: "first-rescue",
+};
 
 const primary = "min-h-12 rounded-xl bg-primary px-5 py-3 text-center font-bold text-primary-foreground shadow-e1";
 const secondary = "min-h-12 rounded-xl border border-border px-5 py-3 text-center font-bold hover:bg-secondary";
@@ -55,6 +60,10 @@ function CheckpointJourney({ gate }: { gate: number }) {
   const flawless = useRef({ stack: false, rescue: false });
   const level = levelOfChapter(gate)!, region = CHAPTER_NAMES[gate]!, done = completedSteps(save, gate);
   const resume = () => setView(nextCheckpointStep(getSnapshot(), gate));
+  useEffect(() => {
+    const event = FIRST_REGION_EVENTS[view];
+    if (event && !frozen.blocked && getSnapshot().clearedChapters.length === 0) countOnce(event);
+  }, [view, frozen.blocked]);
   const toMap = () => selectLevel(level);
 
   const hud = <GameHud back={{ stop: gate }} minimal />;
@@ -79,6 +88,7 @@ function CheckpointJourney({ gate }: { gate: number }) {
 
   if (view === "seal") return <div className="river-session">{hud}<SealCheck questions={frozen.questions} done={done} onComplete={(typed) => {
     recordTypedSeal();
+    if (typed >= SEAL_PASS && getSnapshot().clearedChapters.length === 0) countOnce("first-seal");
     if (typed >= SEAL_PASS) {
       const reward = clearGate(gate);
       const perfect = frozen.wasCleared && typed === 3 && flawless.current.stack && flawless.current.rescue ? perfectGate(gate) : 0;
@@ -160,7 +170,7 @@ function StackStep({ gate, words, done, onPassed, onContinue, onReview }: {
       setStage("result");
     }} />;
 
-  if (stage === "between") return <>{hud}<div className="stack-page"><span className="stamp-in font-serif text-6xl text-primary">一枚</span><h1 className="font-serif text-3xl font-bold">Sheet cleared</h1><p>{latest?.correct} matches · {latest?.score.toLocaleString()} points</p><p className="text-sm text-muted-foreground">{rest > 0 ? `Take a breath · ${rest}s` : "Ready when you are."}</p>
+  if (stage === "between") return <>{hud}<div className="stack-page"><span className="stamp-in font-serif text-6xl text-primary">一枚</span><h1 className="font-serif text-3xl font-bold">Sheet cleared</h1><p>{latest?.correct} matches · {latest?.score.toLocaleString()} points</p><p className="text-sm" data-testid="stack-pass-progress">{Math.min(totals.wordsCleared, need)} of {need} words needed to finish this step</p><p className="text-sm text-muted-foreground">{rest > 0 ? `Take a breath · ${rest}s` : "Ready when you are."}</p>
     <button className={primary} onClick={() => { setSheet((v) => v + 1); begin(); }}>Next sheet</button>{toMap}</div></>;
 
   const passed = result === "passed";
@@ -197,7 +207,7 @@ function SealCheck({ questions, done, onComplete }: { questions: Question[]; don
       const pass = acceptsReading(q.vocab, value);
       if (pass) { correct.current++; recordProduction(q.kanji.c); }
       setFeedback(pass);
-    }}><label htmlFor="seal-reading" className="text-sm font-bold">Type the reading</label><input id="seal-reading" autoFocus autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" className="min-h-12 w-full rounded-xl border border-border bg-card px-4 py-3 text-center text-lg" value={value} disabled={feedback !== null} onChange={(e) => setValue(e.target.value)} />
+    }}><label htmlFor="seal-reading" className="text-sm font-bold">Type the reading</label><input id="seal-reading" autoFocus autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" className="min-h-12 w-full rounded-xl border border-border bg-card px-4 py-3 text-center text-lg" placeholder="e.g. やま or yama" value={value} disabled={feedback !== null} onChange={(e) => setValue(e.target.value)} />
       {feedback === null && <button className={primary} disabled={!value.trim()}>Check reading</button>}</form>
     {feedback !== null && <div className="flex flex-col gap-3">
       <div role="status" data-testid="seal-feedback" className={`flex items-start gap-3 rounded-xl p-4 text-left ${feedback ? "bg-success/10" : "bg-primary/10"}`}>

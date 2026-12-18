@@ -21,7 +21,7 @@ function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      intro={`${SITE_NAME} is a free kanji study game. It collects as little about you as it can while still saving your progress across devices. There is no advertising, no analytics, and no tracking of any kind.`}
+      intro={`${SITE_NAME} is a free kanji study game. It collects as little about you as it can while still saving your progress across devices. There is no advertising and no third-party tracking.`}
     >
       <Section heading="Playing without an account">
         <p>
@@ -30,8 +30,8 @@ function PrivacyPage() {
           browser discards it when you close the tab.
         </p>
         <p>
-          Your sound and voice preferences are stored in your browser's local storage so they
-          survive a reload. They also stay on your device.
+          Your sound and voice preferences, and which game tips you have already seen, are stored
+          in your browser's local storage so they survive a reload. They also stay on your device.
         </p>
       </Section>
 
@@ -131,13 +131,27 @@ function PrivacyPage() {
         </p>
       </Section>
 
+      <Section heading="Anonymous usage counts">
+        <p>
+          To see whether new learners understand the game, the app counts a few moments in a
+          learner's first region: starting to learn its words, starting to stack them, finishing
+          stacking, finishing Firefly Rescue and earning the first seal. Each one is sent to our own
+          API once per device.
+        </p>
+        <p>
+          We store only a running total per day, such as "40 first seals on 18 December". No
+          account, device identifier, IP address or cookie is stored with a count, so a count cannot
+          be traced back to you.
+        </p>
+      </Section>
+
       <Section heading="What we never do">
         <List
           items={[
             "sell or rent your personal information to anyone",
             "share it with advertisers or data brokers",
             "use it to build an advertising or behavioural profile",
-            "run analytics, heatmap, or session-recording tools",
+            "run third-party analytics, heatmap, or session-recording tools",
           ]}
         />
       </Section>

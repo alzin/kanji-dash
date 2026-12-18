@@ -97,32 +97,6 @@ test("a word without a clip is read by the device voice, without asking for the 
   expect(requests).toBe(1);
 });
 
-test("Firefly optional word study speaks only on request and retains manual pronunciation", async ({ page }) => {
-  await page.addInitScript(() => { Math.random = (window as any).__random; });
-  await page.goto("run?mode=runner");
-  await page.getByRole("button", { name: "Pause adventure" }).click();
-  await page.getByRole("button", { name: "Leave this adventure" }).click();
-  await page.getByRole("button", { name: /Meet the words first/ }).click();
-  const study = page.getByRole("dialog", { name: "Words along the trail" });
-  await expect(study).toBeVisible();
-  const pronunciation = study.getByRole("button", { name: "Replay Japanese pronunciation" }).first();
-  await expect(pronunciation).toBeEnabled();
-  const spoken = () => page.evaluate(() => (window as any).__speechLog.length as number);
-  const before = await spoken();
-  await page.waitForTimeout(500);
-  expect(await spoken()).toBe(before);
-  await pronunciation.click();
-  await expect.poll(spoken).toBe(before + 1);
-  expect(await page.evaluate(() => (window as any).__speechLog.at(-1).lang)).toBe("ja-JP");
-  await study.getByRole("button", { name: "Mute Japanese voice", exact: true }).first().click();
-  await expect(pronunciation).toBeDisabled();
-  await study.getByRole("button", { name: "Unmute Japanese voice", exact: true }).first().click();
-  await expect(pronunciation).toBeEnabled();
-  expect(await spoken()).toBe(before + 1);
-  await pronunciation.click();
-  await expect.poll(spoken).toBe(before + 2);
-});
-
 test("run speaks active gates and cancels speech on pause", async ({ page }) => {
   await page.clock.install();
   await page.goto("run?mode=runner&gate=1");

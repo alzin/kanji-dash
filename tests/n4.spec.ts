@@ -58,13 +58,8 @@ test("the selected road persists across home, searchable collection, dojo, and o
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.goto("run?mode=runner", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Pause adventure" }).click();
-  await page.getByRole("button", { name: "Leave this adventure" }).click();
-  await expect(page.getByRole("main", { name: "Firefly Rescue" })).toBeVisible();
-  await expect(page.getByText("22 word gates · about 2 minutes · N4", { exact: true })).toBeVisible();
-  const before = await page.evaluate(() => sessionStorage.getItem("kanji-dash-guest-v1"));
-  await page.getByRole("button", { name: /Meet the words first/ }).click();
-  await expect(page.getByRole("dialog", { name: "Words along the trail" })).toBeVisible();
-  expect(await page.evaluate(() => sessionStorage.getItem("kanji-dash-guest-v1"))).toBe(before);
+  await page.getByRole("button", { name: "Leave · back to the map" }).click();
+  await expect(page).toHaveURL(/\/$|\/\?/);
 });
 
 test("an N4 checkpoint prepares, grades, stamps its own seal and only rewards the first clearance", async ({ page }) => {
