@@ -19,6 +19,10 @@ npm i
 npm run dev
 ```
 
+## Guides and kanji pages
+
+`/learn` holds articles on learning kanji and passing the JLPT, and `/kanji/<漢字>` holds a page per kanji built from the game data. Articles are Markdown files in `content/articles/posts/` with interactive blocks (JLPT-style quizzes, kanji cards, stroke order, "play these kanji"), prerendered to plain HTML with schema markup, a sitemap and `llms.txt`. `content/articles/index.json` lists everything published for the writing tasks. `npm run blog:index` regenerates it and `npm run blog:check` validates articles and links. See [Writing for /learn](content/articles/README.md).
+
 ## Game calculations
 
 - Choose **N5, N4, N3 or N2** in Camp, the journey log, the collection, or the dojo. Every level is available immediately, with no requirement to finish earlier levels. N5 has 96 kanji in 19 regions; N4 adds 189 in 36 regions; N3 adds 341 in 70 regions; and **N2 adds 355 in 71 regions, with 1,065 vocabulary examples**. Each road keeps separate mastery and completion seals. Regions within a road still open progressively. [N2 coverage, dictionary attribution and regeneration](src/data/n2/SOURCES.md). [N3 sources](src/data/n3/SOURCES.md). [N4 scope and references](src/data/n4/SOURCES.md).
@@ -39,7 +43,7 @@ Save curriculum version 2 distinguishes new region seals from original theme sea
 
 ## Verification
 
-`npm test` runs deterministic calculation and curriculum tests without a browser. `npm run typecheck` checks application types. `npm run test:pwa` builds the app and runs browser, gameplay, progress, mobile, and offline tests in Chromium and WebKit. `npm run test:pages` checks the static Pages build with the same browser suite.
+`npm test` runs deterministic calculation, curriculum and article-content tests without a browser. `npm run blog:check` validates the guides. `npm run typecheck` checks application types. `npm run test:pwa` builds the app and runs browser, gameplay, progress, mobile, and offline tests in Chromium and WebKit. `npm run test:pages` checks the static Pages build with the same browser suite.
 
 ## Environments
 
@@ -53,11 +57,16 @@ inputs and the cloud resources they target.
   Cloud Run behind `https://kanji.nipporia.com` and `https://kanji-api.nipporia.com`,
   after an approval on the `production` GitHub environment.
 
-Promote a release by fast-forwarding the branch to a commit already verified on the
-test site:
+Promote a release by merging a commit already verified on the test site into the
+branch:
 
 ```sh
-git checkout production && git merge --ff-only main && git push origin production
+git checkout production && git pull && git merge --no-edit main && git push origin production
 ```
+
+Articles and kanji pages do not wait for a promotion: once merged to `main`, the
+**Publish content** workflow copies only `content/articles` and `content/kanji` onto
+`production` and deploys the web service without an approval. See
+[Publishing articles](docs/PRODUCTION.md#publishing-articles-without-approval).
 
 Setup and operational procedures are in the [production runbook](docs/PRODUCTION.md).

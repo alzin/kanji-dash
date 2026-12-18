@@ -1,0 +1,59 @@
+# Topic clusters for /learn, from the SEO and AEO content plan.
+# Each cluster has one hub page at /learn/<slug>. Write the hub as posts/<slug>.md with
+# `type: hub`; until it exists, /learn/<slug> shows an automatic list of the cluster's articles.
+# Volumes are average monthly Google searches (Keyword Planner, Dec 2025 to Nov 2026).
+clusters:
+  - slug: jlpt-n5-kanji
+    name: JLPT N5 kanji
+    title: JLPT N5 kanji list, quizzes and study guides
+    description: Every kanji you need for JLPT N5, with readings, mnemonics, quizzes and a study plan you can play.
+    priority: month 1
+    keywords: [n5 kanji (9,900), n5 kanji test (6,600), n5 kanji list (5,400), jlpt n5 kanji (4,400), flash card kanji n5 (2,900), n5 kanji with pictures (880)]
+  - slug: how-to-learn-kanji
+    name: How to learn kanji
+    title: How to learn kanji that stick
+    description: Methods that work for memorizing kanji, from radicals and mnemonics to spaced repetition and daily practice.
+    priority: month 1
+    keywords: [learn kanji (5,400), practice kanji (5,400), practice reading kanji (4,400), kanji for beginners (3,600), kanji radicals (3,600), practice kanji writing (1,000), mnemonics for kanji (720), best way to learn kanji (590)]
+  - slug: kanji-games
+    name: Kanji games
+    title: Kanji games that actually teach you kanji
+    description: Games for learning kanji while you play, what makes them work, and which suit beginners, kids and JLPT learners.
+    priority: month 1
+    keywords: [kanji game (2,900), kanji for game (2,900), easy kanji (480)]
+  - slug: kanji-apps
+    name: Kanji tools and methods compared
+    title: Kanji apps, books and methods compared
+    description: Honest comparisons of Anki, WaniKani, Remembering the Kanji, flashcards and games, and when each one is the better choice.
+    priority: month 2
+    keywords: [remembering the kanji (110,000), wanikani (60,500), kanji flashcards (12,100), kanji look and learn (2,400), kodansha kanji learners course (1,300), heisig method (1,000), anki kanji (590)]
+  - slug: jlpt-n4-kanji
+    name: JLPT N4 kanji
+    title: JLPT N4 kanji list, quizzes and study guides
+    description: The kanji JLPT N4 adds after N5, with meanings, readings, quizzes and a plan for the step up.
+    priority: month 2
+    keywords: [n4 kanji (4,400), kanji n4 list (2,900), jlpt n4 kanji (1,000), jlpt kanji list n4 (880)]
+  - slug: jlpt-n3-kanji
+    name: JLPT N3 kanji
+    title: JLPT N3 kanji list and study plan
+    description: The N3 kanji list with readings and example words, how long N3 takes, and a study plan to get there.
+    priority: month 3
+    keywords: [jlpt n3 (12,100), kanji n3 (5,400), kanji list n3 (2,900), shin kanzen n3 (880)]
+  - slug: jlpt-n2-kanji
+    name: JLPT N2 kanji
+    title: JLPT N2 kanji list and study plan
+    description: The N2 kanji list with readings and vocabulary, and how to study the last big step before N1.
+    priority: month 3
+    keywords: [n2 kanji, jlpt n2 kanji list]
+  - slug: start-japanese
+    name: Starting Japanese
+    title: How to start learning Japanese
+    description: Where to begin with Japanese on your own, from hiragana and katakana to your first kanji.
+    priority: month 3
+    keywords: [how to learn japanese (368,000), how to learn japanese fast (2,900), how to start learning japanese (1,600), learn japanese by yourself (1,300)]
+  - slug: jlpt
+    name: Passing the JLPT
+    title: How to pass the JLPT
+    description: "The JLPT explained, level by level: format, scoring, study time, test dates and practice for every section."
+    priority: month 1
+    keywords: [jlpt n3 (12,100), n5 kanji test (6,600), jlpt n3 test (3,600), jlpt n3 mock test (2,900), n3 listening (390)]

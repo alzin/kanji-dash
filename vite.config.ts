@@ -5,12 +5,19 @@ import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 import { offlinePwa } from "./build/pwa";
+import { kanjiBlog } from "./build/blog-plugin";
+import { blogPaths, loadBlog } from "./build/blog";
 
 export default defineConfig(({ mode }) => {
   const pagesBuild = mode === "pages";
   const basePath = (process.env["VITE_BASE_PATH"] ?? (pagesBuild ? "/kanji-dash/" : "/"))
     .replace(/^\/+|\/+$/g, "");
   const base = basePath ? `/${basePath}/` : "/";
+  // Every /learn and /kanji page is prerendered to plain HTML for search and AI crawlers.
+  const contentPages = blogPaths(loadBlog()).map((path) => ({
+    path,
+    prerender: { enabled: true, crawlLinks: false },
+  }));
 
   return {
     base,
@@ -18,6 +25,8 @@ export default defineConfig(({ mode }) => {
       proxy: { "/api": { target: "http://localhost:3001", changeOrigin: true } },
     },
     plugins: [
+      // The GitHub Pages build is the test site: keep it out of search results.
+      kanjiBlog({ noindex: pagesBuild }),
       tailwindcss(),
       tanstackStart({
         server: {
@@ -36,7 +45,7 @@ export default defineConfig(({ mode }) => {
             crawlLinks: false,
             headers: { "X-TSS_SHELL": "true" },
           },
-        }],
+        }, ...contentPages],
       }),
       viteReact(),
       nitro({
