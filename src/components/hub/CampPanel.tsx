@@ -1,10 +1,12 @@
 import { Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { AppIcon } from "@/components/AppIcon";
 import { ReminderSetting } from "@/components/DailyReminder";
 import { InstallApp } from "@/components/InstallApp";
 import { MusicToggle } from "@/components/MusicToggle";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SoundToggle } from "@/components/SoundToggle";
+import { resetHints } from "@/lib/hints";
 import { JOURNEY_STOPS, LEVELS, kanjiOfLevel } from "@/data";
 import { explorerRank } from "@/lib/expedition";
 import { journeySeals } from "@/lib/journey";
@@ -13,6 +15,18 @@ import { localDay, stackOf } from "@/lib/stack-progress";
 import { setTravelAnonymously, useTravellers } from "@/lib/travellers";
 import { setEmailSubscribed, useEmailPreference } from "@/lib/email-preferences";
 import { GameDrawer } from "./GameDrawer";
+
+function TipsSetting() {
+  const [reset, setReset] = useState(false);
+  return (
+    <p className="camp-fine">
+      <button type="button" className="forest-text-button" data-testid="replay-tips" onClick={() => { resetHints(); setReset(true); }}>
+        Show game tips again
+      </button>
+      <span aria-live="polite">{reset ? " Tips will show again as you play." : ""}</span>
+    </p>
+  );
+}
 
 function MapNameSetting() {
   const { signedIn, anonymous } = useTravellers();
@@ -153,6 +167,7 @@ export function CampPanel({ onClose, onShowTitle }: { onClose: () => void; onSho
         <button type="button" className="forest-text-button camp-title-link" onClick={onShowTitle}>
           <AppIcon name="seal" className="h-4 w-4" /> View the title screen
         </button>
+        <TipsSetting />
       </section>
       <SiteFooter />
     </GameDrawer>

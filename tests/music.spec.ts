@@ -74,7 +74,7 @@ test("music carries into Firefly Rescue and survives pause without extra context
   expect((await probe(page)).contexts).toBe(1); expect((await probe(page)).silent).toBe(0);
   expect((await probe(page)).max).toBeLessThanOrEqual(32);
   await pause(page);
-  await page.getByRole("button", { name: "Leave this adventure" }).click();
+  await page.getByRole("button", { name: "Leave · back to the map" }).click();
   const left = (await probe(page)).starts;
   await expect.poll(async () => (await probe(page)).starts).toBeGreaterThan(left + 10);
   expect((await probe(page)).contexts).toBe(1);

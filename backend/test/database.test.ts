@@ -12,7 +12,7 @@ import type { SaveData } from "../src/domain/models.js";
 import { readMigrations, runMigrations } from "../src/infrastructure/db/migrate.js";
 import { deleteExpiredSessions } from "../src/infrastructure/db/maintenance.js";
 import { createDatabasePool } from "../src/infrastructure/db/pool.js";
-import { PgEmailPreferenceRepository, PgProgressRepository, PgReminderRepository, PgSessionRepository, PgTravellerRepository, PgUserRepository } from "../src/infrastructure/db/repositories.js";
+import { PgEmailPreferenceRepository, PgProgressRepository, PgReminderRepository, PgSessionRepository, PgTravellerRepository, PgUsageRepository, PgUserRepository } from "../src/infrastructure/db/repositories.js";
 
 const emptySave = (): SaveData => ({
   curriculumVersion: 2, unlockedChapters: [], progress: {},
@@ -88,7 +88,7 @@ test("migration checksums accept Windows/Unix line endings and reject substantiv
 
 async function exerciseDatabase(pool: Pool) {
   const migrations = await readMigrations(new URL("../migrations/", import.meta.url));
-  assert.deepEqual(await runMigrations(pool, migrations), ["001_initial.sql", "002_push_subscriptions.sql", "003_reminder_freezes_and_rejections.sql", "004_traveller_positions.sql", "005_email_preferences.sql"]);
+  assert.deepEqual(await runMigrations(pool, migrations), ["001_initial.sql", "002_push_subscriptions.sql", "003_reminder_freezes_and_rejections.sql", "004_traveller_positions.sql", "005_email_preferences.sql", "006_usage_counts.sql"]);
   assert.deepEqual(await runMigrations(pool, migrations), []);
   await assert.rejects(runMigrations(pool, [{ ...migrations[0]!, sql: `${migrations[0]!.sql}\n-- changed` }]), /has changed/);
   await assert.rejects(runMigrations(pool, [{ name: "002_failure.sql", sql: "CREATE TABLE should_rollback (id integer); SELECT missing_column;" }]));
@@ -185,6 +185,13 @@ async function exerciseDatabase(pool: Pool) {
   assert.equal(deletedSessions.rows[0].count, 0, "Account deletion cascades to all sessions and progress.");
 
   await exerciseReminders(pool, new PgReminderRepository(pool));
+
+  const usage = new PgUsageRepository(pool);
+  await usage.increment("2026-12-18", "first-seal");
+  await usage.increment("2026-12-18", "first-seal");
+  await usage.increment("2026-12-19", "first-seal");
+  const totals = await pool.query("SELECT day::text AS day, event, count FROM usage_counts ORDER BY day");
+  assert.deepEqual(totals.rows, [{ day: "2026-12-18", event: "first-seal", count: 2 }, { day: "2026-12-19", event: "first-seal", count: 1 }], "Usage counts keep one running total per day and event, and nothing else.");
 }
 
 test("PostgreSQL migrations, identities, sessions, and optimistic progress writes (PGlite)", async () => {
