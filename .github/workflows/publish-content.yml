@@ -41,6 +41,11 @@ jobs:
             exit 0
           fi
           git diff --cached --stat
+          if ! grep -q '"blog:check"' package.json; then
+            echo "::notice::Production does not have the blog code yet. Promote main to production once; that deploy ships these articles too."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           outside=$(git diff --cached --name-only | grep -vE '^content/(articles|kanji)/' || true)
           if [ -n "$outside" ]; then echo "::error::Refusing to publish files outside content/: $outside"; exit 1; fi
           echo "changed=true" >> "$GITHUB_OUTPUT"
