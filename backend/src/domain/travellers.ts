@@ -1,5 +1,5 @@
 export const ONLINE_MS = 2 * 60_000;
-export const RECENT_DAYS = 14;
+export const RECENT_DAYS = 30;
 export const MAX_TRAVELLERS = 150;
 
 export type TravellerReport = { stop: number; seals: number; anonymous?: boolean };

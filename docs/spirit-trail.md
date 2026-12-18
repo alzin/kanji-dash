@@ -74,7 +74,7 @@ weather (petals, rain, leaves, snow) around the camera.
 
 ### Fellow travellers
 
-Every signed-in learner seen on the map in the last 14 days stands beside the
+Every signed-in learner seen on the map in the last 30 days stands beside the
 road at their own next checkpoint, in one of six hat-and-robe colours so nobody
 is mistaken for Aki. Up to four stand at a stop (online first); the rest fold into
 a “+N” badge. Their first name sits at their feet, or 旅人 for anyone who hid
