@@ -24,6 +24,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      - run: npm run blog:check
       - name: Configure Pages
         id: pages
         uses: actions/configure-pages@v5
