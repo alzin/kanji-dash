@@ -9,7 +9,7 @@ import { TravellerService, parseTravellerReport } from '../src/application/trave
 import type { Config } from '../src/config.js';
 import { CHAPTER_IDS } from '../src/domain/curriculum.js';
 import { AppError } from '../src/domain/errors.js';
-import { MAX_TRAVELLERS, mapName, type TravellerReport, type TravellerRow } from '../src/domain/travellers.js';
+import { MAX_TRAVELLERS, RECENT_DAYS, mapName, type TravellerReport, type TravellerRow } from '../src/domain/travellers.js';
 import { createApp } from '../src/interfaces/http/app.js';
 
 const config: Config = {
@@ -121,7 +121,7 @@ test('every map polling within a few seconds shares one query, and quiet travell
   advance(5_000);
   await request(app).get('/api/travellers').expect(200);
   assert.equal(repository.queries, 2);
-  advance(15 * 86_400_000);
+  advance((RECENT_DAYS + 1) * 86_400_000);
   assert.deepEqual((await request(app).get('/api/travellers').expect(200)).body.travellers, []);
 });
 
