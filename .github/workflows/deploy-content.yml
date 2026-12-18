@@ -1,0 +1,82 @@
+name: Deploy content
+
+# Started by "Publish content" after it commits article changes to production.
+# Deploys the web service from the production branch with no reviewer, but only when
+# everything that differs from the live release is under content/articles or
+# content/kanji. Any other difference needs "Deploy production" and its approval.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/production'
+    runs-on: ubuntu-latest
+    environment:
+      name: production-content
+      url: https://kanji.nipporia.com/learn
+    env:
+      IMAGE_BASE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.AR_REPOSITORY }}
+      PROJECT: ${{ vars.GCP_PROJECT_ID }}
+      REGION: ${{ vars.GCP_REGION }}
+      WEB_SERVICE: ${{ vars.WEB_SERVICE }}
+      SHA: ${{ github.sha }}
+      STAGING: gs://${{ vars.GCP_PROJECT_ID }}_cloudbuild/source
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Allow only content changes since the live release
+        run: |
+          image=$(gcloud run services describe "$WEB_SERVICE" --project "$PROJECT" --region "$REGION" \
+            --format 'value(spec.template.spec.containers[0].image)')
+          live="${image##*:}"
+          echo "Live web image: $image"
+          if ! git cat-file -e "$live^{commit}" 2>/dev/null; then
+            echo "::error::The live image tag $live is not a commit on production; deploy with Deploy production instead."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$live" HEAD; then
+            echo "::error::The live release $live is not behind production HEAD; deploy with Deploy production instead."
+            exit 1
+          fi
+          git diff --stat "$live" HEAD
+          outside=$(git diff --name-only "$live" HEAD | grep -vE '^content/(articles|kanji)/' || true)
+          if [ -n "$outside" ]; then
+            echo "::error::Production has changes outside content/ that need an approved deploy: $outside"
+            exit 1
+          fi
+
+      - name: Build web image
+        run: |
+          gcloud builds submit --project "$PROJECT" --config cloudbuild.web.yaml \
+            --substitutions=_API_URL="${{ vars.PROD_API_URL }}",_TAG="$SHA" \
+            --gcs-source-staging-dir "$STAGING" --suppress-logs
+
+      - name: Deploy web
+        run: |
+          gcloud run deploy "$WEB_SERVICE" --image "$IMAGE_BASE/web:$SHA" \
+            --project "$PROJECT" --region "$REGION" --quiet
+
+      - name: Smoke check
+        run: |
+          web=$(gcloud run services describe "$WEB_SERVICE" --project "$PROJECT" --region "$REGION" --format 'value(status.url)')
+          curl -fsS --retry 5 --retry-delay 5 -o /dev/null "$web/"
+          curl -fsS --retry 5 --retry-delay 5 -o /dev/null "$web/learn"
+          curl -fsS --retry 5 --retry-delay 5 -o /dev/null "$web/sitemap.xml"

@@ -372,11 +372,15 @@ the test site untouched.
 ## Promoting a release
 
 Ship to `main` as usual and confirm it on the Pages test site. Then promote the
-exact commit you tested:
+commit you tested:
 
 ```bash
-git checkout production && git merge --ff-only main && git push origin production
+git checkout production && git pull && git merge --no-edit main && git push origin production
 ```
+
+This is a merge rather than a fast-forward because **Publish content** (below) adds
+its own commits to `production`. Those commits only carry files that `main` already
+has, so the merge is clean and the promoted tree is the tested tree.
 
 The workflow type-checks, runs backend tests, builds both images tagged with the
 commit SHA, waits for your approval, deploys, and smoke-tests both services.
@@ -476,3 +480,38 @@ settings. Shipping the code without them changes nothing for players. To turn th
 **Do not rotate the VAPID keys casually.** Every subscription is bound to the public key.
 The app re-subscribes when it next opens with a new key, but players who do not open it
 receive nothing until they do.
+
+## Publishing articles without approval
+
+Articles (`content/articles`) and kanji pages (`content/kanji`) go live as soon as they
+merge to `main`, without the production reviewer:
+
+1. **Publish content** (`.github/workflows/publish-content.yml`) runs on every push to
+   `main` that touches those folders. It checks out `production`, replaces only those two
+   folders with `main`'s copy, refuses if anything else would change, runs typecheck,
+   `npm run blog:check` and a full build against production's code, commits
+   "Publish content from main …" to `production`, and starts **Deploy content**.
+2. **Deploy content** (`.github/workflows/deploy-content.yml`) runs on the `production`
+   ref in the `production-content` environment, which has no reviewer. Before building it
+   reads the commit the live web image was built from and refuses unless every difference
+   between that commit and `production` is under `content/articles` or `content/kanji`.
+   It then builds and deploys the **web service only** and smoke-tests `/`, `/learn` and
+   `/sitemap.xml`. The API is never touched.
+
+So game code can only reach production through **Deploy production** and its approval.
+If an article needs a block that production's code does not have yet, Publish content
+fails at the build step and the article goes live with the next approved promotion.
+
+### One-time setup
+
+1. **Settings → Environments → New environment** `production-content`. No required
+   reviewers. Under *Deployment branches and tags* choose *Selected branches* and add
+   `production`.
+2. Add the same environment variables as `production`, or move them to repository
+   variables: `GCP_PROJECT_ID`, `GCP_REGION`, `AR_REPOSITORY`, `GCP_WIF_PROVIDER`,
+   `GCP_DEPLOY_SA`, `WEB_SERVICE`, `PROD_API_URL`. The Workload Identity condition already
+   allows any job on `refs/heads/production`, so no Google Cloud change is needed.
+3. If `production` has branch protection or a ruleset, allow `github-actions[bot]` to push
+   to it (the content commits are pushed with the workflow's `GITHUB_TOKEN`).
+4. Promote once after this lands, so `production` has the blog code that
+   `npm run blog:check` needs.
