@@ -7,7 +7,15 @@ import { StrokePractice } from "./StrokePractice";
 import { WordAudio, primeSpeech } from "./WordAudio";
 import { haptic } from "@/lib/sfx";
 import { levelOfChapter } from "@/data";
-import { buildQuestion, selectLevel, vocabKana, type Question } from "@/lib/srs";
+import { buildQuestion, selectLevel, useSave, vocabKana, type Question } from "@/lib/srs";
+import { useTour } from "@/lib/hints";
+import { Tour, type TourStep } from "./Tour";
+
+const LEARN_TOUR: TourStep[] = [
+  { target: ".flashcard", title: "Game 1: meet the words", body: "Each card shows a word in kanji, how it’s read above it, and what it means. Tap the speaker button to hear it in Japanese." },
+  { target: "[aria-label='Words in this run']", title: "See every word", body: "Each bar is one word. It turns green once you’ve seen it. Swipe the card, or use the buttons at the bottom." },
+  { target: "[data-tour='next-word']", title: "Next word", body: "When every bar is green, the button changes to Start stacking.", action: "Tap Next to see the next word." },
+];
 
 const primary = "min-h-12 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground shadow-e1 transition-colors hover:bg-primary-hover disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none";
 const choice = "min-h-14 w-full rounded-xl border border-border bg-surface px-4 py-3 text-base font-bold shadow-e1 transition-colors hover:border-primary hover:bg-secondary disabled:opacity-60 disabled:hover:border-border disabled:hover:bg-surface";
@@ -21,6 +29,8 @@ export function RunPreparation({ questions, title, onStart, learnOnly: learnOnly
   checkpoint?: { chapter: number; rail: ReactNode };
 }) {
   const learnOnly = learnOnlyProp || !!checkpoint;
+  const save = useSave();
+  const tour = useTour("tour-learn", save);
   const [stage, setStage] = useState<"learn" | "recall">("learn");
   const [index, setIndex] = useState(0);
   const [seen, setSeen] = useState<Set<number>>(() => new Set([0]));
@@ -41,6 +51,10 @@ export function RunPreparation({ questions, title, onStart, learnOnly: learnOnly
     return () => window.clearTimeout(timeout);
   }, [stage, feedback, recallIndex, checks.length, onStart]);
   const word = questions[index]!;
+  const touring = tour.active && stage === "learn" && questions.length > 1;
+  useEffect(() => {
+    if (touring && tour.index === LEARN_TOUR.length - 1 && index > 0) tour.finish();
+  }, [touring, tour, index]);
   const check = checks[recallIndex]!;
   const allSeen = seen.size === questions.length;
   const step = stage === "learn" ? 0 : 1;
@@ -97,6 +111,7 @@ export function RunPreparation({ questions, title, onStart, learnOnly: learnOnly
 
   return (
     <GameScreen back={checkpoint ? { stop: checkpoint.chapter } : {}}>
+      {touring && <Tour label="Flashcards tour" steps={LEARN_TOUR} index={tour.index} onNext={() => tour.next(LEARN_TOUR.length)} onSkip={tour.skip} />}
       <div className={`mx-auto max-w-4xl overflow-x-clip px-4 ${stage === "learn" ? "pb-44" : "pb-12"}`}>
         <div className="mt-3 sm:mt-5">
           <p className="text-[11px] font-bold uppercase tracking-widest text-primary">{title} · {checkpoint ? "Step 1 of 3" : "Dojo preparation"}</p>
@@ -160,12 +175,12 @@ export function RunPreparation({ questions, title, onStart, learnOnly: learnOnly
 
           <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/90 px-4 pt-3 backdrop-blur-md" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
             <div className="mx-auto max-w-xl">
-              <p className="mb-2 text-center text-xs text-muted-foreground">{checkpoint ? allSeen ? "Every word met. Next, stack them from memory, then carry them through Firefly Rescue." : `Open ${questions.length - seen.size} more ${questions.length - seen.size === 1 ? "word" : "words"} to finish this step.` : learnOnly ? allSeen ? "Your sheet is the recall practice. Each block has a word to remember." : `Open ${questions.length - seen.size} more new words.` : allSeen ? "Every word covered. Try recalling them with the readings hidden." : `Open ${questions.length - seen.size} more to unlock the recall check.`}</p>
+              <p className="mb-2 text-center text-xs text-muted-foreground">{checkpoint ? allSeen ? "Every word met. Next, match each one to its partner as it falls, then run them through Firefly Rescue." : `Open ${questions.length - seen.size} more ${questions.length - seen.size === 1 ? "word" : "words"} to finish this step.` : learnOnly ? allSeen ? "Every word met. Next, match each one to its partner as it falls into the river." : `Open ${questions.length - seen.size} more new words.` : allSeen ? "Every word covered. Try recalling them with the readings hidden." : `Open ${questions.length - seen.size} more to unlock the recall check.`}</p>
               <div className="flex gap-3">
                 <button type="button" aria-label="Previous word" disabled={index === 0} onClick={() => selectWord(index - 1)}
                   className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-border text-2xl font-bold transition-colors hover:bg-secondary disabled:opacity-30">‹</button>
                 {index + 1 < questions.length
-                  ? <button type="button" aria-label="Next word" onClick={() => selectWord(index + 1)} className={`${primary} h-14 flex-1 rounded-2xl text-lg`}>Next ›</button>
+                  ? <button type="button" aria-label="Next word" data-tour="next-word" onClick={() => selectWord(index + 1)} className={`${primary} h-14 flex-1 rounded-2xl text-lg`}>Next ›</button>
                   : <button type="button" className={`${primary} h-14 flex-1 rounded-2xl text-lg`} disabled={!allSeen} onClick={finishLearning}>{learnOnly ? "Start stacking" : "Check my recall"}</button>}
               </div>
             </div>

@@ -10,6 +10,10 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:4173",
     trace: "retain-on-failure",
+    storageState: {
+      cookies: [],
+      origins: [{ origin: "http://localhost:4173", localStorage: [{ name: "kanji-dash-hints-v1", value: JSON.stringify(["tour-map", "tour-learn", "tour-stack", "tour-firefly", "tour-seal"]) }] }],
+    },
   },
   projects: [
     { name: "android-chromium", use: { ...devices["Pixel 5"] } },

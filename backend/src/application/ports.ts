@@ -2,6 +2,7 @@ import type { GoogleIdentity, ProgressSnapshot, SaveData, User } from "../domain
 import type { PushTarget, ReminderMessage, ReminderRegistration, ReminderSubscription } from "../domain/reminders.js";
 import type { TravellerReport, TravellerRow } from "../domain/travellers.js";
 import type { EmailRecipient } from "../domain/email.js";
+import type { UsageEvent } from "../domain/usage.js";
 
 export interface UserRepository {
   upsertGoogle(identity: GoogleIdentity): Promise<User>;
@@ -46,4 +47,8 @@ export type PushResult = "sent" | "gone" | "rejected" | "failed";
 
 export interface PushSender {
   send(target: PushTarget, message: ReminderMessage): Promise<PushResult>;
+}
+
+export interface UsageRepository {
+  increment(day: string, event: UsageEvent): Promise<void>;
 }

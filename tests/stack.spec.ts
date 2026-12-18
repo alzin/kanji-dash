@@ -26,6 +26,10 @@ export async function startSheet(page: Page, url = "run", saved?: unknown) {
   await expect.poll(async () => !!(await state(page))?.current).toBe(true);
 }
 
+async function returningPlayer(page: Page) {
+  await page.addInitScript(() => localStorage.setItem("kanji-dash-hints-v1", JSON.stringify(["stack-first-stone", "tour-map", "tour-learn", "tour-stack", "tour-firefly", "tour-seal"])));
+}
+
 export function winningColumn(s: StackState): number {
   const p = s.current!;
   for (let c = 0; c < s.cols; c++) {
@@ -185,6 +189,7 @@ test("fluency is optional and a miss cannot move a not-due review", async ({ pag
 test("marathon raises ink and ends cleanly on top-out under one long fake-clock frame", async ({ page }) => {
   const saved = reviewSave();
   for (const p of Object.values(saved.progress)) p.due = 8_000_000_000_000;
+  await returningPlayer(page);
   await startSheet(page, "run?practice=marathon", saved);
   await page.clock.fastForward(300000);
   await expect(page.getByRole("heading", { name: "Sheet filled" })).toBeVisible();
@@ -194,6 +199,7 @@ test("marathon raises ink and ends cleanly on top-out under one long fake-clock 
 });
 
 test("retry keeps the failed sheet even after its cards have been graded", async ({ page }) => {
+  await returningPlayer(page);
   await startSheet(page);
   const original = (await state(page))!.words.map((w) => w.q.vocab.w);
   await page.clock.fastForward(300000);
@@ -203,4 +209,37 @@ test("retry keeps the failed sheet even after its cards have been graded", async
   await expect(page.getByTestId("stack-results")).toBeVisible();
   const saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kanji-dash-guest-v1")!));
   expect(saved.runsCompleted).toBe(2); expect(saved.stack.sheetsCleared).toBe(1);
+});
+
+test("a first-time player's first stone waits, its partner is named, and stones fall only after two matches", async ({ page }) => {
+  await startSheet(page);
+  const coach = page.getByTestId("stack-coach");
+  await expect(coach).toContainText("is glowing. Tap that lane twice");
+  const waiting = (await state(page))!.current!;
+  await page.clock.fastForward(20000);
+  const still = (await state(page))!;
+  expect(still.current!.y).toBe(waiting.y);
+  expect(still.done).toBe(false);
+  for (const expected of ["Partners can sit below or beside", "From now on the stones fall by themselves"]) {
+    const column = winningColumn((await state(page))!);
+    await page.keyboard.press(String(column + 1));
+    await page.keyboard.press(String(column + 1));
+    await page.clock.runFor(600);
+    await expect(coach).toContainText(expected);
+  }
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("kanji-dash-hints-v1")!))).toContain("stack-first-stone");
+  const falling = (await state(page))!.current!;
+  await page.clock.runFor(3000);
+  expect((await state(page))!.current!.y).not.toBe(falling.y);
+});
+
+test("the help button opens the rules without leaving the sheet", async ({ page }) => {
+  await returningPlayer(page);
+  await startSheet(page);
+  await page.getByTestId("stack-help").click();
+  const help = page.getByRole("dialog", { name: "How to play river stones" });
+  await expect(help.getByRole("heading", { name: "Each word has a partner." })).toBeVisible();
+  await help.getByRole("button", { name: "Back to the stones" }).click();
+  await expect(help).toBeHidden();
+  await expect(page.getByTestId("stack-game")).toBeVisible();
 });

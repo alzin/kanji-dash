@@ -57,7 +57,7 @@ export function TitleCard({ onStart }: { onStart: () => void }) {
           Start playing <span aria-hidden="true">→</span>
         </button>
         <span className="forest-title-note">
-          CHAPTER 01 <i /> KODAMA WOODS <i /> ABOUT 5 MINUTES
+          ABOUT 5 MINUTES A DAY <i /> NO SIGN-UP NEEDED
         </span>
         <footer className="hub-title-footer">
           {!account.user && (

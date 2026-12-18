@@ -88,10 +88,19 @@ All paths are relative to the API origin. Responses containing account data use 
 | PUT | `/api/account/emails` | `{ subscribed: boolean }` from Camp → Settings; returns the new setting |
 | GET | `/api/email/unsubscribe?token=` | HTML page with an Unsubscribe button. Changes nothing, so link scanners cannot unsubscribe anyone |
 | POST | `/api/email/unsubscribe?token=` | Opts the account out. Mail providers POST `List-Unsubscribe=One-Click` here (RFC 8058); the page's button posts here too |
+| POST | `/api/usage` | `{ event }`, one of `first-learn`, `first-stack`, `first-stack-passed`, `first-rescue`, `first-seal`; 204. No account, no cookie, nothing but a daily total is stored. 60 a client per 15 minutes |
 
 Use `credentials: "include"`. Mutations require `Origin` matching `FRONTEND_URL` and `X-CSRF-Token` from the session response. The frontend also supplies that token on progress reads to detect an account switch in another tab between identifying the user and loading progress. PUT requires `Content-Type: application/json`. A new save starts at expected version 0; the first stored version is 1. Stale writes return `{ error: { code: "PROGRESS_CONFLICT", message }, current: { save, version } }`. Other errors use `{ error: { code, message } }`; invalid payloads return 400, oversized bodies 413, and missing sessions 401.
 
 OAuth credentials and tokens stay on the server. Session cookies are HttpOnly with absolute expiry; production uses Secure `__Host-` cookies. Only a SHA-256 hash of each random session token is stored. The OAuth transaction cookie is encrypted, authenticated, and expires after ten minutes. Google verification checks signature, issuer, audience, expiration, verified email, and nonce; state and PKCE bind the callback to its browser. No access or refresh tokens are retained.
+
+## First-region usage counts
+
+The app reports each step of a learner's first region once per device, and `usage_counts` keeps one running total per UTC day and event. Read the funnel with:
+
+```sql
+SELECT day, event, count FROM usage_counts WHERE day > (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date - 14 ORDER BY day DESC, event;
+```
 
 ## Daily reminders
 

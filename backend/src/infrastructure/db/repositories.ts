@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
-import type { EmailPreferenceRepository, ProgressRepository, ReminderRepository, SessionRecord, SessionRepository, TravellerRepository, UserRepository } from "../../application/ports.js";
+import type { EmailPreferenceRepository, ProgressRepository, ReminderRepository, SessionRecord, SessionRepository, TravellerRepository, UsageRepository, UserRepository } from "../../application/ports.js";
 import type { GoogleIdentity, ProgressSnapshot, SaveData, User } from "../../domain/models.js";
 import type { TravellerReport, TravellerRow } from "../../domain/travellers.js";
 import type { EmailRecipient } from "../../domain/email.js";
+import type { UsageEvent } from "../../domain/usage.js";
 import { REMINDER_GIVE_UP_DAYS, type ReminderRegistration, type ReminderSubscription } from "../../domain/reminders.js";
 
 export class PgUserRepository implements UserRepository {
@@ -206,5 +207,15 @@ export class PgReminderRepository implements ReminderRepository {
 
   async markDelivered(endpoint: string): Promise<void> {
     await this.pool.query("UPDATE push_subscriptions SET rejected_since = NULL WHERE endpoint = $1", [endpoint]);
+  }
+}
+
+export class PgUsageRepository implements UsageRepository {
+  constructor(private readonly pool: Pool) {}
+
+  async increment(day: string, event: UsageEvent): Promise<void> {
+    await this.pool.query(`
+      INSERT INTO usage_counts (day, event, count) VALUES ($1, $2, 1)
+      ON CONFLICT (day, event) DO UPDATE SET count = usage_counts.count + 1`, [day, event]);
   }
 }

@@ -19,7 +19,7 @@ test("internal article links navigate inside the app to topic pages", async ({ p
   await page.goto("learn/jlpt-n5-kanji");
   await page.locator('a[data-href="/learn/how-to-learn-kanji"]').click();
   await expect(page).toHaveURL(/\/learn\/how-to-learn-kanji$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("How to learn kanji that stick");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("How to Learn Kanji That Stick: A Beginner's Method");
   await page.getByRole("link", { name: "Guides" }).first().click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Learn kanji, pass the JLPT");
   await expect(page.getByRole("link", { name: /JLPT N5 kanji/ }).first()).toBeVisible();

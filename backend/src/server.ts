@@ -4,8 +4,9 @@ import { ProgressService } from './application/progress-service.js';
 import { ReminderService } from './application/reminder-service.js';
 import { TravellerService } from './application/traveller-service.js';
 import { EmailPreferenceService } from './application/email-preference-service.js';
+import { UsageService } from './application/usage-service.js';
 import { createDatabasePool } from './infrastructure/db/pool.js';
-import { PgUserRepository, PgSessionRepository, PgProgressRepository, PgReminderRepository, PgTravellerRepository, PgEmailPreferenceRepository } from './infrastructure/db/repositories.js';
+import { PgUserRepository, PgSessionRepository, PgProgressRepository, PgReminderRepository, PgTravellerRepository, PgEmailPreferenceRepository, PgUsageRepository } from './infrastructure/db/repositories.js';
 import { GoogleOAuthProvider } from './infrastructure/auth/google-provider.js';
 import { secureTokens } from './infrastructure/auth/tokens.js';
 import { WebPushSender } from './infrastructure/push/web-push-sender.js';
@@ -26,6 +27,7 @@ const app = createApp({
   config, auth, google, progress: new ProgressService(new PgProgressRepository(pool)), reminders,
   travellers: new TravellerService(new PgTravellerRepository(pool)),
   emails: new EmailPreferenceService(new PgEmailPreferenceRepository(pool)),
+  usage: new UsageService(new PgUsageRepository(pool)),
   ready: async () => { await pool.query('SELECT 1 FROM users, sessions, user_progress LIMIT 1'); },
   reportError: () => console.error('API request failed'),
 });
