@@ -44,10 +44,12 @@ function read(): Set<HintId> {
 
 function write(next: Set<HintId>, again = replay): void {
   const raw = JSON.stringify(again ? [...next, REPLAY] : [...next]);
-  cached = raw;
   seen = next;
   replay = again;
-  try { window.localStorage.setItem(HINTS_KEY, raw); }
+  try {
+    window.localStorage.setItem(HINTS_KEY, raw);
+    cached = raw;
+  }
   catch {}
   listeners.forEach((listener) => listener());
 }

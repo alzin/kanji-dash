@@ -187,7 +187,7 @@ export function RiverStackGame({
         hint,
         meaning,
         high: state.board
-          .slice(0, Math.floor(state.rows / 3))
+          .slice(0, Math.ceil(state.rows / 3))
           .some((row) => row.some(Boolean)),
         cleared: words.filter(
           (_, index) =>

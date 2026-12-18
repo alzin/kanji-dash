@@ -13,12 +13,15 @@ function counted(): string[] {
   }
 }
 
-export function countOnce(event: UsageEvent): void {
-  if (typeof window === "undefined") return;
+function claim(event: UsageEvent): boolean {
   const list = counted();
-  if (list.includes(event)) return;
+  if (list.includes(event)) return false;
   try { window.localStorage.setItem(COUNTED_KEY, JSON.stringify([...list, event])); }
-  catch { return; }
+  catch { return false; }
+  return true;
+}
+
+function send(event: UsageEvent): void {
   void fetch(`${API}/usage`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -26,4 +29,16 @@ export function countOnce(event: UsageEvent): void {
     credentials: "omit",
     keepalive: true,
   }).catch(() => undefined);
+}
+
+export function countOnce(event: UsageEvent): void {
+  if (typeof window === "undefined") return;
+  const locks = navigator.locks;
+  if (!locks) {
+    if (claim(event)) send(event);
+    return;
+  }
+  void locks.request(COUNTED_KEY, () => claim(event))
+    .then((claimed) => { if (claimed) send(event); })
+    .catch(() => undefined);
 }

@@ -99,7 +99,7 @@ OAuth credentials and tokens stay on the server. Session cookies are HttpOnly wi
 The app reports each step of a learner's first region once per device, and `usage_counts` keeps one running total per UTC day and event. Read the funnel with:
 
 ```sql
-SELECT day, event, count FROM usage_counts WHERE day > CURRENT_DATE - 14 ORDER BY day DESC, event;
+SELECT day, event, count FROM usage_counts WHERE day > (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date - 14 ORDER BY day DESC, event;
 ```
 
 ## Daily reminders

@@ -5,7 +5,7 @@ import { levelOfChapter } from "@/data";
 import { useSave, getSnapshot, equipRunnerLantern, markRunnerTutorial, selectLevel } from "@/lib/srs";
 import { createAdventureDeck, createAdventureLedger, createCheckpointDeck, finishAdventure, gateContent, isAdventureLedgerCurrent, planGate, recordGate, type AdventureDeck, type AdventureLedger, type PlannedGate } from "@/lib/firefly-learning";
 import { runnerOf } from "@/lib/firefly-progress";
-import { markHint, needsHint, useHintsSeen, useTour } from "@/lib/hints";
+import { hintsSeenNow, markHint, needsHint, useHintsSeen, useTour } from "@/lib/hints";
 import { Tour, type TourStep } from "../../Tour";
 import { GATES_PER_ADVENTURE, SPIRITS, STAGES, LANTERNS, type RunnerDifficulty, type SpiritId, type LanternId } from "@/lib/firefly-catalog";
 import { useGameMusic } from "@/lib/music";
@@ -63,7 +63,7 @@ export function FireflyAdventure({ checkpoint }: { checkpoint?: FireflyCheckpoin
     const current = getSnapshot(), runner = runnerOf(current);
     const deck = checkpoint ? createCheckpointDeck(current, checkpoint.chapter, difficulty, seed) : createAdventureDeck(current, difficulty, seed);
     setSeed(nextSeed());
-    setTicket({ deck, ledger: createAdventureLedger(deck), lantern: runner.equippedLantern, collected: [...runner.rescued], tutorial: !runner.tutorialSeen });
+    setTicket({ deck, ledger: createAdventureLedger(deck), lantern: runner.equippedLantern, collected: [...runner.rescued], tutorial: !runner.tutorialSeen && current.clearedChapters.length === 0 });
   };
   const exit = () => {
     if (checkpoint) {
@@ -147,6 +147,7 @@ function FireflyRun({ ticket, onAgain, onExit, onSeal }: { ticket: Ticket; onAga
   const invalid = !isAdventureLedgerCurrent(ticket.ledger);
   const hintsSeen = useHintsSeen();
   const [tip, setTip] = useState("");
+  const [tipsFor] = useState(() => ({ heart: needsHint(getSnapshot(), hintsSeenNow(), "firefly-heart"), word: needsHint(getSnapshot(), hintsSeenNow(), "firefly-new-word") }));
   const [journal, setJournal] = useState(false);
   const [held, setHeld] = useState(false);
   const tour = useTour("tour-firefly", save, ready);
@@ -277,16 +278,19 @@ function FireflyRun({ ticket, onAgain, onExit, onSeal }: { ticket: Ticket; onAga
   }, [state, ticket]);
 
   const gateMode = hud.gate === null ? undefined : ticket.ledger.gates.get(hud.gate)?.mode;
+  const firstMove = ticket.tutorial && hud.stage === 0 && !moved && (hud.time < 3.4 || hud.gate !== null);
+  const cagePrompt = ticket.tutorial && hud.stage === 0 && hud.cage && !hud.rescued.length;
+  const tipFree = !touring && !firstMove && !cagePrompt;
   useEffect(() => {
-    if (hud.phase !== "running") return;
-    if (hud.hearts < hud.maxHearts && needsHint(save, hintsSeen, "firefly-heart")) {
+    if (hud.phase !== "running" || !tipFree || tip) return;
+    if (hud.hearts < hud.maxHearts && tipsFor.heart && !hintsSeen.has("firefly-heart")) {
       markHint("firefly-heart");
       setTip(`A wrong path costs a heart. ${hud.hearts} ${hud.hearts === 1 ? "heart" : "hearts"} left.`);
-    } else if (gateMode === "intro" && needsHint(save, hintsSeen, "firefly-new-word")) {
+    } else if (gateMode === "intro" && tipsFor.word && !hintsSeen.has("firefly-new-word")) {
       markHint("firefly-new-word");
       setTip("New word! Steer into its reading. It comes back later.");
     }
-  }, [hud.phase, hud.hearts, hud.maxHearts, gateMode, save, hintsSeen]);
+  }, [hud.phase, hud.hearts, hud.maxHearts, gateMode, tipsFor, hintsSeen, tipFree, tip]);
   useEffect(() => {
     if (!tip) return;
     const id = window.setTimeout(() => setTip(""), 4000);
@@ -325,9 +329,9 @@ function FireflyRun({ ticket, onAgain, onExit, onSeal }: { ticket: Ticket; onAga
       </section>
       <p className="sr-only" aria-live="polite">{gate ? gate.mode === "intro" ? `New word: ${gate.vocab.w}, read ${gate.kana}, meaning ${gate.vocab.m}.` : `${gate.mode === "reading" ? `How is ${gate.vocab.w} read?` : `Which word is read ${gate.kana}?`} Path 1 ${gate.labels[0]}, path 2 ${gate.labels[1]}, path 3 ${gate.labels[2]}.` : ""}</p>
       {ready && hud.phase === "running" && !receipt && <>
-        {touring ? null : ticket.tutorial && hud.stage === 0 && !moved && (hud.time < 3.4 || hud.gate !== null)
+        {touring ? null : firstMove
           ? <div className="ff-tutorial" role="status" data-testid="ff-first-move">{hud.gate === null ? "Swipe or use ← → to change lanes" : "Steer into the right answer: swipe, tap a path, or use ← →"}</div>
-          : ticket.tutorial && hud.stage === 0 && hud.cage && !hud.rescued.length
+          : cagePrompt
             ? <div className="ff-tutorial" role="status">Run into the golden cage to free the spirit</div>
             : tip && <div className="ff-tutorial" role="status" data-testid="ff-tip">{tip}</div>}
         <footer className="ff-controls">
