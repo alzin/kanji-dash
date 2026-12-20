@@ -3,7 +3,7 @@
   "site": "https://kanji.nipporia.com",
   "counts": {
     "clusters": 9,
-    "articles": 2,
+    "articles": 3,
     "kanjiPages": 0
   },
   "clusters": [
@@ -28,7 +28,7 @@
       "url": "/learn/kanji-games",
       "name": "Kanji games",
       "priority": "month 1",
-      "hubWritten": false,
+      "hubWritten": true,
       "articles": []
     },
     {
@@ -204,6 +204,58 @@
         "/learn/jlpt",
         "/learn/jlpt-n4-kanji"
       ]
+    },
+    {
+      "slug": "kanji-games",
+      "url": "/learn/kanji-games",
+      "title": "Kanji Games That Actually Teach You Kanji",
+      "summary": "Which kanji games teach readings you can use on the JLPT, what to look for before you download one, and a free browser game that covers 981 kanji from N5 to N2.",
+      "cluster": "kanji-games",
+      "type": "hub",
+      "question": "What are the best games for learning kanji?",
+      "keywords": [
+        "kanji game",
+        "kanji for game",
+        "learn kanji game",
+        "japanese kanji game",
+        "easy kanji"
+      ],
+      "kanji": [
+        "一",
+        "四",
+        "五",
+        "月",
+        "火"
+      ],
+      "play": [
+        1,
+        2
+      ],
+      "author": "kanji-dash",
+      "published": "2026-12-21",
+      "updated": "2026-12-21",
+      "draft": false,
+      "words": 880,
+      "quizQuestions": 4,
+      "answers": [
+        "Do games actually work for learning kanji?",
+        "What should you look for in a kanji game?",
+        "Which kanji games are worth trying?",
+        "How does Kanji Dash teach kanji?",
+        "Can a game prepare you for the JLPT?",
+        "Where should you start?"
+      ],
+      "faq": [
+        "Can you learn kanji just by playing games?",
+        "Are there free kanji games?",
+        "What is a good kanji game for beginners?"
+      ],
+      "linksTo": [
+        "/learn/how-to-learn-kanji",
+        "/learn/jlpt",
+        "/learn/jlpt-n5-kanji",
+        "/learn/kanji-apps"
+      ]
     }
   ],
   "kanjiPages": [],
@@ -222,19 +274,23 @@
     ],
     "/learn/jlpt": [
       "/learn/how-to-learn-kanji",
-      "/learn/jlpt-n5-kanji"
+      "/learn/jlpt-n5-kanji",
+      "/learn/kanji-games"
     ],
     "/learn/jlpt-n5-kanji": [
-      "/learn/how-to-learn-kanji"
+      "/learn/how-to-learn-kanji",
+      "/learn/kanji-games"
     ],
     "/learn/kanji-apps": [
-      "/learn/how-to-learn-kanji"
+      "/learn/how-to-learn-kanji",
+      "/learn/kanji-games"
     ],
     "/learn/kanji-games": [
       "/learn/how-to-learn-kanji"
     ],
     "/learn/how-to-learn-kanji": [
-      "/learn/jlpt-n5-kanji"
+      "/learn/jlpt-n5-kanji",
+      "/learn/kanji-games"
     ],
     "/learn/jlpt-n4-kanji": [
       "/learn/jlpt-n5-kanji"
