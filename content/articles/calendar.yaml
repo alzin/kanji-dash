@@ -40,7 +40,7 @@ rows:
     links: [/learn/how-to-learn-kanji, /learn/kanji-apps]
     play: [1]
     week: 1
-    status: planned
+    status: published
   - slug: kanji-apps
     cluster: kanji-apps
     type: hub
