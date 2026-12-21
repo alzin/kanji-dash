@@ -4,7 +4,7 @@
   "counts": {
     "clusters": 9,
     "articles": 3,
-    "kanjiPages": 0
+    "kanjiPages": 24
   },
   "clusters": [
     {
@@ -258,7 +258,152 @@
       ]
     }
   ],
-  "kanjiPages": [],
+  "kanjiPages": [
+    {
+      "char": "一",
+      "url": "/kanji/一",
+      "published": "2026-12-22",
+      "updated": "2026-12-22"
+    },
+    {
+      "char": "七",
+      "url": "/kanji/七",
+      "published": "2026-12-22",
+      "updated": "2026-12-22"
+    },
+    {
+      "char": "万",
+      "url": "/kanji/万",
+      "published": "2026-12-22",
+      "updated": "2026-12-22"
+    },
+    {
+      "char": "三",
+      "url": "/kanji/三",
+      "published": "2026-12-22",
+      "updated": "2026-12-22"
+    },
+    {
+      "char": "九",
+      "url": "/kanji/九",
+      "published": "2026-12-22",
+      "updated": "2026-12-22"
+    },
+    {
+      "char": "二",
+      "url": "/kanji/二",
+      "published": "2026-12-22",
+      "updated": "2026-12-22"
+    },
+    {
+      "char": "五",
+      "url": "/kanji/五",
+      "published": "2026-12-22",
+      "updated": "2026-12-22"
+    },
+    {
+      "char": "八",
+      "url": "/kanji/八",
+      "published": "2026-12-22",
+      "updated": "2026-12-22"
+    },
+    {
+      "char": "六",
+      "url": "/kanji/六",
+      "published": "2026-12-22",
+      "updated": "2026-12-22"
+    },
+    {
+      "char": "円",
+      "url": "/kanji/円",
+      "published": "2026-12-22",
+      "updated": "2026-12-22"
+    },
+    {
+      "char": "分",
+      "url": "/kanji/分",
+      "published": "2026-12-22",
+      "updated": "2026-12-22"
+    },
+    {
+      "char": "十",
+      "url": "/kanji/十",
+      "published": "2026-12-22",
+      "updated": "2026-12-22"
+    },
+    {
+      "char": "千",
+      "url": "/kanji/千",
+      "published": "2026-12-22",
+      "updated": "2026-12-22"
+    },
+    {
+      "char": "四",
+      "url": "/kanji/四",
+      "published": "2026-12-22",
+      "updated": "2026-12-22"
+    },
+    {
+      "char": "土",
+      "url": "/kanji/土",
+      "published": "2026-12-22",
+      "updated": "2026-12-22"
+    },
+    {
+      "char": "日",
+      "url": "/kanji/日",
+      "published": "2026-12-22",
+      "updated": "2026-12-22"
+    },
+    {
+      "char": "時",
+      "url": "/kanji/時",
+      "published": "2026-12-22",
+      "updated": "2026-12-22"
+    },
+    {
+      "char": "曜",
+      "url": "/kanji/曜",
+      "published": "2026-12-22",
+      "updated": "2026-12-22"
+    },
+    {
+      "char": "月",
+      "url": "/kanji/月",
+      "published": "2026-12-22",
+      "updated": "2026-12-22"
+    },
+    {
+      "char": "木",
+      "url": "/kanji/木",
+      "published": "2026-12-22",
+      "updated": "2026-12-22"
+    },
+    {
+      "char": "水",
+      "url": "/kanji/水",
+      "published": "2026-12-22",
+      "updated": "2026-12-22"
+    },
+    {
+      "char": "火",
+      "url": "/kanji/火",
+      "published": "2026-12-22",
+      "updated": "2026-12-22"
+    },
+    {
+      "char": "百",
+      "url": "/kanji/百",
+      "published": "2026-12-22",
+      "updated": "2026-12-22"
+    },
+    {
+      "char": "金",
+      "url": "/kanji/金",
+      "published": "2026-12-22",
+      "updated": "2026-12-22"
+    }
+  ],
   "linkedFrom": {
     "/kanji/言": [
       "/learn/how-to-learn-kanji"
