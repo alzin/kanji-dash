@@ -57,7 +57,7 @@ jobs:
             exit 1
           fi
           git diff --stat "$live" HEAD
-          outside=$(git diff --name-only "$live" HEAD | grep -vE '^content/(articles|kanji)/' || true)
+          outside=$(git -c core.quotePath=false diff --name-only "$live" HEAD | grep -vE '^content/(articles|kanji)/' || true)
           if [ -n "$outside" ]; then
             echo "::error::Production has changes outside content/ that need an approved deploy: $outside"
             exit 1
