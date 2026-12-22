@@ -6,7 +6,7 @@
 // It runs in Node only: from the Vite plugin (build/blog-plugin.ts), from
 // scripts/blog.ts (npm run blog:index / blog:check) and from tests/unit/blog.spec.ts.
 
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { Marked, type Tokens } from "marked";
 import { parse as parseYaml } from "yaml";
@@ -19,6 +19,13 @@ export const CONTENT_DIR = resolve(ROOT, "content/articles");
 export const POSTS_DIR = resolve(CONTENT_DIR, "posts");
 export const KANJI_NOTES_DIR = resolve(ROOT, "content/kanji");
 export const INDEX_PATH = resolve(CONTENT_DIR, "index.json");
+export const IMAGES_DIR = resolve(CONTENT_DIR, "images");
+/** Where article images are served from, under the site base. */
+export const IMAGES_PATH = "/learn/images/";
+const IMAGE_FILE = /^[a-z0-9]+(?:-[a-z0-9]+)*\.(webp|png|jpe?g)$/;
+/** Images bigger than this fail the build; above IMAGE_WARN_BYTES they only warn. */
+export const IMAGE_MAX_BYTES = 1_000_000;
+export const IMAGE_WARN_BYTES = 300_000;
 
 /** App routes an article may link to besides other articles, clusters and kanji pages. */
 export const APP_PATHS = new Set(["/", "/learn", "/run", "/collection", "/practice", "/camp", "/world", "/privacy", "/terms"]);
@@ -62,6 +69,18 @@ export type Segment =
 
 export type Heading = { depth: 2 | 3; id: string; text: string };
 
+/** An image from content/articles/images, with its pixel size so the page reserves its space. */
+export type ArticleImage = {
+  file: string;
+  /** URL under the site base, for <img>. */
+  src: string;
+  /** App path without the base, for absolute URLs in og:image and schema. */
+  path: string;
+  alt: string;
+  width: number;
+  height: number;
+};
+
 export type ArticleMeta = {
   slug: string;
   url: string;
@@ -79,6 +98,10 @@ export type ArticleMeta = {
   related: string[];
   faq: Faq[];
   draft: boolean;
+  /** Optional hero image: shown under the title and used for og:image and schema. */
+  image?: ArticleImage;
+  /** Every image file the article uses (hero and inline). */
+  images: string[];
   /** H2 / H3 headings: the questions this article already answers. */
   headings: Heading[];
   /** Internal links found in the body (paths without the base). */
@@ -190,6 +213,48 @@ function escapeAttr(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
+/** Pixel size of a PNG, JPEG or WebP file, read from its header. */
+export function imageSize(buffer: Buffer): { width: number; height: number } | undefined {
+  if (buffer.length > 24 && buffer.readUInt32BE(0) === 0x89504e47) return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
+  if (buffer.length > 30 && buffer.toString("ascii", 0, 4) === "RIFF" && buffer.toString("ascii", 8, 12) === "WEBP") {
+    const chunk = buffer.toString("ascii", 12, 16);
+    if (chunk === "VP8X") return { width: 1 + buffer.readUIntLE(24, 3), height: 1 + buffer.readUIntLE(27, 3) };
+    if (chunk === "VP8 ") return { width: buffer.readUInt16LE(26) & 0x3fff, height: buffer.readUInt16LE(28) & 0x3fff };
+    if (chunk === "VP8L") {
+      const bits = buffer.readUInt32LE(21);
+      return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+    }
+    return undefined;
+  }
+  if (buffer.length > 4 && buffer[0] === 0xff && buffer[1] === 0xd8) {
+    let at = 2;
+    while (at + 9 < buffer.length) {
+      if (buffer[at] !== 0xff) return undefined;
+      const marker = buffer[at + 1]!;
+      const length = buffer.readUInt16BE(at + 2);
+      if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+        return { width: buffer.readUInt16BE(at + 7), height: buffer.readUInt16BE(at + 5) };
+      }
+      at += 2 + length;
+    }
+  }
+  return undefined;
+}
+
+/** Look up an image in content/articles/images. Problems are thrown as BlogError. */
+export function articleImage(file: string, alt: string, base = "/", where = "image"): ArticleImage {
+  const name = file.replace(/^(\.\/)?(images\/)?/, "");
+  if (!IMAGE_FILE.test(name)) throw new BlogError(`${where} "${file}": use a lowercase-hyphen file name ending in .webp, .png or .jpg, saved in content/articles/images/`);
+  if (!alt.trim()) throw new BlogError(`${where} "${name}": needs alt text that says what the picture shows`);
+  const path = resolve(IMAGES_DIR, name);
+  if (!existsSync(path)) throw new BlogError(`${where} "${name}" is not in content/articles/images/`);
+  const bytes = statSync(path).size;
+  if (bytes > IMAGE_MAX_BYTES) throw new BlogError(`${where} "${name}" is ${Math.round(bytes / 1000)} KB; compress it under ${IMAGE_MAX_BYTES / 1000} KB (WebP works best)`);
+  const size = imageSize(readFileSync(path));
+  if (!size || !size.width || !size.height) throw new BlogError(`${where} "${name}": could not read its size; save it again as WebP, PNG or JPEG`);
+  return { file: name, src: `${base.replace(/\/$/, "")}${IMAGES_PATH}${name}`, path: `${IMAGES_PATH}${name}`, alt: alt.trim(), ...size };
+}
+
 /** Normalize an internal href to a decoded path without query or hash, e.g. "/kanji/水". */
 export function internalPath(href: string): string | undefined {
   if (!href.startsWith("/") || href.startsWith("//")) return undefined;
@@ -209,7 +274,13 @@ export function renderMarkdown(body: string, base = "/") {
   const headings: Heading[] = [];
   const links = new Set<string>();
   const used = new Map<string, number>();
+  const images = new Set<string>();
   const prefix = base.replace(/\/$/, "");
+  const img = (href: string, alt: string) => {
+    const image = articleImage(href, alt, base);
+    images.add(image.file);
+    return `<img src="${escapeAttr(image.src)}" alt="${escapeAttr(image.alt)}" width="${image.width}" height="${image.height}" loading="lazy" decoding="async">`;
+  };
 
   const marked = new Marked({
     gfm: true,
@@ -241,6 +312,19 @@ export function renderMarkdown(body: string, base = "/") {
         const head = token.header.map((cell) => `<th${cell.align ? ` style="text-align:${cell.align}"` : ""}>${(this as { parser: { parseInline: (t: unknown) => string } }).parser.parseInline(cell.tokens)}</th>`).join("");
         const rows = token.rows.map((row) => `<tr>${row.map((cell) => `<td${cell.align ? ` style="text-align:${cell.align}"` : ""}>${(this as { parser: { parseInline: (t: unknown) => string } }).parser.parseInline(cell.tokens)}</td>`).join("")}</tr>`).join("");
         return `<div class="article-table"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>\n`;
+      },
+      image({ href, text }: Tokens.Image) {
+        return `<span class="article-image">${img(href, text)}</span>`;
+      },
+      paragraph(this: { parser: { parseInline: (tokens: Tokens.Paragraph["tokens"]) => string } }, { tokens }: Tokens.Paragraph) {
+        // A paragraph that is only an image becomes a figure; its "title" becomes the caption.
+        const only = tokens.filter((token) => !(token.type === "text" && !token.raw.trim()));
+        if (only.length === 1 && only[0]!.type === "image") {
+          const image = only[0] as Tokens.Image;
+          const caption = image.title ? `<figcaption>${escapeAttr(image.title)}</figcaption>` : "";
+          return `<figure class="article-figure">${img(image.href, image.text)}${caption}</figure>\n`;
+        }
+        return `<p>${this.parser.parseInline(tokens)}</p>\n`;
       },
       html({ text }: Tokens.HTML | Tokens.Tag) {
         // Raw HTML is not allowed in articles: escape it so content stays safe to inject.
@@ -293,7 +377,7 @@ export function renderMarkdown(body: string, base = "/") {
   flush();
 
   const text = segments.map((segment) => (segment.kind === "html" ? plainText(segment.html) : segment.kind === "quiz" ? segment.quiz.questions.map((q) => `${q.prompt} ${q.explanation}`).join(" ") : "")).join(" ");
-  return { segments, headings, links: [...links].sort(), words: countWords(text), directives };
+  return { segments, headings, links: [...links].sort(), images: [...images].sort(), words: countWords(text), directives };
 }
 
 function readYaml<T>(file: string): T {
@@ -351,7 +435,15 @@ export function parseArticle(file: string, source: string, base = "/"): Article 
     : [];
   const play = list(data, "play", name).map(Number);
   if (play.some((n) => !Number.isInteger(n))) throw new BlogError(`${name}: "play" must be region numbers`);
-  const rendered = renderMarkdown(body, base);
+  let rendered: ReturnType<typeof renderMarkdown>;
+  try {
+    rendered = renderMarkdown(body, base);
+  } catch (error) {
+    throw error instanceof BlogError ? new BlogError(`${name}: ${error.message}`) : error;
+  }
+  const imageFile = str(data, "image", name, false);
+  const image = imageFile ? articleImage(imageFile, str(data, "image_alt", name, false), base, `${name}: image`) : undefined;
+  if (!imageFile && data["image_alt"]) throw new BlogError(`${name}: "image_alt" is set but "image" is not`);
   for (const segment of rendered.segments) if (segment.kind === "play" && !play.includes(segment.region)) play.push(segment.region);
   const quizQuestions = rendered.segments.reduce((sum, segment) => sum + (segment.kind === "quiz" ? segment.quiz.questions.length : 0), 0);
   return {
@@ -371,6 +463,8 @@ export function parseArticle(file: string, source: string, base = "/"): Article 
     related: list(data, "related", name),
     faq,
     draft: data["draft"] === true,
+    ...(image ? { image } : {}),
+    images: [...new Set([...(image ? [image.file] : []), ...rendered.images])].sort(),
     headings: rendered.headings,
     links: rendered.links,
     words: rendered.words,
@@ -443,6 +537,11 @@ export function validateBlog(content: BlogContent, known?: KnownKanji): { errors
     if (article.title.length > 70) warnings.push(`${at}: title is ${article.title.length} characters; keep it under 70 for search results`);
     if (article.description.length > 160) warnings.push(`${at}: description is ${article.description.length} characters; keep it under 160`);
     if (article.description.length < 70) warnings.push(`${at}: description is short (${article.description.length} characters); aim for 120 to 160`);
+    if (article.image && article.image.width < 1200) warnings.push(`${at}: hero image is ${article.image.width}px wide; use at least 1200px so search and social previews show it large`);
+    for (const file of article.images) {
+      const bytes = statSync(resolve(IMAGES_DIR, file)).size;
+      if (bytes > IMAGE_WARN_BYTES) warnings.push(`${at}: image ${file} is ${Math.round(bytes / 1000)} KB; aim for under ${IMAGE_WARN_BYTES / 1000} KB`);
+    }
     if (!article.headings.some((heading) => heading.depth === 2)) warnings.push(`${at}: no ## headings; each section should be a question learners ask`);
     for (const slug of article.related) {
       if (!articles.has(slug) && !clusters.has(slug)) errors.push(`${at}: related "${slug}" does not exist`);
@@ -533,6 +632,7 @@ export function buildIndex(content: BlogContent) {
       published: article.published,
       updated: article.updated,
       draft: article.draft,
+      ...(article.image ? { image: article.image.file } : {}),
       words: article.words,
       quizQuestions: article.quizQuestions,
       answers: article.headings.filter((heading) => heading.depth === 2).map((heading) => heading.text),
