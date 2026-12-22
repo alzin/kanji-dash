@@ -8,6 +8,8 @@ keywords: [kanji app, renshuu, wanikani, anki kanji, remembering the kanji, heis
 kanji: 読書話学語
 play: [5, 6]
 author: kanji-dash
+image: kanji-apps.webp
+image_alt: "Watercolour study desk with a phone showing flashcards, an open practice notebook with brush strokes, a stack of books and a cup of green tea"
 published: 2026-12-23
 faq:
   - q: Is WaniKani worth paying for?
