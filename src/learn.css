@@ -16,6 +16,7 @@
 .learn-hero p:last-child { margin-top: 0.75rem; font-size: 1.0625rem; line-height: 1.6; color: var(--ink-soft); }
 
 .learn-article { display: flex; flex-direction: column; gap: 2rem; }
+.learn-hero-image { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--sunken); }
 
 .learn-toc { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--card); padding: 1rem 1.25rem; }
 .learn-toc ol { margin-top: 0.5rem; list-style: decimal; padding-left: 1.25rem; display: grid; gap: 0.35rem; font-size: 0.9375rem; }
@@ -36,6 +37,9 @@
 .article-prose blockquote { border-left: 4px solid var(--gold); padding-left: 1rem; color: var(--ink-soft); }
 .article-prose code { background: var(--sunken); border-radius: 4px; padding: 0.1em 0.35em; font-size: 0.9em; }
 .article-prose strong { font-weight: 800; }
+.article-figure img, .article-image img { display: block; max-width: 100%; height: auto; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--sunken); }
+.article-image { display: inline-block; max-width: 100%; vertical-align: middle; }
+.article-figure figcaption { margin-top: 0.5rem; font-size: 0.875rem; line-height: 1.5; color: var(--ink-soft); text-align: center; }
 
 .article-table { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--card); }
 .article-table table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.5; }

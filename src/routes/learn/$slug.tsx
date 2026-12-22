@@ -78,6 +78,7 @@ function headFor(data: LoaderData) {
     description: article.description,
     path: article.url,
     type: "article",
+    ...(article.image ? { image: article.image.path } : {}),
     jsonLd: [
       {
         "@type": "BlogPosting",
@@ -91,6 +92,7 @@ function headFor(data: LoaderData) {
         keywords: article.keywords.join(", "),
         articleSection: cluster.name,
         wordCount: article.words,
+        ...(article.image ? { image: { "@type": "ImageObject", url: absoluteUrl(article.image.path), width: article.image.width, height: article.image.height, caption: article.image.alt } } : {}),
         author: author ? { "@type": author.id === "kanji-dash" ? "Organization" : "Person", name: author.name, ...(author.url ? { url: author.url } : {}) } : PUBLISHER,
         publisher: PUBLISHER,
         isPartOf: { "@type": "Blog", name: "Kanji Dash Guides", url: absoluteUrl("/learn") },
@@ -137,6 +139,17 @@ function ArticlePage({ article, cluster, segments }: { article: ArticleMeta; clu
           <h1 className="font-serif">{article.title}</h1>
           <p>{article.description}</p>
         </header>
+        {article.image && (
+          <img
+            className="learn-hero-image"
+            src={article.image.src}
+            alt={article.image.alt}
+            width={article.image.width}
+            height={article.image.height}
+            fetchPriority="high"
+            decoding="async"
+          />
+        )}
         <TableOfContents headings={article.headings} />
         <ArticleBody segments={segments} />
         <FaqSection faq={article.faq} />

@@ -44,6 +44,8 @@ published: 2026-12-21
 updated: 2026-12-21                # change when facts change; defaults to published
 related: [onyomi-vs-kunyomi]       # optional: shown first under "Keep reading"
 draft: false                       # true keeps it out of the build
+image: how-to-learn-kanji.webp     # optional hero image from images/ (see Images below)
+image_alt: "The kanji 休 drawn as a person resting against a tree"   # required with image
 faq:                               # optional: rendered on the page and as FAQPage schema
   - q: How many kanji should I learn a day?
     a: "Five a day is a steady pace..."
@@ -94,6 +96,23 @@ questions:
     explanation: 山 means mountain and is read やま on its own.
 ```
 ````
+
+### Images
+
+Save pictures in `content/articles/images/` with a lowercase-hyphen name ending in
+`.webp`, `.png` or `.jpg` (WebP is smallest). They are served at `/learn/images/<file>`
+and go live with the article, like any other content change.
+
+- **Hero image:** `image:` and `image_alt:` in the front matter. It shows under the title
+  and becomes the page's `og:image` and the BlogPosting `image` in schema. Make it at
+  least 1200 px wide, 16:9 (1600 x 900 is a good size).
+- **Inline image:** `![alt text](file.webp)`. On a line of its own it becomes a figure;
+  add a caption as the title: `![The 言 radical](radical-gon.webp "Three kanji that share 言")`.
+- Alt text is required and should say what the picture shows. Only files in `images/`
+  work: links to other sites are refused, so a page never breaks when a host goes away.
+- Keep each file under 300 KB (`blog:check` warns above that, the build fails above 1 MB).
+- A picture that teaches a kanji must match the game data: same meaning, same parts.
+  Never draw stroke order by hand; use `{{stroke-order 水}}`, which comes from real data.
 
 Write questions in the JLPT's own formats: kanji reading (pick the hiragana for an
 underlined kanji word), orthography (pick the kanji for an underlined hiragana word),
