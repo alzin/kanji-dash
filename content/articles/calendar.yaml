@@ -48,7 +48,7 @@ rows:
     searches: [kanji flashcards 12100, wanikani 60500, remembering the kanji 110000]
     links: [/learn/how-to-learn-kanji, /learn/kanji-games]
     week: 2
-    status: planned
+    status: published
   - slug: jlpt
     cluster: jlpt
     type: hub

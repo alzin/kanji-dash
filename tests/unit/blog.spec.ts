@@ -1,6 +1,7 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
-import { BlogError, INDEX_PATH, indexJson, llmsTxt, loadBlog, parseArticle, renderMarkdown, sitemapXml, validateBlog } from "../../build/blog.ts";
+import { BlogError, IMAGES_DIR, INDEX_PATH, imageSize, indexJson, llmsTxt, loadBlog, parseArticle, renderMarkdown, sitemapXml, validateBlog } from "../../build/blog.ts";
 import { LEVELS, REGIONS, allKanji } from "../../src/data/index.ts";
 
 const known = { chars: new Set(allKanji.map((k) => k.c)), regions: new Set(REGIONS.map((r) => r.id)), levels: new Set<string>(LEVELS) };
@@ -77,4 +78,55 @@ test("sitemap and llms.txt list published pages on the production host", () => {
   expect(sitemap).toContain("<loc>https://example.com/learn/jlpt-n5-kanji</loc>");
   expect(sitemap).not.toContain("/learn/start-japanese<");
   expect(llmsTxt(content, "https://example.com")).toContain("(https://example.com/learn/jlpt-n5-kanji)");
+});
+
+test("images: a hero from front matter and inline figures get their size, and bad ones are refused", () => {
+  const dir = IMAGES_DIR;
+  const png = Buffer.alloc(33);
+  png.writeUInt32BE(0x89504e47, 0);
+  png.writeUInt32BE(1600, 16);
+  png.writeUInt32BE(900, 20);
+  const name = "zz-test-hero.png";
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(resolve(dir, name), png);
+  try {
+    const source = [
+      "---",
+      "title: Test",
+      "description: A test article.",
+      "cluster: how-to-learn-kanji",
+      "question: Does it work?",
+      "published: 2026-12-22",
+      `image: ${name}`,
+      "image_alt: A test picture",
+      "---",
+      "## Does it work?",
+      "",
+      `![The 言 radical](${name} "Three kanji share 言")`,
+    ].join("\n");
+    const article = parseArticle("zz-test.md", source, "/kanji-dash/");
+    expect(article.image).toEqual({ file: name, src: `/kanji-dash/learn/images/${name}`, path: `/learn/images/${name}`, alt: "A test picture", width: 1600, height: 900 });
+    expect(article.images).toEqual([name]);
+    const html = article.segments.map((s) => (s.kind === "html" ? s.html : "")).join("");
+    expect(html).toContain(`<figure class="article-figure"><img src="/kanji-dash/learn/images/${name}" alt="The 言 radical" width="1600" height="900"`);
+    expect(html).toContain("<figcaption>Three kanji share 言</figcaption>");
+    expect(() => renderMarkdown(`![](${name})`)).toThrow(BlogError);
+    expect(() => renderMarkdown("![A cat](https://example.com/cat.png)")).toThrow(BlogError);
+    expect(() => renderMarkdown("![A cat](missing-cat.webp)")).toThrow(BlogError);
+    expect(() => parseArticle("zz-test.md", source.replace("image_alt: A test picture\n", ""))).toThrow(BlogError);
+  } finally {
+    rmSync(resolve(dir, name));
+  }
+});
+
+test("imageSize reads WebP and JPEG headers", () => {
+  const webp = Buffer.alloc(32);
+  webp.write("RIFF", 0, "ascii");
+  webp.write("WEBP", 8, "ascii");
+  webp.write("VP8X", 12, "ascii");
+  webp.writeUIntLE(1199, 24, 3);
+  webp.writeUIntLE(674, 27, 3);
+  expect(imageSize(webp)).toEqual({ width: 1200, height: 675 });
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x02, 0xa3, 0x04, 0xb0, 0, 0, 0, 0, 0]);
+  expect(imageSize(jpeg)).toEqual({ width: 1200, height: 675 });
 });

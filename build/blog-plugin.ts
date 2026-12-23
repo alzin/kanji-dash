@@ -1,7 +1,8 @@
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Plugin, ViteDevServer } from "vite";
 import {
-  CONTENT_DIR, KANJI_NOTES_DIR, SITE_URL, BlogError, loadBlog, llmsTxt, sitemapXml, validateBlog, type BlogContent,
+  CONTENT_DIR, IMAGES_DIR, IMAGES_PATH, KANJI_NOTES_DIR, SITE_URL, BlogError, loadBlog, llmsTxt, sitemapXml, validateBlog, type BlogContent,
 } from "./blog";
 
 const MAIN_ID = "virtual:kanji-blog";
@@ -86,6 +87,17 @@ export function kanjiBlog({ noindex = false }: { noindex?: boolean } = {}): Plug
     },
     configureServer(server: ViteDevServer) {
       server.watcher.add([CONTENT_DIR, KANJI_NOTES_DIR]);
+      // Serve content/articles/images in dev; the build copies the used ones into the output.
+      const prefix = `${base.replace(/\/$/, "")}${IMAGES_PATH}`;
+      server.middlewares.use((req, res, next) => {
+        const url = req.url?.split("?")[0] ?? "";
+        if (!url.startsWith(prefix)) return next();
+        const file = resolve(IMAGES_DIR, decodeURIComponent(url.slice(prefix.length)));
+        if (!file.startsWith(IMAGES_DIR) || !existsSync(file)) return next();
+        const type = file.endsWith(".webp") ? "image/webp" : file.endsWith(".png") ? "image/png" : "image/jpeg";
+        res.setHeader("Content-Type", type);
+        res.end(readFileSync(file));
+      });
       const reload = (file: string) => {
         if (!file.startsWith(CONTENT_DIR) && !file.startsWith(KANJI_NOTES_DIR)) return;
         cache = undefined;
@@ -105,6 +117,10 @@ export function kanjiBlog({ noindex = false }: { noindex?: boolean } = {}): Plug
       const blog = content();
       this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemapXml(blog) });
       this.emitFile({ type: "asset", fileName: "llms.txt", source: llmsTxt(blog) });
+      const used = new Set(blog.articles.flatMap((article) => article.images));
+      for (const file of used) {
+        this.emitFile({ type: "asset", fileName: `${IMAGES_PATH.slice(1)}${file}`, source: readFileSync(resolve(IMAGES_DIR, file)) });
+      }
     },
   };
 }
