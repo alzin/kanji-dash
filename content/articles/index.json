@@ -3,7 +3,7 @@
   "site": "https://kanji.nipporia.com",
   "counts": {
     "clusters": 9,
-    "articles": 3,
+    "articles": 4,
     "kanjiPages": 24
   },
   "clusters": [
@@ -36,7 +36,7 @@
       "url": "/learn/kanji-apps",
       "name": "Kanji tools and methods compared",
       "priority": "month 2",
-      "hubWritten": false,
+      "hubWritten": true,
       "articles": []
     },
     {
@@ -256,6 +256,63 @@
         "/learn/jlpt-n5-kanji",
         "/learn/kanji-apps"
       ]
+    },
+    {
+      "slug": "kanji-apps",
+      "url": "/learn/kanji-apps",
+      "title": "WaniKani, Anki or Heisig? Choosing a Kanji Method",
+      "summary": "WaniKani, Anki, Remembering the Kanji and games compared: what each one teaches, what it costs, who it suits, and how to combine two of them.",
+      "cluster": "kanji-apps",
+      "type": "hub",
+      "question": "Which kanji app or method should you use?",
+      "keywords": [
+        "kanji app",
+        "renshuu",
+        "wanikani",
+        "anki kanji",
+        "remembering the kanji",
+        "heisig method",
+        "kanji flashcards",
+        "kodansha kanji learners course"
+      ],
+      "kanji": [
+        "読",
+        "書",
+        "話",
+        "学",
+        "語"
+      ],
+      "play": [
+        5,
+        6
+      ],
+      "author": "kanji-dash",
+      "published": "2026-12-23",
+      "updated": "2026-12-23",
+      "draft": false,
+      "image": "kanji-apps.webp",
+      "words": 1099,
+      "quizQuestions": 5,
+      "answers": [
+        "Which kanji app should a beginner use?",
+        "Is WaniKani worth it?",
+        "Is Remembering the Kanji still a good method?",
+        "Should you use Anki for kanji?",
+        "Where do games fit next to apps and books?",
+        "Can you combine two kanji methods?",
+        "Try it: five kanji from the first chapters"
+      ],
+      "faq": [
+        "Is WaniKani worth paying for?",
+        "Is Remembering the Kanji still worth it?",
+        "Is Anki good for learning kanji?",
+        "Can I use more than one kanji app?"
+      ],
+      "linksTo": [
+        "/learn/how-to-learn-kanji",
+        "/learn/jlpt-n5-kanji",
+        "/learn/kanji-games"
+      ]
     }
   ],
   "kanjiPages": [
@@ -424,6 +481,7 @@
     ],
     "/learn/jlpt-n5-kanji": [
       "/learn/how-to-learn-kanji",
+      "/learn/kanji-apps",
       "/learn/kanji-games"
     ],
     "/learn/kanji-apps": [
@@ -431,10 +489,12 @@
       "/learn/kanji-games"
     ],
     "/learn/kanji-games": [
-      "/learn/how-to-learn-kanji"
+      "/learn/how-to-learn-kanji",
+      "/learn/kanji-apps"
     ],
     "/learn/how-to-learn-kanji": [
       "/learn/jlpt-n5-kanji",
+      "/learn/kanji-apps",
       "/learn/kanji-games"
     ],
     "/learn/jlpt-n4-kanji": [

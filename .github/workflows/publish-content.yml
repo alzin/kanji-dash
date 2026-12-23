@@ -41,7 +41,7 @@ jobs:
             exit 0
           fi
           git diff --cached --stat
-          outside=$(git diff --cached --name-only | grep -vE '^content/(articles|kanji)/' || true)
+          outside=$(git -c core.quotePath=false diff --cached --name-only | grep -vE '^content/(articles|kanji)/' || true)
           if [ -n "$outside" ]; then echo "::error::Refusing to publish files outside content/: $outside"; exit 1; fi
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
