@@ -8,6 +8,8 @@ keywords: [learn kanji, how to learn kanji, kanji for beginners, practice kanji,
 kanji: 休木人言語話読日
 play: [22, 5]
 author: kanji-dash
+image: how-to-learn-kanji.webp
+image_alt: "Watercolour of a wooden bench under a large old tree, with a notebook, a stack of flashcards and a canvas bag, green hills behind"
 published: 2026-12-18
 faq:
   - q: How long does it take to learn kanji?

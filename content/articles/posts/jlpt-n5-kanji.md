@@ -8,6 +8,8 @@ keywords: [n5 kanji, n5 kanji list, jlpt n5 kanji, n5 kanji test]
 kanji: 一二三四五六七八九十日月火水木人山川学生
 play: [1]
 author: kanji-dash
+image: jlpt-n5-kanji.webp
+image_alt: "Watercolour washi practice sheet with an empty grid of squares, a calligraphy brush on its stand, an ink stone and a stack of round paper cards"
 published: 2026-12-18
 faq:
   - q: How many kanji are on the JLPT N5?

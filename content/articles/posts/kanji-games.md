@@ -8,6 +8,8 @@ keywords: [kanji game, kanji for game, learn kanji game, japanese kanji game, ea
 kanji: 一四五月火
 play: [1, 2]
 author: kanji-dash
+image: kanji-games.webp
+image_alt: "Watercolour game map on washi paper: a path with paper lanterns winds from a seaside camp through green hills to a mountain, with a wooden game token"
 published: 2026-12-21
 faq:
   - q: Can you learn kanji just by playing games?
