@@ -3,7 +3,7 @@
   "site": "https://kanji.nipporia.com",
   "counts": {
     "clusters": 9,
-    "articles": 4,
+    "articles": 5,
     "kanjiPages": 24
   },
   "clusters": [
@@ -76,7 +76,7 @@
       "url": "/learn/jlpt",
       "name": "Passing the JLPT",
       "priority": "month 1",
-      "hubWritten": false,
+      "hubWritten": true,
       "articles": []
     }
   ],
@@ -316,6 +316,60 @@
         "/learn/jlpt-n5-kanji",
         "/learn/kanji-games"
       ]
+    },
+    {
+      "slug": "jlpt",
+      "url": "/learn/jlpt",
+      "title": "How to Pass the JLPT: Scores, Sections and a Study Plan",
+      "summary": "JLPT pass marks and section minimums for N5 to N1, how long each paper takes, when the test is held, and how to study so no section sinks you.",
+      "cluster": "jlpt",
+      "type": "hub",
+      "question": "How do you pass the JLPT?",
+      "keywords": [
+        "how to pass the jlpt",
+        "jlpt pass mark",
+        "jlpt scoring",
+        "jlpt sections",
+        "jlpt test dates",
+        "jlpt n5",
+        "jlpt n3"
+      ],
+      "kanji": [
+        "来",
+        "帰",
+        "出",
+        "店"
+      ],
+      "play": [
+        23,
+        24
+      ],
+      "author": "kanji-dash",
+      "published": "2026-12-25",
+      "updated": "2026-12-25",
+      "draft": false,
+      "words": 971,
+      "quizQuestions": 5,
+      "answers": [
+        "How is the JLPT scored?",
+        "Why do people fail the JLPT with a good total?",
+        "How long is each JLPT paper?",
+        "When is the JLPT held, and how do you sign up?",
+        "How do you study for the JLPT?",
+        "Which JLPT level should you take first?",
+        "Try a JLPT-style practice set"
+      ],
+      "faq": [
+        "What score do you need to pass the JLPT?",
+        "How many times a year is the JLPT held?",
+        "Can you fail the JLPT with a high total score?",
+        "Is there an official JLPT kanji list?"
+      ],
+      "linksTo": [
+        "/learn/how-to-learn-kanji",
+        "/learn/jlpt-n5-kanji",
+        "/learn/kanji-apps"
+      ]
     }
   ],
   "kanjiPages": [
@@ -484,11 +538,13 @@
     ],
     "/learn/jlpt-n5-kanji": [
       "/learn/how-to-learn-kanji",
+      "/learn/jlpt",
       "/learn/kanji-apps",
       "/learn/kanji-games"
     ],
     "/learn/kanji-apps": [
       "/learn/how-to-learn-kanji",
+      "/learn/jlpt",
       "/learn/kanji-games"
     ],
     "/learn/kanji-games": [
@@ -497,6 +553,7 @@
     ],
     "/learn/how-to-learn-kanji": [
       "/learn/jlpt-n5-kanji",
+      "/learn/jlpt",
       "/learn/kanji-apps",
       "/learn/kanji-games"
     ],
