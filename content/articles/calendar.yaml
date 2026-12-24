@@ -56,7 +56,7 @@ rows:
     searches: [jlpt n3 12100, n5 kanji test 6600, jlpt n3 test 3600]
     links: [/learn/jlpt-n5-kanji]
     week: 2
-    status: planned
+    status: published
   - slug: how-many-kanji-in-jlpt-n5
     cluster: jlpt-n5-kanji
     type: article
