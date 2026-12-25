@@ -37,7 +37,7 @@ learning comes from what you are asked to do each time a kanji appears.
 
 Where games fall short is depth. Most teach a kanji's meaning and one reading. The JLPT asks you
 to read whole words, and 日 alone has five readings depending on the word. A game that teaches
-each kanji inside two or three words, like 五月 (ごがつ, May) and 五つ (いつつ, five things),
+each kanji inside two or three words, like [五](/kanji/五) in 五月 (ごがつ, May) and 五つ (いつつ, five things),
 closes most of that gap.
 
 ## What should you look for in a kanji game?

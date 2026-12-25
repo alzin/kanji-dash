@@ -33,12 +33,12 @@ teaches them.
 ## Why do kanji feel so hard to remember?
 
 Kanji feel hard because each one asks you to remember three things at once: a shape, a meaning
-and one or more readings. 日 means day or sun, and it is read にち, じつ, ひ, び or か depending on
+and one or more readings. [日](/kanji/日) means day or sun, and it is read にち, じつ, ひ, び or か depending on
 the word. Learn the shape and meaning alone, and the first real sentence you meet still stops
 you.
 
 The shapes repeat, though. Most kanji are built from a few hundred smaller parts,
-and many of those parts are simple kanji you learn in your first week: 木 (tree), 人 (person),
+and many of those parts are simple kanji you learn in your first week: [木](/kanji/木) (tree), 人 (person),
 口 (mouth), 日 (sun). Once you see 休 as a person leaning on a tree, it stops being eight random
 lines.
 
