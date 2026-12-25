@@ -133,6 +133,8 @@
         "Should I learn kanji or vocabulary first?"
       ],
       "linksTo": [
+        "/kanji/日",
+        "/kanji/木",
         "/kanji/言",
         "/kanji/話",
         "/kanji/語",
@@ -187,7 +189,7 @@
       "updated": "2026-12-18",
       "draft": false,
       "image": "jlpt-n5-kanji.webp",
-      "words": 706,
+      "words": 720,
       "quizQuestions": 4,
       "answers": [
         "How many kanji do you need for JLPT N5?",
@@ -204,7 +206,8 @@
       "linksTo": [
         "/learn/how-to-learn-kanji",
         "/learn/jlpt",
-        "/learn/jlpt-n4-kanji"
+        "/learn/jlpt-n4-kanji",
+        "/learn/kanji-apps"
       ]
     },
     {
@@ -238,7 +241,7 @@
       "updated": "2026-12-21",
       "draft": false,
       "image": "kanji-games.webp",
-      "words": 880,
+      "words": 881,
       "quizQuestions": 4,
       "answers": [
         "Do games actually work for learning kanji?",
@@ -254,6 +257,7 @@
         "What is a good kanji game for beginners?"
       ],
       "linksTo": [
+        "/kanji/五",
         "/learn/how-to-learn-kanji",
         "/learn/jlpt",
         "/learn/jlpt-n5-kanji",
@@ -294,7 +298,7 @@
       "updated": "2026-12-23",
       "draft": false,
       "image": "kanji-apps.webp",
-      "words": 1099,
+      "words": 1113,
       "quizQuestions": 5,
       "answers": [
         "Which kanji app should a beginner use?",
@@ -313,6 +317,7 @@
       ],
       "linksTo": [
         "/learn/how-to-learn-kanji",
+        "/learn/jlpt",
         "/learn/jlpt-n5-kanji",
         "/learn/kanji-games"
       ]
@@ -519,6 +524,12 @@
     }
   ],
   "linkedFrom": {
+    "/kanji/日": [
+      "/learn/how-to-learn-kanji"
+    ],
+    "/kanji/木": [
+      "/learn/how-to-learn-kanji"
+    ],
     "/kanji/言": [
       "/learn/how-to-learn-kanji"
     ],
@@ -534,6 +545,7 @@
     "/learn/jlpt": [
       "/learn/how-to-learn-kanji",
       "/learn/jlpt-n5-kanji",
+      "/learn/kanji-apps",
       "/learn/kanji-games"
     ],
     "/learn/jlpt-n5-kanji": [
@@ -544,6 +556,7 @@
     ],
     "/learn/kanji-apps": [
       "/learn/how-to-learn-kanji",
+      "/learn/jlpt-n5-kanji",
       "/learn/jlpt",
       "/learn/kanji-games"
     ],
@@ -559,6 +572,9 @@
     ],
     "/learn/jlpt-n4-kanji": [
       "/learn/jlpt-n5-kanji"
+    ],
+    "/kanji/五": [
+      "/learn/kanji-games"
     ]
   }
 }

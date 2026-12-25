@@ -59,7 +59,7 @@ test of whether the style suits you.
 
 Two common complaints: you cannot skip ahead to kanji you already know, and
 its order follows its own radical system, not the JLPT levels. If your exam is in three months,
-that order can work against you. Prices and counts are from
+that order can work against you, so check the test dates and plan in [how to pass the JLPT](/learn/jlpt) first. Prices and counts are from
 [WaniKani's help center](https://knowledge.wanikani.com/wanikani/wanikani-content/) and
 [Tofugu](https://www.tofugu.com/japanese-learning-resources-database/wanikani/), which runs WaniKani.
 

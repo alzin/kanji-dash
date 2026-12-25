@@ -83,7 +83,7 @@ Three habits make the biggest difference:
 
 1. **Learn words, not lone characters.** 水 is easier to remember as 水曜日 (Wednesday) and みず (water) than as a meaning on a flashcard.
 2. **Use a mnemonic for the shape.** Kanji Dash gives each kanji a short picture story: 山 is three peaks rising, 人 is two legs walking.
-3. **Review on a schedule.** Spaced repetition shows a kanji again after minutes, then a day, then longer gaps, so you spend time only on the ones you are about to forget.
+3. **Review on a schedule.** Spaced repetition shows a kanji again after minutes, then a day, then longer gaps, so you spend time only on the ones you are about to forget. Anki, WaniKani and games all do this; [kanji apps compared](/learn/kanji-apps) helps you pick one.
 
 Here is one kanji the way the game teaches it:
 
