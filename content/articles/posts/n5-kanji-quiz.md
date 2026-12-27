@@ -8,6 +8,8 @@ keywords: [n5 kanji quiz, n5 kanji test, jlpt n5 kanji practice, jlpt n5 kanji q
 kanji: 三九五水曜母男安電食雨
 play: [1, 2, 3, 22]
 author: kanji-dash
+image: n5-kanji-quiz.webp
+image_alt: "Watercolour of four blank paper answer cards in a row, one marked with a green circle, with a pencil, a sand timer and a cup of green tea"
 published: 2026-12-28
 faq:
   - q: What does the N5 kanji part of the JLPT look like?
