@@ -13,7 +13,7 @@
 #   links      pages it must link to besides its hub (siblings, other clusters)
 #   play       game region ids for the "play these kanji" block, if any
 #   week       planned week number from the start of the plan
-#   status     planned | drafted | published | refresh
+#   status     planned | drafted | published | refresh | skipped (an existing page already answers it)
 rows:
   - slug: jlpt-n5-kanji
     cluster: jlpt-n5-kanji
@@ -65,7 +65,7 @@ rows:
     links: [/learn/how-to-learn-kanji]
     play: [1]
     week: 1
-    status: planned
+    status: skipped  # the jlpt-n5-kanji hub answers it (first section and FAQ)
   - slug: best-way-to-memorize-kanji
     cluster: how-to-learn-kanji
     type: article
@@ -73,7 +73,7 @@ rows:
     searches: [best way to memorize kanji 590, mnemonics for kanji 720, best way to learn kanji 590]
     links: [/learn/jlpt-n5-kanji]
     week: 1
-    status: planned
+    status: skipped  # the how-to-learn-kanji hub answers it; a spoke would compete with it
   - slug: n5-kanji-quiz
     cluster: jlpt-n5-kanji
     type: article
@@ -82,7 +82,7 @@ rows:
     links: [/learn/jlpt]
     play: [1, 2, 3]
     week: 2
-    status: planned
+    status: published
   - slug: onyomi-vs-kunyomi
     cluster: how-to-learn-kanji
     type: article

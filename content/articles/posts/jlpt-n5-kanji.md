@@ -91,7 +91,7 @@ Here is one kanji the way the game teaches it:
 
 ## Where should you start?
 
-Start with the first region, The First Five, which teaches 一二三四五 in a few minutes. Each region you clear opens the next, so the game walks you through the whole N5 list in order.
+Start with the first region, The First Five, which teaches 一二三四五 in a few minutes. Each region you clear opens the next, so the game walks you through the whole N5 list in order. If you already know some, take the [N5 kanji quiz](/learn/n5-kanji-quiz) first: 20 questions in the real test format show where your gaps are.
 
 {{play 1}}
 

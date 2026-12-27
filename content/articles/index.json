@@ -3,7 +3,7 @@
   "site": "https://kanji.nipporia.com",
   "counts": {
     "clusters": 9,
-    "articles": 5,
+    "articles": 6,
     "kanjiPages": 24
   },
   "clusters": [
@@ -13,7 +13,9 @@
       "name": "JLPT N5 kanji",
       "priority": "month 1",
       "hubWritten": true,
-      "articles": []
+      "articles": [
+        "n5-kanji-quiz"
+      ]
     },
     {
       "slug": "how-to-learn-kanji",
@@ -189,7 +191,7 @@
       "updated": "2026-12-18",
       "draft": false,
       "image": "jlpt-n5-kanji.webp",
-      "words": 720,
+      "words": 743,
       "quizQuestions": 4,
       "answers": [
         "How many kanji do you need for JLPT N5?",
@@ -207,7 +209,8 @@
         "/learn/how-to-learn-kanji",
         "/learn/jlpt",
         "/learn/jlpt-n4-kanji",
-        "/learn/kanji-apps"
+        "/learn/kanji-apps",
+        "/learn/n5-kanji-quiz"
       ]
     },
     {
@@ -374,6 +377,71 @@
         "/learn/how-to-learn-kanji",
         "/learn/jlpt-n5-kanji",
         "/learn/kanji-apps"
+      ]
+    },
+    {
+      "slug": "n5-kanji-quiz",
+      "url": "/learn/n5-kanji-quiz",
+      "title": "JLPT N5 Kanji Quiz: 20 Questions in the Real Test Format",
+      "summary": "Test yourself on the JLPT N5 kanji with 20 free questions in the real test format: readings and kanji for numbers, days, people, places and everyday verbs.",
+      "cluster": "jlpt-n5-kanji",
+      "type": "article",
+      "question": "How can I test myself on the N5 kanji?",
+      "keywords": [
+        "n5 kanji quiz",
+        "n5 kanji test",
+        "jlpt n5 kanji practice",
+        "jlpt n5 kanji quiz",
+        "kanji quiz n5"
+      ],
+      "kanji": [
+        "三",
+        "九",
+        "五",
+        "水",
+        "曜",
+        "母",
+        "男",
+        "安",
+        "電",
+        "食",
+        "雨"
+      ],
+      "play": [
+        1,
+        2,
+        3,
+        22
+      ],
+      "author": "kanji-dash",
+      "published": "2026-12-28",
+      "updated": "2026-12-28",
+      "draft": false,
+      "words": 1017,
+      "quizQuestions": 20,
+      "answers": [
+        "How do you test yourself on kanji the JLPT way?",
+        "Set 1: numbers and time",
+        "Set 2: days and the calendar",
+        "Set 3: people and places",
+        "Set 4: verbs, adjectives and town",
+        "What does your score mean?",
+        "How do you fix the kanji you got wrong?"
+      ],
+      "faq": [
+        "What does the N5 kanji part of the JLPT look like?",
+        "How many questions should I get right before taking N5?",
+        "Are these the same questions as the real JLPT?"
+      ],
+      "linksTo": [
+        "/kanji/三",
+        "/kanji/九",
+        "/kanji/五",
+        "/kanji/曜",
+        "/kanji/水",
+        "/learn/how-to-learn-kanji",
+        "/learn/jlpt",
+        "/learn/jlpt-n5-kanji"
       ]
     }
   ],
@@ -546,13 +614,15 @@
       "/learn/how-to-learn-kanji",
       "/learn/jlpt-n5-kanji",
       "/learn/kanji-apps",
-      "/learn/kanji-games"
+      "/learn/kanji-games",
+      "/learn/n5-kanji-quiz"
     ],
     "/learn/jlpt-n5-kanji": [
       "/learn/how-to-learn-kanji",
       "/learn/jlpt",
       "/learn/kanji-apps",
-      "/learn/kanji-games"
+      "/learn/kanji-games",
+      "/learn/n5-kanji-quiz"
     ],
     "/learn/kanji-apps": [
       "/learn/how-to-learn-kanji",
@@ -568,13 +638,30 @@
       "/learn/jlpt-n5-kanji",
       "/learn/jlpt",
       "/learn/kanji-apps",
-      "/learn/kanji-games"
+      "/learn/kanji-games",
+      "/learn/n5-kanji-quiz"
     ],
     "/learn/jlpt-n4-kanji": [
       "/learn/jlpt-n5-kanji"
     ],
+    "/learn/n5-kanji-quiz": [
+      "/learn/jlpt-n5-kanji"
+    ],
     "/kanji/五": [
-      "/learn/kanji-games"
+      "/learn/kanji-games",
+      "/learn/n5-kanji-quiz"
+    ],
+    "/kanji/三": [
+      "/learn/n5-kanji-quiz"
+    ],
+    "/kanji/九": [
+      "/learn/n5-kanji-quiz"
+    ],
+    "/kanji/曜": [
+      "/learn/n5-kanji-quiz"
+    ],
+    "/kanji/水": [
+      "/learn/n5-kanji-quiz"
     ]
   }
 }
