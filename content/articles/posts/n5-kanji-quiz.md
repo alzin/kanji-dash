@@ -119,8 +119,9 @@ questions:
 
 ## Set 3: people and places
 
-Family words have two forms. 母 (はは) is your own mother, and お母さん (おかあさん) is how
-you address her or talk about someone else's. Place words like 上 and 右 are short, so the
+Family words have two forms. [母](/kanji/母) (はは) is your own mother, and お母さん (おかあさん) is how
+you address her or talk about someone else's. On forms, [男](/kanji/男) usually appears as 男性 (だんせい)
+rather than 男の人. Place words like 上 and 右 are short, so the
 choices look alike.
 
 ```quiz
