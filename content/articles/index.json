@@ -4,7 +4,7 @@
   "counts": {
     "clusters": 9,
     "articles": 6,
-    "kanjiPages": 24
+    "kanjiPages": 48
   },
   "clusters": [
     {
@@ -418,7 +418,7 @@
       "updated": "2026-12-28",
       "draft": false,
       "image": "n5-kanji-quiz.webp",
-      "words": 1017,
+      "words": 1032,
       "quizQuestions": 20,
       "answers": [
         "How do you test yourself on kanji the JLPT way?",
@@ -439,7 +439,9 @@
         "/kanji/九",
         "/kanji/五",
         "/kanji/曜",
+        "/kanji/母",
         "/kanji/水",
+        "/kanji/男",
         "/learn/how-to-learn-kanji",
         "/learn/jlpt",
         "/learn/jlpt-n5-kanji"
@@ -472,6 +474,24 @@
       "updated": "2026-12-22"
     },
     {
+      "char": "上",
+      "url": "/kanji/上",
+      "published": "2026-12-29",
+      "updated": "2026-12-29"
+    },
+    {
+      "char": "下",
+      "url": "/kanji/下",
+      "published": "2026-12-29",
+      "updated": "2026-12-29"
+    },
+    {
+      "char": "中",
+      "url": "/kanji/中",
+      "published": "2026-12-29",
+      "updated": "2026-12-29"
+    },
+    {
       "char": "九",
       "url": "/kanji/九",
       "published": "2026-12-22",
@@ -488,6 +508,24 @@
       "url": "/kanji/五",
       "published": "2026-12-22",
       "updated": "2026-12-22"
+    },
+    {
+      "char": "人",
+      "url": "/kanji/人",
+      "published": "2026-12-29",
+      "updated": "2026-12-29"
+    },
+    {
+      "char": "今",
+      "url": "/kanji/今",
+      "published": "2026-12-29",
+      "updated": "2026-12-29"
+    },
+    {
+      "char": "先",
+      "url": "/kanji/先",
+      "published": "2026-12-29",
+      "updated": "2026-12-29"
     },
     {
       "char": "八",
@@ -514,6 +552,12 @@
       "updated": "2026-12-22"
     },
     {
+      "char": "前",
+      "url": "/kanji/前",
+      "published": "2026-12-29",
+      "updated": "2026-12-29"
+    },
+    {
       "char": "十",
       "url": "/kanji/十",
       "published": "2026-12-22",
@@ -524,6 +568,30 @@
       "url": "/kanji/千",
       "published": "2026-12-22",
       "updated": "2026-12-22"
+    },
+    {
+      "char": "半",
+      "url": "/kanji/半",
+      "published": "2026-12-29",
+      "updated": "2026-12-29"
+    },
+    {
+      "char": "友",
+      "url": "/kanji/友",
+      "published": "2026-12-29",
+      "updated": "2026-12-29"
+    },
+    {
+      "char": "右",
+      "url": "/kanji/右",
+      "published": "2026-12-29",
+      "updated": "2026-12-29"
+    },
+    {
+      "char": "名",
+      "url": "/kanji/名",
+      "published": "2026-12-29",
+      "updated": "2026-12-29"
     },
     {
       "char": "四",
@@ -538,10 +606,52 @@
       "updated": "2026-12-22"
     },
     {
+      "char": "夜",
+      "url": "/kanji/夜",
+      "published": "2026-12-29",
+      "updated": "2026-12-29"
+    },
+    {
+      "char": "女",
+      "url": "/kanji/女",
+      "published": "2026-12-29",
+      "updated": "2026-12-29"
+    },
+    {
+      "char": "子",
+      "url": "/kanji/子",
+      "published": "2026-12-29",
+      "updated": "2026-12-29"
+    },
+    {
+      "char": "左",
+      "url": "/kanji/左",
+      "published": "2026-12-29",
+      "updated": "2026-12-29"
+    },
+    {
+      "char": "年",
+      "url": "/kanji/年",
+      "published": "2026-12-29",
+      "updated": "2026-12-29"
+    },
+    {
+      "char": "後",
+      "url": "/kanji/後",
+      "published": "2026-12-29",
+      "updated": "2026-12-29"
+    },
+    {
       "char": "日",
       "url": "/kanji/日",
       "published": "2026-12-22",
       "updated": "2026-12-22"
+    },
+    {
+      "char": "昼",
+      "url": "/kanji/昼",
+      "published": "2026-12-29",
+      "updated": "2026-12-29"
     },
     {
       "char": "時",
@@ -562,10 +672,28 @@
       "updated": "2026-12-22"
     },
     {
+      "char": "朝",
+      "url": "/kanji/朝",
+      "published": "2026-12-29",
+      "updated": "2026-12-29"
+    },
+    {
       "char": "木",
       "url": "/kanji/木",
       "published": "2026-12-22",
       "updated": "2026-12-22"
+    },
+    {
+      "char": "母",
+      "url": "/kanji/母",
+      "published": "2026-12-29",
+      "updated": "2026-12-29"
+    },
+    {
+      "char": "毎",
+      "url": "/kanji/毎",
+      "published": "2026-12-29",
+      "updated": "2026-12-29"
     },
     {
       "char": "水",
@@ -580,10 +708,28 @@
       "updated": "2026-12-22"
     },
     {
+      "char": "父",
+      "url": "/kanji/父",
+      "published": "2026-12-29",
+      "updated": "2026-12-29"
+    },
+    {
+      "char": "男",
+      "url": "/kanji/男",
+      "published": "2026-12-29",
+      "updated": "2026-12-29"
+    },
+    {
       "char": "百",
       "url": "/kanji/百",
       "published": "2026-12-22",
       "updated": "2026-12-22"
+    },
+    {
+      "char": "週",
+      "url": "/kanji/週",
+      "published": "2026-12-29",
+      "updated": "2026-12-29"
     },
     {
       "char": "金",
@@ -661,7 +807,13 @@
     "/kanji/曜": [
       "/learn/n5-kanji-quiz"
     ],
+    "/kanji/母": [
+      "/learn/n5-kanji-quiz"
+    ],
     "/kanji/水": [
+      "/learn/n5-kanji-quiz"
+    ],
+    "/kanji/男": [
       "/learn/n5-kanji-quiz"
     ]
   }
