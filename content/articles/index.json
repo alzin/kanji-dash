@@ -3,7 +3,7 @@
   "site": "https://kanji.nipporia.com",
   "counts": {
     "clusters": 9,
-    "articles": 6,
+    "articles": 7,
     "kanjiPages": 48
   },
   "clusters": [
@@ -23,7 +23,9 @@
       "name": "How to learn kanji",
       "priority": "month 1",
       "hubWritten": true,
-      "articles": []
+      "articles": [
+        "onyomi-vs-kunyomi"
+      ]
     },
     {
       "slug": "kanji-games",
@@ -118,7 +120,7 @@
       "updated": "2026-12-18",
       "draft": false,
       "image": "how-to-learn-kanji.webp",
-      "words": 1163,
+      "words": 1175,
       "quizQuestions": 4,
       "answers": [
         "Why do kanji feel so hard to remember?",
@@ -144,7 +146,8 @@
         "/learn/jlpt",
         "/learn/jlpt-n5-kanji",
         "/learn/kanji-apps",
-        "/learn/kanji-games"
+        "/learn/kanji-games",
+        "/learn/onyomi-vs-kunyomi"
       ]
     },
     {
@@ -445,6 +448,65 @@
         "/learn/how-to-learn-kanji",
         "/learn/jlpt",
         "/learn/jlpt-n5-kanji"
+      ]
+    },
+    {
+      "slug": "onyomi-vs-kunyomi",
+      "url": "/learn/onyomi-vs-kunyomi",
+      "title": "Onyomi vs Kunyomi: Which Kanji Reading Do You Use?",
+      "summary": "Onyomi is a kanji's Chinese-based reading and kunyomi its native Japanese one. Here is how to tell which a word uses, the exceptions, and a JLPT-style quiz.",
+      "cluster": "how-to-learn-kanji",
+      "type": "article",
+      "question": "What is the difference between onyomi and kunyomi?",
+      "keywords": [
+        "onyomi vs kunyomi",
+        "onyomi and kunyomi",
+        "on reading kun reading",
+        "kanji readings",
+        "when to use onyomi"
+      ],
+      "kanji": [
+        "山",
+        "水",
+        "休",
+        "食",
+        "人",
+        "生",
+        "校",
+        "駅"
+      ],
+      "play": [
+        2,
+        22,
+        25
+      ],
+      "author": "kanji-dash",
+      "published": "2026-12-30",
+      "updated": "2026-12-30",
+      "draft": false,
+      "image": "onyomi-vs-kunyomi.webp",
+      "words": 902,
+      "quizQuestions": 5,
+      "answers": [
+        "What is the difference between onyomi and kunyomi?",
+        "How do you know which reading to use?",
+        "When does the rule break?",
+        "Does the onyomi change sound in compounds?",
+        "How does the JLPT test kanji readings?",
+        "Try it: onyomi or kunyomi?",
+        "Where should you practise?"
+      ],
+      "faq": [
+        "Should I learn onyomi or kunyomi first?",
+        "Why are onyomi written in katakana?",
+        "Does every kanji have both an onyomi and a kunyomi?"
+      ],
+      "linksTo": [
+        "/kanji/人",
+        "/kanji/水",
+        "/learn/how-to-learn-kanji",
+        "/learn/jlpt-n5-kanji",
+        "/learn/n5-kanji-quiz"
       ]
     }
   ],
@@ -769,7 +831,8 @@
       "/learn/jlpt",
       "/learn/kanji-apps",
       "/learn/kanji-games",
-      "/learn/n5-kanji-quiz"
+      "/learn/n5-kanji-quiz",
+      "/learn/onyomi-vs-kunyomi"
     ],
     "/learn/kanji-apps": [
       "/learn/how-to-learn-kanji",
@@ -781,18 +844,23 @@
       "/learn/how-to-learn-kanji",
       "/learn/kanji-apps"
     ],
+    "/learn/onyomi-vs-kunyomi": [
+      "/learn/how-to-learn-kanji"
+    ],
     "/learn/how-to-learn-kanji": [
       "/learn/jlpt-n5-kanji",
       "/learn/jlpt",
       "/learn/kanji-apps",
       "/learn/kanji-games",
-      "/learn/n5-kanji-quiz"
+      "/learn/n5-kanji-quiz",
+      "/learn/onyomi-vs-kunyomi"
     ],
     "/learn/jlpt-n4-kanji": [
       "/learn/jlpt-n5-kanji"
     ],
     "/learn/n5-kanji-quiz": [
-      "/learn/jlpt-n5-kanji"
+      "/learn/jlpt-n5-kanji",
+      "/learn/onyomi-vs-kunyomi"
     ],
     "/kanji/五": [
       "/learn/kanji-games",
@@ -811,10 +879,14 @@
       "/learn/n5-kanji-quiz"
     ],
     "/kanji/水": [
-      "/learn/n5-kanji-quiz"
+      "/learn/n5-kanji-quiz",
+      "/learn/onyomi-vs-kunyomi"
     ],
     "/kanji/男": [
       "/learn/n5-kanji-quiz"
+    ],
+    "/kanji/人": [
+      "/learn/onyomi-vs-kunyomi"
     ]
   }
 }
