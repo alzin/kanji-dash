@@ -90,7 +90,7 @@ rows:
     searches: [onyomi vs kunyomi, practice reading kanji 4400]
     links: [/learn/jlpt-n5-kanji]
     week: 2
-    status: planned
+    status: published
   - slug: best-kanji-games
     cluster: kanji-games
     type: article

@@ -51,6 +51,7 @@ Take one kanji and spend about two minutes on it, in this order:
    meaning: to rest.
 3. **Learn it in words.** 休む (やすむ, to rest) and 休日 (きゅうじつ, holiday). Now you have the
    kun reading やす and the on reading きゅう, each tied to a word you will actually use.
+   [Onyomi vs kunyomi](/learn/onyomi-vs-kunyomi) explains how to tell which reading a word takes.
 4. **Trace it once or twice** while you say the words out loud. The point is to notice the
    parts, not to perfect your handwriting.
 
