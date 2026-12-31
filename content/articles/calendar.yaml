@@ -109,6 +109,25 @@ rows:
     play: [2]
     week: 3
     status: published
+  # Added by the January 2027 report: Search Console showed impressions for these in December.
+  - slug: days-of-the-week-in-japanese
+    cluster: jlpt-n5-kanji
+    type: article
+    question: How do you write the days of the week in Japanese kanji?
+    searches: [japanese kanji for days of the week, kanji for thursday, japanese weekdays kanji]
+    links: [/learn/jlpt-n5-kanji]
+    play: [2, 15]
+    week: 4
+    status: planned
+  - slug: japanese-numbers-kanji
+    cluster: jlpt-n5-kanji
+    type: article
+    question: How do you write numbers in Japanese kanji?
+    searches: [7 in japanese kanji, 9 in japanese kanji, kanji for 2, six kanji]
+    links: [/learn/jlpt-n5-kanji]
+    play: [1, 13, 14]
+    week: 4
+    status: planned
   - slug: kanji-radicals-explained
     cluster: how-to-learn-kanji
     type: article
