@@ -3,7 +3,7 @@
   "site": "https://kanji.nipporia.com",
   "counts": {
     "clusters": 9,
-    "articles": 7,
+    "articles": 8,
     "kanjiPages": 48
   },
   "clusters": [
@@ -14,7 +14,8 @@
       "priority": "month 1",
       "hubWritten": true,
       "articles": [
-        "n5-kanji-quiz"
+        "n5-kanji-quiz",
+        "n5-kanji-with-pictures"
       ]
     },
     {
@@ -194,7 +195,7 @@
       "updated": "2026-12-18",
       "draft": false,
       "image": "jlpt-n5-kanji.webp",
-      "words": 743,
+      "words": 760,
       "quizQuestions": 4,
       "answers": [
         "How many kanji do you need for JLPT N5?",
@@ -213,7 +214,8 @@
         "/learn/jlpt",
         "/learn/jlpt-n4-kanji",
         "/learn/kanji-apps",
-        "/learn/n5-kanji-quiz"
+        "/learn/n5-kanji-quiz",
+        "/learn/n5-kanji-with-pictures"
       ]
     },
     {
@@ -507,6 +509,68 @@
         "/learn/how-to-learn-kanji",
         "/learn/jlpt-n5-kanji",
         "/learn/n5-kanji-quiz"
+      ]
+    },
+    {
+      "slug": "n5-kanji-with-pictures",
+      "url": "/learn/n5-kanji-with-pictures",
+      "title": "N5 Kanji With Pictures: A Picture Story for All 96",
+      "summary": "All 96 JLPT N5 kanji with a short picture story for each, which kanji started as real drawings, and a quiz to check the pictures stuck.",
+      "cluster": "jlpt-n5-kanji",
+      "type": "article",
+      "question": "Is there a list of N5 kanji with pictures and mnemonics?",
+      "keywords": [
+        "n5 kanji with pictures",
+        "n5 kanji mnemonics",
+        "kanji mnemonics list",
+        "kanji pictures",
+        "pictograph kanji"
+      ],
+      "kanji": [
+        "山",
+        "川",
+        "木",
+        "日",
+        "月",
+        "人",
+        "目",
+        "耳",
+        "雨",
+        "車"
+      ],
+      "play": [
+        2,
+        6,
+        25
+      ],
+      "author": "kanji-dash",
+      "published": "2027-01-01",
+      "updated": "2027-01-01",
+      "draft": false,
+      "words": 1803,
+      "quizQuestions": 5,
+      "answers": [
+        "Which N5 kanji are real pictures?",
+        "Do picture stories help you remember kanji?",
+        "All 96 N5 kanji with their picture stories",
+        "Did the pictures stick?",
+        "Where can you see these kanji move?"
+      ],
+      "faq": [
+        "Which N5 kanji are pictures of things?",
+        "Are kanji mnemonics enough to pass N5?",
+        "Should I make my own kanji mnemonics?"
+      ],
+      "linksTo": [
+        "/kanji/人",
+        "/kanji/山",
+        "/kanji/日",
+        "/kanji/月",
+        "/kanji/木",
+        "/learn/how-to-learn-kanji",
+        "/learn/jlpt-n5-kanji",
+        "/learn/n5-kanji-quiz",
+        "/learn/onyomi-vs-kunyomi"
       ]
     }
   ],
@@ -802,10 +866,12 @@
   ],
   "linkedFrom": {
     "/kanji/日": [
-      "/learn/how-to-learn-kanji"
+      "/learn/how-to-learn-kanji",
+      "/learn/n5-kanji-with-pictures"
     ],
     "/kanji/木": [
-      "/learn/how-to-learn-kanji"
+      "/learn/how-to-learn-kanji",
+      "/learn/n5-kanji-with-pictures"
     ],
     "/kanji/言": [
       "/learn/how-to-learn-kanji"
@@ -832,6 +898,7 @@
       "/learn/kanji-apps",
       "/learn/kanji-games",
       "/learn/n5-kanji-quiz",
+      "/learn/n5-kanji-with-pictures",
       "/learn/onyomi-vs-kunyomi"
     ],
     "/learn/kanji-apps": [
@@ -845,7 +912,8 @@
       "/learn/kanji-apps"
     ],
     "/learn/onyomi-vs-kunyomi": [
-      "/learn/how-to-learn-kanji"
+      "/learn/how-to-learn-kanji",
+      "/learn/n5-kanji-with-pictures"
     ],
     "/learn/how-to-learn-kanji": [
       "/learn/jlpt-n5-kanji",
@@ -853,6 +921,7 @@
       "/learn/kanji-apps",
       "/learn/kanji-games",
       "/learn/n5-kanji-quiz",
+      "/learn/n5-kanji-with-pictures",
       "/learn/onyomi-vs-kunyomi"
     ],
     "/learn/jlpt-n4-kanji": [
@@ -860,7 +929,11 @@
     ],
     "/learn/n5-kanji-quiz": [
       "/learn/jlpt-n5-kanji",
+      "/learn/n5-kanji-with-pictures",
       "/learn/onyomi-vs-kunyomi"
+    ],
+    "/learn/n5-kanji-with-pictures": [
+      "/learn/jlpt-n5-kanji"
     ],
     "/kanji/五": [
       "/learn/kanji-games",
@@ -886,7 +959,14 @@
       "/learn/n5-kanji-quiz"
     ],
     "/kanji/人": [
+      "/learn/n5-kanji-with-pictures",
       "/learn/onyomi-vs-kunyomi"
+    ],
+    "/kanji/山": [
+      "/learn/n5-kanji-with-pictures"
+    ],
+    "/kanji/月": [
+      "/learn/n5-kanji-with-pictures"
     ]
   }
 }
