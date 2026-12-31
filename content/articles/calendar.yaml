@@ -99,7 +99,7 @@ rows:
     links: [/learn/kanji-apps]
     play: [1]
     week: 2
-    status: planned
+    status: skipped  # the kanji-games hub answers it ("Which kanji games are worth trying?")
   - slug: n5-kanji-with-pictures
     cluster: jlpt-n5-kanji
     type: article
@@ -108,7 +108,7 @@ rows:
     links: [/learn/best-way-to-memorize-kanji]
     play: [2]
     week: 3
-    status: planned
+    status: published
   - slug: kanji-radicals-explained
     cluster: how-to-learn-kanji
     type: article
