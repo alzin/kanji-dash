@@ -206,8 +206,10 @@ guide for the kanji part of N5 only. Grammar, reading and listening need their o
 ## How do you fix the kanji you got wrong?
 
 Write down every word you missed, then learn it inside its word, not alone. A miss on 三つ
-means you need みっつ as a word, not another look at 三. Review the list tomorrow, then in
-three days, then in a week.
+means you need みっつ as a word, not another look at 三. If you keep mixing さん and みっつ,
+[onyomi vs kunyomi](/learn/onyomi-vs-kunyomi) explains why one kanji has both. If the shape is
+what slips, [N5 kanji with pictures](/learn/n5-kanji-with-pictures) gives each kanji a picture
+story. Review the list tomorrow, then in three days, then in a week.
 
 The [how to learn kanji](/learn/how-to-learn-kanji) guide explains that review schedule. The
 regions below are where each set starts in Kanji Dash, and each one opens the next. Words come

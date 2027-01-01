@@ -121,7 +121,7 @@
       "updated": "2026-12-18",
       "draft": false,
       "image": "how-to-learn-kanji.webp",
-      "words": 1175,
+      "words": 1189,
       "quizQuestions": 4,
       "answers": [
         "Why do kanji feel so hard to remember?",
@@ -148,6 +148,7 @@
         "/learn/jlpt-n5-kanji",
         "/learn/kanji-apps",
         "/learn/kanji-games",
+        "/learn/n5-kanji-with-pictures",
         "/learn/onyomi-vs-kunyomi"
       ]
     },
@@ -423,7 +424,7 @@
       "updated": "2026-12-28",
       "draft": false,
       "image": "n5-kanji-quiz.webp",
-      "words": 1032,
+      "words": 1065,
       "quizQuestions": 20,
       "answers": [
         "How do you test yourself on kanji the JLPT way?",
@@ -449,7 +450,9 @@
         "/kanji/男",
         "/learn/how-to-learn-kanji",
         "/learn/jlpt",
-        "/learn/jlpt-n5-kanji"
+        "/learn/jlpt-n5-kanji",
+        "/learn/n5-kanji-with-pictures",
+        "/learn/onyomi-vs-kunyomi"
       ]
     },
     {
@@ -567,6 +570,8 @@
         "/kanji/日",
         "/kanji/月",
         "/kanji/木",
+        "/kanji/水",
+        "/kanji/火",
         "/learn/how-to-learn-kanji",
         "/learn/jlpt-n5-kanji",
         "/learn/n5-kanji-quiz",
@@ -911,8 +916,14 @@
       "/learn/how-to-learn-kanji",
       "/learn/kanji-apps"
     ],
+    "/learn/n5-kanji-with-pictures": [
+      "/learn/how-to-learn-kanji",
+      "/learn/jlpt-n5-kanji",
+      "/learn/n5-kanji-quiz"
+    ],
     "/learn/onyomi-vs-kunyomi": [
       "/learn/how-to-learn-kanji",
+      "/learn/n5-kanji-quiz",
       "/learn/n5-kanji-with-pictures"
     ],
     "/learn/how-to-learn-kanji": [
@@ -932,9 +943,6 @@
       "/learn/n5-kanji-with-pictures",
       "/learn/onyomi-vs-kunyomi"
     ],
-    "/learn/n5-kanji-with-pictures": [
-      "/learn/jlpt-n5-kanji"
-    ],
     "/kanji/五": [
       "/learn/kanji-games",
       "/learn/n5-kanji-quiz"
@@ -953,6 +961,7 @@
     ],
     "/kanji/水": [
       "/learn/n5-kanji-quiz",
+      "/learn/n5-kanji-with-pictures",
       "/learn/onyomi-vs-kunyomi"
     ],
     "/kanji/男": [
@@ -966,6 +975,9 @@
       "/learn/n5-kanji-with-pictures"
     ],
     "/kanji/月": [
+      "/learn/n5-kanji-with-pictures"
+    ],
+    "/kanji/火": [
       "/learn/n5-kanji-with-pictures"
     ]
   }

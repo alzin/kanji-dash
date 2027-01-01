@@ -43,8 +43,8 @@ good first week.
 | 人 | person | A person seen from the side |
 | 目 | eye | An eye, turned upright |
 | 耳 | ear | An ear |
-| 火 | fire | Flames |
-| 水 | water | A stream |
+| [火](/kanji/火) | fire | Flames |
+| [水](/kanji/水) | water | A stream |
 | 雨 | rain | Drops falling from the sky |
 | 車 | cart, car | A cart seen from above |
 
