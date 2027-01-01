@@ -93,6 +93,7 @@ Two rules keep mnemonics useful:
   A story about the kanji looking like a ladder helps with nothing else.
 
 Every kanji in Kanji Dash comes with a one-line story like these, written from its actual parts.
+All 96 N5 stories are on one page in [N5 kanji with pictures](/learn/n5-kanji-with-pictures).
 
 ## How often should you review kanji?
 
